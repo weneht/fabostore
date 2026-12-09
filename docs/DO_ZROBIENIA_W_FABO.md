@@ -54,9 +54,8 @@ fabostore staje się samym backendem (API + admin), bez stron publicznych. Katal
 
 Pełna dokumentacja endpointów, pól, kodów odpowiedzi i zalecanych przepływów: [API_FABO.md](API_FABO.md).
 
-## Etap 2
-- [ ] Pobieranie zleceń montażu montera (z zdjęciami) z fabostore + ack.
-- [ ] Obsługa zamówień od monterów.
+## Etap 2 — odłożony
+Konta monterów usunięte z fabostore (2026-12-09). Zlecenia montażu i zamówienia monterów — do ponownego zaplanowania od zera; na razie nic do zrobienia w fabo.
 
 ## Polityka prywatności — retencja leadów
 - [ ] Leady pobrane z fabostore (dane kontaktowe, adres, współrzędne, zdjęcia) przechowywać zgodnie z polityką: do żądania usunięcia, maks. 3 lata od ostatniego kontaktu (chyba że lead przeszedł w zamówienie/umowę). → **przeniesione do fabo: REQ-044**

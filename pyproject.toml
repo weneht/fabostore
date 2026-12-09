@@ -1,7 +1,7 @@
 [project]
 name = "fabostore"
 version = "0.1.0"
-description = "Publiczny katalog pokładów + API dla fabo"
+description = "Backend vendeck.com: publiczne API katalogu i leadów, API dla fabo, admin"
 requires-python = ">=3.13,<3.15"
 dependencies = [
     "celery>=5.7.0",
@@ -9,10 +9,8 @@ dependencies = [
     "django-celery-beat>=2.9.0",
     "django-cleanup>=9.0.0",
     "django-cors-headers>=4.6",
-    "django-htmx>=1.29.0",
     "django-modeltranslation>=0.20.6",
     "django-storages[s3]>=1.14.6",
-    "django-widget-tweaks>=1.6.0",
     "djangorestframework>=3.18.3",
     "djangorestframework-api-key>=3.1.0",
     "drf-spectacular>=0.30.0",

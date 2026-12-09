@@ -283,19 +283,6 @@ wheels = [
 ]
 
 [[package]]
-name = "django-htmx"
-version = "1.29.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "asgiref" },
-    { name = "django" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/66/cc/b0619004ed73a4a2bfa50d14b00a8228407b01994df73613584523ab3056/django_htmx-1.29.0.tar.gz", hash = "sha256:337dfa35b8da13fd68bf968f2b9cc9a4144a4e71f06c204d7ff10f7343988102", size = 204340, upload-time = "2026-08-05T23:42:09.457Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/ec/72/1f5f35d719b355e5c051378ae4859586f59c9db08708f02fea358376c130/django_htmx-1.29.0-py3-none-any.whl", hash = "sha256:0ec5be1645ed71e6787bd75e0250624f00274ac3bb1730f07b6629a95688929b", size = 224954, upload-time = "2026-08-05T23:42:08.142Z" },
-]
-
-[[package]]
 name = "django-modeltranslation"
 version = "0.20.6"
 source = { registry = "https://pypi.org/simple" }
@@ -335,18 +322,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/12/0b/22654abc2355f3b84e3e5b9d26569639c15d04b96d7186f3a477ec45c1ef/django_timezone_field-7.2.2.tar.gz", hash = "sha256:a004d0b19fe10bf5964cb21a65b36324b16a61879e4711c0dafdf8d6253e8ebc", size = 13158, upload-time = "2026-06-06T05:28:23.638Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/2b/5f/c8dfb67105c4ef391a3e9d0bcd35b7eae4c4c9d023d612c3999ae1cb32ef/django_timezone_field-7.2.2-py3-none-any.whl", hash = "sha256:30354d0f37462a0b9b5c289e271580a6be9b58dea30e7bf88435372882c8fa7a", size = 13322, upload-time = "2026-06-06T05:28:22.454Z" },
-]
-
-[[package]]
-name = "django-widget-tweaks"
-version = "1.6.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "django" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/1c/14/bacd4a416e9059dc4f7dde06d4802112cd30fa4718bc1c5e8cbb9042c54e/django_widget_tweaks-1.6.0.tar.gz", hash = "sha256:499d0f48958b14f0bfbd862467c71681e4dfc815de97069a5b6e8002fabca074", size = 16538, upload-time = "2026-11-22T15:31:31.609Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/7d/3b/99133c3f6b3d18559dd450c5053616737502199a8c0bffeaae6ce8d93c6d/django_widget_tweaks-1.6.0-py3-none-any.whl", hash = "sha256:4c53824ae0b44f89c0a0011eada8d656647384c0dd34ba96663e47b4bd6dadbd", size = 9658, upload-time = "2026-11-22T15:31:30.391Z" },
 ]
 
 [[package]]
@@ -400,10 +375,8 @@ dependencies = [
     { name = "django-celery-beat" },
     { name = "django-cleanup" },
     { name = "django-cors-headers" },
-    { name = "django-htmx" },
     { name = "django-modeltranslation" },
     { name = "django-storages", extra = ["s3"] },
-    { name = "django-widget-tweaks" },
     { name = "djangorestframework" },
     { name = "djangorestframework-api-key" },
     { name = "drf-spectacular" },
@@ -431,10 +404,8 @@ requires-dist = [
     { name = "django-celery-beat", specifier = ">=2.9.0" },
     { name = "django-cleanup", specifier = ">=9.0.0" },
     { name = "django-cors-headers", specifier = ">=4.6" },
-    { name = "django-htmx", specifier = ">=1.29.0" },
     { name = "django-modeltranslation", specifier = ">=0.20.6" },
     { name = "django-storages", extras = ["s3"], specifier = ">=1.14.6" },
-    { name = "django-widget-tweaks", specifier = ">=1.6.0" },
     { name = "djangorestframework", specifier = ">=3.18.3" },
     { name = "djangorestframework-api-key", specifier = ">=3.1.0" },
     { name = "drf-spectacular", specifier = ">=0.30.0" },

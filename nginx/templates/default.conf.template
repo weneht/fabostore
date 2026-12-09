@@ -30,15 +30,15 @@ server {
     client_max_body_size 160M;
 
     gzip on;
-    gzip_types text/plain text/css application/json application/javascript application/manifest+json image/svg+xml;
+    gzip_types text/plain text/css application/json application/javascript image/svg+xml;
 
     add_header X-Content-Type-Options nosniff always;
     add_header X-Frame-Options SAMEORIGIN always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
     # HSTS ustawia Django (SECURE_HSTS_SECONDS w .env.prod)
 
-    # api.vendeck.com to backend: aplikacja tylko dla API, admina i zdjęć leadów w adminie.
-    # Strony publiczne są na vendeck.com — pozostałe adresy (stare strony fabostore) → 301 na stronę.
+    # api.vendeck.com to backend: aplikacja tylko dla API i admina.
+    # Strony publiczne są na vendeck.com — pozostałe adresy → 301 na stronę.
     location / {
         return 301 https://vendeck.com/;
     }
@@ -48,7 +48,7 @@ server {
         return 200 "User-agent: *\nDisallow: /\n";
     }
 
-    location ~ ^/(api|admin|healthz|(en/)?leads/photos)/ {
+    location ~ ^/(api|admin|healthz)/ {
         proxy_pass http://fabostore_app;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

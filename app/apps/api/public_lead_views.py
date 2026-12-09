@@ -19,8 +19,8 @@ from apps.catalog.materials import LEAD_MATERIALS
 from apps.leads import services
 from apps.leads.forms import SCAN_COUNTRY, ScanLeadForm
 from apps.leads.models import ScanLead
-from apps.users.services import get_client_ip, get_user_agent
 from common.images import ALLOWED_IMAGE_EXTENSIONS
+from common.request import get_client_ip, get_user_agent
 
 from .base import PublicAPIView
 

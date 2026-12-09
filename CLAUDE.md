@@ -1,25 +1,23 @@
 # fabostore — wskazówki dla agentów
 
-Projekt wzorowany na `../fabo` (układ `app/config`, `app/apps/<moduł>`, `app/common`, `app/theme`).
+Backend vendeck.com: publiczne API (katalog, leady), API dla fabo i admin — bez stron publicznych ([docs/PLAN_API_PUBLIC.md](docs/PLAN_API_PUBLIC.md)). Układ wzorowany na `../fabo` (`app/config`, `app/apps/<moduł>`, `app/common`, `app/theme` — tylko szablony admina, maili i strony błędów).
 
 ## Zasady
 - Logika w `services.py` (argumenty keyword-only, type hints, `@transaction.atomic` gdzie trzeba). Widoki i API tylko wywołują serwisy.
-- Uprawnienia: wyłącznie `has_perm` / `permission_required`; grupy to pakiety uprawnień w `apps/users/permission_groups.py`.
-- `LoginRequiredMiddleware` jest globalny — każdy widok publiczny musi mieć `@login_not_required` (API: dziedziczyć po `apps.api.base.FaboAPIView`).
+- Uprawnienia: wyłącznie `has_perm` / `permission_required`. Logowanie tylko do admina (konta monterów usunięte 2026-12-09 — ewentualny powrót planujemy od zera).
+- `LoginRequiredMiddleware` jest globalny — widoki API dziedziczą po `apps.api.base.FaboAPIView` (fabo) albo `PublicAPIView` (vendeck.com), które mają `@login_not_required`.
 - Katalog (marki, modele, pokłady, grafiki) jest tylko do odczytu w fabostore — źródłem prawdy jest fabo (API `PUT`/`DELETE`). W adminie edytowalna jest tylko publikacja.
 - Pola tłumaczone (django-modeltranslation): `BoatModel.description`, `Deck.name`, `Deck.description`. Brak EN → PL.
-- Teksty UI w szablonach przez `{% translate %}`; po zmianach `makemessages` + uzupełnienie `locale/en` (i form mnogich w `locale/pl`).
-- Zdjęcia leadów są prywatne (`STORAGES["private"]`), serwowane przez `common.media.serve_private_file`.
+- Teksty dla klienta (błędy walidacji API, maile) przez `gettext`/`{% translate %}`; po zmianach `makemessages` + uzupełnienie `locale/en` (i form mnogich w `locale/pl`). Język w publicznym API z `?lang=`.
+- Zdjęcia leadów są prywatne (`STORAGES["private"]`), serwowane przez `common.media.serve_private_file` (API dla fabo i podgląd w adminie).
 - Taski Celery uruchamiane przez `transaction.on_commit`; w testach fixture `on_commit`.
 - Komentarze i commity po polsku; nazwy w kodzie po angielsku.
 - Każdą zmianę wymagającą pracy po stronie fabo dopisz do `docs/DO_ZROBIENIA_W_FABO.md`.
 - Każdą zmianę API aktualizuj w `docs/API_FABO.md` (API dla fabo) albo `docs/API_PUBLIC.md` (publiczne API dla vendeck.com).
 - Publiczne API (`/api/public/v1/`, widoki dziedziczą po `apps.api.base.PublicAPIView`): bez klucza, CORS tylko dla vendeck.com, limit z IP, tylko obiekty widoczne i bez pól wewnętrznych (`external_id`, flagi, daty z fabo). Zapytania odczytu katalogu w `apps/catalog/queries.py`.
-- Kierunek projektu: fabostore staje się samym backendem (API + admin) — [docs/PLAN_API_PUBLIC.md](docs/PLAN_API_PUBLIC.md). Nie rozwijaj stron publicznych.
-- Wygląd = vendeck.com. Pliki `app/theme/templates/vendeck/`, `app/theme/static_src/vendeck/`, `app/theme/vendeck_brand.py`, `static/js/vendeck-nav.js`, `static/js/alpine-focus.min.js`, fonty Inter Tight i ikony w `static/img/` są GENEROWANE z repozytorium marki (`npm run export:fabostore`) — nie edytuj ich tutaj. Opis: `docs/STYLE.md`.
-- Kolory tylko z tokenów (`navy`, `brand`, `paper`, `muted`, `line`…) — bez HEX i bez domyślnej palety Tailwinda.
+- Nie dodawaj stron publicznych ani frontendu (Tailwind, htmx, Alpine) — wygląd i formularze są na vendeck.com (`~/dev/html/html-vendeck`).
 
 ## Komendy
 - Testy: `cd app && uv run pytest -q` (baza DEV na localhost:5434)
 - Lint: `uv run ruff check app && uv run ruff format app`
-- CSS: `npm run build` / `npm run dev:css`
+- Tłumaczenia: `docker compose exec app python manage.py makemessages -l en -l pl --ignore=.venv --no-obsolete` (gettext jest w kontenerze)

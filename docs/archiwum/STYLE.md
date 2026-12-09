@@ -1,5 +1,7 @@
 # Styl wizualny fabostore (products.vendeck.com)
 
+> **Archiwum (2026-12-09):** fabostore nie ma już stron ani szablonów w stylu vendeck.com — opis nieaktualny.
+
 fabostore ma wyglądać jak **część vendeck.com**. Wygląd nie jest projektowany tutaj — przychodzi ze strony
 (kod strony: `~/dev/html/html-vendeck`; tokeny marki: `~/work/vendeck/01_identyfikacja/tokens/`) przez eksport:
 

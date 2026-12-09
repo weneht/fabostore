@@ -60,7 +60,7 @@ Rodzic musi istnieć przed dzieckiem. Model z nieznaną marką albo pokład z ni
 - **`DELETE` marki, modelu lub pokładu = ukrycie** (`is_published=false`), bez kasowania danych. Ponowny `PUT` z `is_published: true` przywraca widoczność. DELETE nieistniejącego obiektu też zwraca `204`.
 - **`DELETE` grafiki = fizyczne usunięcie** rekordu i pliku.
 - **Warianty to pełny stan w PUT pokładu:** wariant nieobecny na liście `variants` jest usuwany razem ze swoimi grafikami wzoru. Pominięcie `variants` = pusta lista.
-- Nazwa → slug w URL strony. Zmiana nazwy marki lub modelu zmienia adres jego strony w fabostore (stary adres zwróci 404).
+- Nazwa → slug w URL strony. Zmiana nazwy marki lub modelu zmienia adres jego strony na vendeck.com (po przebudowie strony stary adres zwróci 404).
 - Pola tłumaczone: `*_pl` i `*_en`. Puste EN oznacza, że strona EN pokazuje tekst PL. Nazwy marek i modeli nie są tłumaczone.
 
 ### 2.3 Kiedy coś jest widoczne na stronie

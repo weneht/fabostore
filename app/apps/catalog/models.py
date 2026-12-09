@@ -1,7 +1,6 @@
 """Katalog: marka łodzi → model łodzi → pokłady. Źródłem prawdy jest fabo (zasilanie przez API)."""
 
 from django.db import models
-from django.urls import reverse
 
 from common.models import TimeStampedModel
 
@@ -25,9 +24,6 @@ class BoatBrand(TimeStampedModel):
     def __str__(self):
         return self.name
 
-    def get_absolute_url(self):
-        return reverse("catalog:brand", kwargs={"brand_slug": self.slug})
-
 
 class BoatModel(TimeStampedModel):
     external_id = models.CharField("ID w fabo", max_length=64, unique=True)
@@ -49,9 +45,6 @@ class BoatModel(TimeStampedModel):
 
     def __str__(self):
         return f"{self.brand.name} {self.name}"
-
-    def get_absolute_url(self):
-        return reverse("catalog:model", kwargs={"brand_slug": self.brand.slug, "model_slug": self.slug})
 
     @property
     def years_label(self) -> str:

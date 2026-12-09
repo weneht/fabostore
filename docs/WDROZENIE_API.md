@@ -42,12 +42,7 @@ Oznaczenia: `<IP_VPS>`, `<EMAIL>` itd. — wartości do podstawienia. Polecenia 
    sudo usermod -aG docker $USER   # wyloguj się i zaloguj ponownie
    docker compose version          # musi działać bez sudo
    ```
-3. Node.js LTS (≥ 20) — `deploy.sh` buduje CSS na hoście (`npm ci && npm run build`):
-   ```bash
-   curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-   sudo apt -y install nodejs && node -v
-   ```
-4. Zapora — tylko SSH, HTTP (ACME i przekierowanie) i HTTPS:
+3. Zapora — tylko SSH, HTTP (ACME i przekierowanie) i HTTPS:
    ```bash
    sudo ufw allow OpenSSH && sudo ufw allow 80/tcp && sudo ufw allow 443/tcp
    sudo ufw enable && sudo ufw status
@@ -109,7 +104,7 @@ Uzupełnij:
 | `LEAD_NOTIFY_EMAILS` | adresy zespołu (spacje) — powiadomienia o leadach i alert limitu |
 | `LEAD_REPLY_TO` | dokąd idą odpowiedzi klientów (puste = `vendeck@aquavendo.com`) |
 | `MEDIA_STORAGE` | `local` (grafiki w `/srv/www/fabostore/`) albo `s3` + pola `S3_*` |
-| `PRIVACY_*` | bez znaczenia dla API (strony fabostore są wyłączone w nginx) — mogą zostać puste |
+| `PRIVACY_LEAD_RETENTION_YEARS` | po ilu latach usuwać lead niepobrany przez fabo — zostaw `3` |
 
 ## 5. Certyfikat Let's Encrypt (pierwszy raz)
 
@@ -201,7 +196,6 @@ Sprawdzenie na `https://vendeck.com`:
 1. Po kilku dniach bez problemów z HTTPS: w `.env.prod` `SECURE_HSTS_SECONDS=31536000`, potem `docker compose -f docker-compose.prod.yml up -d` (przeładowanie zmiennych) i `curl -sI https://api.vendeck.com/healthz/ | grep -i strict` → `max-age=31536000`.
 2. TTL rekordu `api` w kei.pl podnieś do zwykłej wartości (np. 3600).
 3. Kopie zapasowe bazy (`fabostore_postgres_data`) i katalogu `/srv/www/fabostore/` — w repo nie ma skonfigurowanych; do ustalenia (np. snapshot VPS w OVH + `pg_dump` z crona).
-4. Etap 5 planu ([PLAN_API_PUBLIC.md](PLAN_API_PUBLIC.md)) — usunięcie stron, szablonów i kont monterów z kodu fabostore.
 
 ## Typowe problemy
 

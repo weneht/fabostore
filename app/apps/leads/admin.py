@@ -1,6 +1,10 @@
 from django.contrib import admin, messages
-from django.urls import reverse
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import get_object_or_404
+from django.urls import path, reverse
 from django.utils.html import format_html
+
+from common.media import serve_private_file
 
 from .models import DeletedLead, ScanLead, ScanLeadPhoto
 from .services import delete_lead
@@ -18,7 +22,7 @@ class ScanLeadPhotoInline(admin.TabularInline):
 
     @admin.display(description="Podgląd")
     def preview(self, obj):
-        url = reverse("leads:photo", args=[obj.pk])
+        url = reverse("admin:leads_scanleadphoto_preview", args=[obj.pk])
         return format_html('<a href="{0}" target="_blank"><img src="{0}" style="height:120px"></a>', url)
 
 
@@ -61,6 +65,20 @@ class ScanLeadAdmin(admin.ModelAdmin):
     list_select_related = ("boat_model__brand",)
     inlines = (ScanLeadPhotoInline,)
     actions = ("action_delete_gdpr",)
+
+    def get_urls(self):
+        preview = self.admin_site.admin_view(self.photo_preview_view)
+        return [
+            path("photos/<int:photo_id>/", preview, name="leads_scanleadphoto_preview"),
+            *super().get_urls(),
+        ]
+
+    def photo_preview_view(self, request, photo_id):
+        """Podgląd zdjęcia leada (plik prywatny) — tylko z prawem podglądu leadów."""
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+        photo = get_object_or_404(ScanLeadPhoto, pk=photo_id)
+        return serve_private_file(photo.image)
 
     @admin.display(description="Mapa")
     def map_link(self, obj):

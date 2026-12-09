@@ -1,6 +1,8 @@
 # Plan: fabostore — publiczny katalog pokładów + API dla fabo
 
 > **Status (2026-12-02):** etap 1 (pkt 0–4) zrealizowany. Odstępstwa od planu — sekcja „Realizacja: odstępstwa” na końcu.
+>
+> **Archiwum (2026-12-09):** plan nieaktualny — fabostore jest samym backendem (API + admin) dla vendeck.com; strony, PWA i konta monterów usunięte. Aktualny plan: [PLAN_API_PUBLIC.md](PLAN_API_PUBLIC.md).
 
 ## Context
 

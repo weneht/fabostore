@@ -4,7 +4,6 @@ import os
 from pathlib import Path
 
 from celery.schedules import crontab
-from django.contrib.messages import constants as messages
 from django.utils.translation import gettext_lazy as _
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -73,25 +72,11 @@ SITE_URL = (_env_str("SITE_URL", "http://localhost:8200") or "").rstrip("/")
 
 AUTH_USER_MODEL = "users.CustomUser"
 
-LOGIN_URL = "users:login"
-# Po zalogowaniu: ?next= (strona, z której przyszło logowanie), inaczej strona główna
-LOGIN_REDIRECT_URL = "pages:home"
-LOGOUT_REDIRECT_URL = "pages:home"
-
-# Limit prób logowania (wzór z fabo)
-LOGIN_MAX_ATTEMPTS = 5
-LOGIN_ATTEMPT_WINDOW_SECONDS = 15 * 60
-# Jak długo trzymamy rejestr prób logowania (IP) — czyści task Celery Beat
-LOGIN_ATTEMPT_RETENTION_DAYS = 90
-
-# Monter pracuje na telefonie — długa sesja, bez wylogowania po bezczynności
-SESSION_COOKIE_AGE = _env_int("SESSION_COOKIE_AGE", 14 * 24 * 60 * 60)
+# Logowanie tylko do admina
+LOGIN_URL = "admin:login"
+LOGIN_REDIRECT_URL = "admin:index"
 
 CSRF_FAILURE_VIEW = "config.views.csrf_failure"
-
-# Do zewnętrznych serwisów idzie tylko domena (bez ścieżki). Wymagane przez OpenStreetMap:
-# przy domyślnym „same-origin” przeglądarka nie wysyła Referer i kafelki mapy są blokowane (403).
-SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
 if ENVMODE != "DEV":
     SESSION_COOKIE_NAME = "fabostore_sessionid"
@@ -159,9 +144,7 @@ INSTALLED_APPS = [
     "django.contrib.postgres",
     # Zewnętrzne
     "django_celery_beat",
-    "django_htmx",
     "corsheaders",
-    "widget_tweaks",
     "rest_framework",
     "rest_framework_api_key",
     "drf_spectacular",
@@ -173,7 +156,6 @@ INSTALLED_APPS = [
     "apps.catalog",
     "apps.leads",
     "apps.api",
-    "apps.pages",
     # Musi być ostatnia
     "django_cleanup.apps.CleanupConfig",
 ]
@@ -185,14 +167,10 @@ MIDDLEWARE = [
     # CORS przed CommonMiddleware (odpowiedzi na preflight i nagłówki dla /api/public/)
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
-    "django_htmx.middleware.HtmxMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "common.middleware.HtmxLoginRedirectMiddleware",
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
-    "apps.users.middleware.ForcePasswordChangeMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -201,15 +179,6 @@ if ENVMODE == "DEV" and DEBUG:
     INSTALLED_APPS += ["debug_toolbar"]
     MIDDLEWARE += ["debug_toolbar.middleware.DebugToolbarMiddleware"]
     DEBUG_TOOLBAR_CONFIG = {"SHOW_TOOLBAR_CALLBACK": lambda request: DEBUG, "SHOW_COLLAPSED": True}
-
-MESSAGE_TAGS = {
-    messages.DEBUG: "secondary",
-    messages.INFO: "info",
-    messages.SUCCESS: "success",
-    messages.WARNING: "warning",
-    messages.ERROR: "danger",
-}
-
 
 # -----------------------------------------------------------------------------
 # Szablony
@@ -227,8 +196,6 @@ TEMPLATES = [
                 "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                "common.context_processors.global_variables",
-                "apps.leads.context_processors.scan",
             ],
         },
     },
@@ -390,10 +357,6 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.leads.tasks.purge_expired_leads_task",
         "schedule": crontab(hour=3, minute=15),
     },
-    "users-purge-login-attempts": {
-        "task": "apps.users.tasks.purge_old_login_attempts_task",
-        "schedule": crontab(hour=3, minute=30),
-    },
 }
 
 
@@ -424,7 +387,7 @@ SCAN_LANGUAGES = ("pl",)
 
 
 # -----------------------------------------------------------------------------
-# Mapa (Leaflet + OpenStreetMap) w formularzu leada
+# Mapa w formularzu leada na vendeck.com (przekazywana w leads/config/ publicznego API)
 # -----------------------------------------------------------------------------
 
 # Kafelki: domyślnie publiczne OSM (zasady uczciwego użycia); przy większym ruchu — płatny dostawca
@@ -437,19 +400,10 @@ MAP_DEFAULT_ZOOM = 6
 
 
 # -----------------------------------------------------------------------------
-# Polityka prywatności — dane administratora (puste = „[uzupełnij]” na stronie)
+# Przechowywanie leadów (RODO)
 # -----------------------------------------------------------------------------
 
-PRIVACY_CONTROLLER_NAME = _env_str("PRIVACY_CONTROLLER_NAME", "")
-PRIVACY_CONTROLLER_ADDRESS = _env_str("PRIVACY_CONTROLLER_ADDRESS", "")
-PRIVACY_CONTROLLER_TAX_ID = _env_str("PRIVACY_CONTROLLER_TAX_ID", "")
-PRIVACY_CONTACT_EMAIL = _env_str("PRIVACY_CONTACT_EMAIL", "")
-PRIVACY_CONTACT_PHONE = _env_str("PRIVACY_CONTACT_PHONE", "")
-PRIVACY_HOSTING_PROVIDER = _env_str("PRIVACY_HOSTING_PROVIDER", "")
-PRIVACY_EMAIL_PROVIDER = _env_str("PRIVACY_EMAIL_PROVIDER", "")
-# Maks. okres przechowywania leada od ostatniego kontaktu (lata)
 PRIVACY_LEAD_RETENTION_YEARS = _env_int("PRIVACY_LEAD_RETENTION_YEARS", 3)
-PRIVACY_POLICY_UPDATED = _env_str("PRIVACY_POLICY_UPDATED", "2026-12-02")
 
 
 # -----------------------------------------------------------------------------

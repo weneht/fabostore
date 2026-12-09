@@ -1,25 +1,42 @@
+"""Strony błędów: JSON dla API, minimalny HTML dla reszty (admin)."""
+
 import logging
 
 from django.conf import settings
+from django.http import JsonResponse
 from django.shortcuts import render
 
 logger = logging.getLogger("django.security.csrf")
 
+_MESSAGES = {
+    400: "Nieprawidłowe żądanie.",
+    403: "Brak dostępu.",
+    404: "Nie znaleziono.",
+    500: "Błąd serwera.",
+}
+
+
+def _error(request, status: int):
+    message = _MESSAGES[status]
+    if request.path.startswith("/api/"):
+        return JsonResponse({"detail": message}, status=status)
+    return render(request, "error.html", {"status": status, "message": message}, status=status)
+
 
 def handler400(request, exception):
-    return render(request, "400.html", status=400)
+    return _error(request, 400)
 
 
 def handler403(request, exception):
-    return render(request, "403.html", status=403)
+    return _error(request, 403)
 
 
 def handler404(request, exception):
-    return render(request, "404.html", status=404)
+    return _error(request, 404)
 
 
 def handler500(request):
-    return render(request, "500.html", status=500)
+    return _error(request, 500)
 
 
 def csrf_failure(request, reason=""):
@@ -33,4 +50,4 @@ def csrf_failure(request, reason=""):
         request.is_secure(),
         request.get_host(),
     )
-    return render(request, "403.html", status=403)
+    return _error(request, 403)

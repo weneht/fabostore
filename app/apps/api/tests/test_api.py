@@ -244,8 +244,26 @@ def test_lead_delete_removes_files(api_client, lead, settings, on_commit):
 def test_lead_photo_not_public(client, lead):
     photo = lead.photos.get()
     assert client.get(f"/media/{photo.image.name}").status_code == 404
-    response = client.get(reverse("leads:photo", args=[photo.pk]))
-    assert response.status_code in (302, 403)
+    response = client.get(reverse("admin:leads_scanleadphoto_preview", args=[photo.pk]))
+    assert response.status_code == 302 and response.url.startswith(reverse("admin:login"))
+
+
+def test_lead_photo_preview_in_admin(admin_client, lead):
+    photo = lead.photos.get()
+    response = admin_client.get(reverse("admin:leads_scanleadphoto_preview", args=[photo.pk]))
+    assert response.status_code == 200
+    assert response["Content-Type"].startswith("image/")
+    assert (
+        reverse("admin:leads_scanleadphoto_preview", args=[photo.pk])
+        in admin_client.get(reverse("admin:leads_scanlead_change", args=[photo.lead.pk])).content.decode()
+    )
+
+
+def test_lead_photo_preview_requires_view_permission(client, lead, django_user_model):
+    staff = django_user_model.objects.create_user(email="staff@example.com", password="x", is_staff=True)
+    client.force_login(staff)
+    response = client.get(reverse("admin:leads_scanleadphoto_preview", args=[lead.photos.get().pk]))
+    assert response.status_code == 403
 
 
 def test_schema_admin_only(client, admin_client):

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Deploy na VPS (wzór z fabo): pull, build CSS, przebudowa obrazów, migracje w entrypoincie, grupy uprawnień.
+# Deploy na VPS (wzór z fabo): pull, przebudowa obrazów, migracje w entrypoincie.
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -25,10 +25,6 @@ sudo chown -R 1000:1000 logs/ || true
 sudo mkdir -p /srv/www/fabostore/media /srv/www/fabostore/private
 sudo chown -R 1000:1000 /srv/www/fabostore
 
-# CSS + vendor JS przed buildem obrazu (obraz kopiuje app/theme/static)
-npm ci
-npm run build
-
 $COMPOSE up -d --build
 
 echo "Czekam na migracje..."
@@ -43,7 +39,6 @@ if [[ "$ready" -ne 1 ]]; then
   exit 1
 fi
 
-$COMPOSE exec -T app python manage.py setup_groups
 $COMPOSE exec -T -u root app chown -R app:app /home/app/web/staticfiles
 
 echo "Deploy zakończony."

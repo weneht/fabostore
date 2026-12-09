@@ -1,6 +1,6 @@
 # Plan: fabostore jako backend (API) dla vendeck.com
 
-> **Status (2026-12-09):** etapy 1–2 zrealizowane (publiczne API katalogu i leadów: [API_PUBLIC.md](API_PUBLIC.md)); etap 3 zrealizowany poza polityką prywatności i przeglądem tekstów; etap 4 przygotowany (instrukcje wdrożenia), do wykonania na serwerze; etap 5 do zrobienia.
+> **Status (2026-12-09):** etapy 1–2 zrealizowane (publiczne API katalogu i leadów: [API_PUBLIC.md](API_PUBLIC.md)); etap 3 zrealizowany poza polityką prywatności i przeglądem tekstów; etap 5 (sprzątanie fabostore) zrobiony w kodzie fabostore — zostaje część w html-vendeck i repo marki; etap 4 (wdrożenie) przygotowany, do wykonania na serwerze już z wersją po sprzątaniu.
 
 ## Cel
 
@@ -75,7 +75,7 @@ Plan:
 - Usunięcie `external` z `site.yaml`, `{{ ext }}` z treści, linków products.vendeck.com z nagłówka (`layout.mjs`).
 - Teksty UI: `/copywriting`, `/brand-review`; grafiki pokładów zgodne z `/deck-drawing-protection` (raster z deformacją z fabo — bez zmian).
 
-### 4. Przełączenie — przygotowane 2026-12-09, do wykonania na VPS
+### 4. Przełączenie — przygotowane 2026-12-09, do wykonania na VPS (po etapie 5)
 
 Instrukcje: [WDROZENIE_API.md](WDROZENIE_API.md) (VPS, DNS w kei.pl, certyfikat, `.env.prod`, weryfikacja, deploy strony), [WDROZENIE_FABO.md](WDROZENIE_FABO.md) (fabo).
 
@@ -86,7 +86,25 @@ Ustalenia przy przygotowaniu:
 
 Kolejność: repo na GitHub → VPS → DNS `api` → `.env.prod` → certyfikat → `deploy.sh` → weryfikacja → klucz API i pełna synchronizacja z fabo → deploy vendeck.com → test leada przez fabo.
 
-### 5. Sprzątanie fabostore
+### 5. Sprzątanie fabostore — zrobione 2026-12-09 (poza html-vendeck i repo marki)
+
+Decyzje (2026-12-09): sprzątanie **przed** pierwszym wdrożeniem — na VPS trafia od razu wersja finalna. Konta monterów i grupa `INSTALLER` usunięte bez migracji danych (powrót do tematu = nowy moduł od zera). Leady zostają jako backend (modele, `ScanLeadForm`, serwisy, maile, Celery); widoki i szablony formularza usunięte. Migracje wygenerowane od nowa (`0001_initial` w każdej aplikacji) — produkcja nie miała jeszcze bazy, baza DEV odtworzona.
+
+Realizacja:
+- Usunięte: aplikacja `pages` (strona główna, polityka prywatności, PWA, `robots.txt`, przełącznik języka), widoki i URL-e `catalog`, `leads`, `users`, `i18n_patterns`, `LocaleMiddleware`, szablony stron, Tailwind/npm (`package.json`), vendor JS, fonty i ikony, `vendeck_brand.py`, `django-htmx`, `django-widget-tweaks`, context processory, ustawienia `PRIVACY_*` (poza `PRIVACY_LEAD_RETENTION_YEARS`).
+- `users`: `CustomUser` bez pól monterów (`phone`, `language`, `is_locked`, `locked_at`, `must_change_password`) i bez uprawnienia `access_installer_area`; usunięte `LoginAttempt` (z taskiem czyszczącym), `permission_groups.py`, `setup_groups`, logowanie, `/konto/`, reset hasła i maile o haśle. Logowanie tylko do admina (`LOGIN_URL = admin:login`).
+- Podgląd zdjęcia leada w adminie pod `/admin/leads/scanlead/photos/<id>/` (wymaga prawa podglądu leadów); nginx przepuszcza już tylko `/api/`, `/admin/`, `/healthz/`.
+- Strony błędów: JSON `{"detail": …}` pod `/api/`, minimalny HTML dla reszty (`theme/templates/error.html`).
+- `get_client_ip` / `get_user_agent` → `common/request.py`.
+- Testy formularza leada przepisane na publiczne API; nowe testy: brak stron publicznych (404), 404 JSON w API, podgląd zdjęć w adminie, logowanie do admina.
+- `deploy.sh` bez `npm` i `setup_groups`; `WDROZENIE_API.md` bez Node.js na VPS; `STYLE.md` → `docs/archiwum/`.
+
+Zostaje:
+- html-vendeck: usunąć `export:fabostore` i `scripts/export-fabostore.mjs`, blok `<fabostore>` w `app.js`.
+- Repo marki: `CLAUDE.md` (sekcja fabostore), `06_strona-www/README.md`, `TODO.md`, `log-decyzji.md`.
+
+Plan pierwotny:
+
 
 - Usunąć: widoki i URL-e stron (`pages`, `catalog`, `leads`, `users` — poza adminem), `i18n_patterns`, `theme/templates` (poza adminem, mailami i stronami błędów API), Tailwind/npm/vendor JS, PWA (manifest, `sw.js`, offline), `vendeck_brand.py` i pliki z eksportu strony, `LoginAttempt` dla logowania montera (zostaje dla admina, jeśli używany).
 - Usunąć grupę `INSTALLER` i e-maile do monterów (migracja danych: konta monterów — do decyzji przy realizacji).
