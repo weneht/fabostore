@@ -1,0 +1,101 @@
+/* fabostore = products.vendeck.com — wygląd jak vendeck.com.
+   Tokeny (kolory, font, skala) i style wspólne przychodzą ze strony: static_src/vendeck/ (nie edytuj — generuje
+   `npm run export:fabostore` w repozytorium marki). Tu tylko komponenty specyficzne dla aplikacji. Opis: docs/STYLE.md */
+@import "tailwindcss";
+@plugin "@tailwindcss/forms";
+@import "./vendeck/theme.css";
+@import "./vendeck/shared.css";
+
+@source "../templates";
+@source "../../apps";
+
+/* Inter Tight lokalnie (bez Google Fonts — RODO); pliki kopiuje eksport z vendeck.com */
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/inter-tight-latin-ext.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/inter-tight-latin.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  /* Wysokość przyklejonego nagłówka vendeck.com (p-2 + py-2.5 + przycisk 44 px) */
+  --header-height: 5.5rem;
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { @apply font-medium text-navy text-balance; }
+  h1 { @apply text-title leading-[1.05] tracking-heading; }
+  h2 { @apply text-2xl leading-tight tracking-tight sm:text-3xl; }
+  h3 { @apply text-xl leading-snug tracking-tight; }
+  a { @apply decoration-brand underline-offset-4; }
+
+  /* Pola formularzy — duże, dotykowe (mobile first) */
+  input[type="text"], input[type="email"], input[type="tel"], input[type="password"], input[type="search"],
+  input[type="number"], select, textarea {
+    @apply w-full rounded-sm border-line-strong bg-white px-4 py-3 text-base text-navy placeholder:text-subtle
+      focus:border-navy focus:ring-1 focus:ring-navy;
+  }
+  input[type="checkbox"] { @apply size-5 rounded-sm border-line-strong text-navy focus:ring-navy; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-[1400px] px-5 md:px-8; }
+  .section { @apply py-12 sm:py-20; }
+
+  /* Treść prawna (polityka prywatności) */
+  .privacy h2 { @apply mb-3 text-xl font-medium; }
+  .privacy section > * + * { @apply mt-3; }
+  .privacy ul { @apply list-disc space-y-1 pl-5 text-navy/80 marker:text-brand; }
+  .privacy a { @apply font-medium underline decoration-brand decoration-2 underline-offset-4 hover:decoration-navy; }
+  .privacy code { @apply rounded-sm bg-white px-1 text-sm; }
+  .privacy section { scroll-margin-top: calc(var(--header-height) + 1rem); }
+
+  /* Pozycja menu użytkownika (⋮) — jak pozycje rozwijanego menu vendeck.com */
+  .user-menu-item {
+    @apply flex cursor-pointer items-center gap-3 rounded-sm px-4 py-3 text-left text-nav text-navy no-underline transition hover:bg-paper aria-[current=page]:bg-paper aria-[current=page]:font-medium;
+  }
+
+  /* Przyciski: btn-dark / btn-outline / btn-light / btn-brand są w vendeck/shared.css */
+  .btn-ghost { @apply btn text-navy hover:bg-navy/5; }
+  .btn-dark:disabled, .btn-outline:disabled, .btn-ghost:disabled { @apply pointer-events-none opacity-50; }
+
+  .card { @apply block overflow-hidden rounded-md bg-white no-underline transition duration-500 ease-out-soft hover:-translate-y-1 hover:shadow-xl hover:shadow-navy/10; }
+  .card-media { @apply aspect-square w-full bg-paper object-cover; }
+
+  .field-label { @apply mb-2 block text-sm font-medium text-navy; }
+  .field-help { @apply mt-1 text-sm text-muted; }
+  .field-error { @apply mt-1 text-sm text-error; }
+
+  .swatch { @apply inline-block size-5 rounded-sm border border-line; }
+
+  /* Formularz leada: kroki (karta + numer, po wypełnieniu ✓) i kafelki wyboru (radio) */
+  .step-card { @apply rounded-md bg-white p-5 sm:p-8; scroll-margin-top: calc(var(--header-height) + 1rem); }
+  .step-num {
+    @apply flex size-9 shrink-0 items-center justify-center rounded-full border border-line-strong text-sm font-semibold text-navy transition;
+  }
+  .step-num.is-done { @apply border-brand bg-brand; }
+  .choice-tile {
+    @apply flex cursor-pointer flex-col rounded-md border border-line bg-white p-4 transition hover:border-navy
+      has-[:checked]:border-navy has-[:checked]:bg-paper has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-navy;
+  }
+  .choice-dot {
+    @apply size-5 shrink-0 rounded-full border border-line-strong bg-white transition group-has-[:checked]:border-[6px] group-has-[:checked]:border-navy;
+  }
+
+  .bottom-nav-link {
+    @apply flex flex-1 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium uppercase tracking-wide text-muted no-underline;
+  }
+  .bottom-nav-link.is-active { @apply text-navy; }
+  .bottom-nav-link.is-active svg { @apply text-brand; }
+}

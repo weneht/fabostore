@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Moje konto" %}{% endblock %}
+{% block content %}
+<section class="container-page max-w-2xl py-10 sm:py-16">
+  <p class="eyebrow">{% translate "Konto" %}</p>
+  <h1 class="mt-2">{{ user.get_full_name|default:user.email }}</h1>
+
+  {% if user.must_change_password %}
+    <p role="alert" class="mt-6 border-l-4 border-brand bg-white px-4 py-3 text-sm">{% translate "Ustaw nowe hasło, aby korzystać z serwisu." %}</p>
+  {% endif %}
+
+  <dl class="mt-8 divide-y divide-line bg-white">
+    <div class="flex justify-between gap-4 px-5 py-4"><dt class="text-muted">{% translate "E-mail" %}</dt><dd>{{ user.email }}</dd></div>
+    {% if user.phone %}<div class="flex justify-between gap-4 px-5 py-4"><dt class="text-muted">{% translate "Telefon" %}</dt><dd>{{ user.phone }}</dd></div>{% endif %}
+    <div class="flex justify-between gap-4 px-5 py-4"><dt class="text-muted">{% translate "Ostatnie logowanie" %}</dt><dd>{{ user.last_login|date:"Y-m-d H:i"|default:"—" }}</dd></div>
+  </dl>
+
+  <h2 class="mt-12">{% translate "Zmiana hasła" %}</h2>
+  <form method="post" class="mt-6 space-y-6">
+    {% csrf_token %}
+    {% include "_partials/form_errors.html" with form=password_form %}
+    {% include "_partials/field.html" with field=password_form.old_password %}
+    {% include "_partials/field.html" with field=password_form.new_password1 %}
+    {% include "_partials/field.html" with field=password_form.new_password2 %}
+    <button type="submit" class="btn btn-dark w-full sm:w-auto">{% translate "Zmień hasło" %}</button>
+  </form>
+
+  <form method="post" action="{% url 'users:logout' %}" class="mt-12 border-t border-line pt-8">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline w-full sm:w-auto">{% translate "Wyloguj" %}</button>
+  </form>
+</section>
+{% endblock %}

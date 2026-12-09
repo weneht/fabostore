@@ -1,0 +1,76 @@
+name: fabostoredev
+
+x-app-build: &app-build
+  context: .
+  dockerfile: app/Dockerfile
+
+x-app-volumes: &app-volumes
+  - ./app:/usr/src/app
+  - ./pyproject.toml:/usr/src/pyproject.toml:ro
+  - ./uv.lock:/usr/src/uv.lock:ro
+  - fabostoredev_venv:/usr/src/app/.venv
+
+x-app-common: &app-common
+  build: *app-build
+  image: fabostoredev-app
+  volumes: *app-volumes
+  env_file: ./.env.dev
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *app-common
+    container_name: fabostoredev_app
+    command: python manage.py runserver 0.0.0.0:8000
+    environment:
+      - RUN_MIGRATIONS=1
+    ports:
+      - 8200:8000
+
+  celery:
+    <<: *app-common
+    container_name: fabostoredev_celery
+    command: celery -A config worker --loglevel=info
+
+  celerybeat:
+    <<: *app-common
+    container_name: fabostoredev_celerybeat
+    command: celery -A config beat --loglevel=info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+
+  db:
+    container_name: fabostoredev_db
+    image: postgres:17
+    env_file: ./.env.dev
+    volumes:
+      - fabostoredev_postgres:/var/lib/postgresql/data/
+    ports:
+      - 5434:5432
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    container_name: fabostoredev_redis
+    image: redis:7-alpine
+    ports:
+      - 6381:6379
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  fabostoredev_postgres:
+    name: fabostoredev_postgres
+  fabostoredev_venv:
+    name: fabostoredev_venv

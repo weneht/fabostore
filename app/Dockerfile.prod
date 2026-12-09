@@ -1,0 +1,44 @@
+###########
+# BUILDER #
+###########
+FROM python:3.13-slim-trixie AS builder
+
+WORKDIR /usr/src/app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/usr/src/app/.venv
+
+RUN apt-get update && apt-get install -y --no-install-recommends gettext && rm -rf /var/lib/apt/lists/*
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev
+
+COPY app/ ./
+RUN .venv/bin/python manage.py compilemessages --ignore=.venv
+
+#########
+# FINAL #
+#########
+FROM python:3.13-slim-trixie
+
+# UID 1000 = typowy użytkownik hosta — bind-mounty logów i mediów muszą być zapisywalne
+RUN groupadd --gid 1000 app && useradd --uid 1000 --gid app --system --home-dir /home/app --no-create-home app
+
+ENV HOME=/home/app APP_HOME=/home/app/web PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN mkdir -p $APP_HOME/staticfiles $APP_HOME/mediafiles $APP_HOME/privatefiles
+WORKDIR $APP_HOME
+
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates netcat-openbsd \
+    && rm -rf /var/lib/apt/lists/*
+
+# Kod + venv + skompilowane tłumaczenia z buildera
+COPY --from=builder /usr/src/app $APP_HOME
+ENV PATH="$APP_HOME/.venv/bin:$PATH"
+
+# /home/app też należy do app — gunicorn trzyma tam pliki serwera kontrolnego (~/.gunicorn)
+RUN chown app:app /home/app && chown -R app:app $APP_HOME
+USER app
+
+# Manifest statyk w obrazie (celery też renderuje szablony e-maili)
+RUN SECRET_KEY=collectstatic-build DJANGO_ALLOWED_HOSTS=localhost python manage.py collectstatic --noinput
+
+ENTRYPOINT ["/bin/sh", "/home/app/web/entrypoint.prod.sh"]

@@ -1,0 +1,81 @@
+upstream fabostore_app {
+    server app:8000;
+}
+
+# HTTP: tylko ACME (Let's Encrypt) i przekierowanie na HTTPS
+server {
+    listen 80;
+    server_name ${DOMAIN};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SSL:10m;
+
+    # Zdjęcia z telefonu (do 10 × 15 MB w jednym formularzu)
+    client_max_body_size 160M;
+
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript application/manifest+json image/svg+xml;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options SAMEORIGIN always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    # HSTS ustawia Django (SECURE_HSTS_SECONDS w .env.prod)
+
+    # api.vendeck.com to backend: aplikacja tylko dla API, admina i zdjęć leadów w adminie.
+    # Strony publiczne są na vendeck.com — pozostałe adresy (stare strony fabostore) → 301 na stronę.
+    location / {
+        return 301 https://vendeck.com/;
+    }
+
+    location = /robots.txt {
+        default_type text/plain;
+        return 200 "User-agent: *\nDisallow: /\n";
+    }
+
+    location ~ ^/(api|admin|healthz|(en/)?leads/photos)/ {
+        proxy_pass http://fabostore_app;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_redirect off;
+        proxy_read_timeout 120s;
+    }
+
+    location /static/ {
+        alias /home/app/web/staticfiles/;
+        expires 1h;
+        # Pliki z hashem w nazwie (ManifestStaticFilesStorage) — cache na zawsze
+        location ~* "\.[0-9a-f]{12}\.[a-z0-9]+$" {
+            expires max;
+        }
+    }
+
+    # Publiczne grafiki katalogu
+    location /media/ {
+        alias /home/app/web/mediafiles/;
+        expires 7d;
+    }
+
+    # Prywatne zdjęcia leadów — tylko przez X-Accel-Redirect z Django
+    location /internal-private/ {
+        internal;
+        alias /home/app/web/privatefiles/;
+    }
+}

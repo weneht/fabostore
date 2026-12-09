@@ -1,0 +1,1 @@
+Nowy lead ({{ lead.get_kind_display|lower }}): {{ lead.full_name }} — {{ lead.boat_label }}

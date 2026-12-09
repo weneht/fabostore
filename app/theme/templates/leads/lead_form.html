@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% load i18n static widget_tweaks %}
+{% block title %}{% if mode == "quote" %}{% translate "Zapytaj o wycenę pokładu" %}{% else %}{% translate "Zamów skanowanie łodzi" %}{% endif %}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/choices.min.css' %}">
+<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+<script src="{% static 'js/choices.min.js' %}"></script>
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/location-picker.js' %}"></script>
+<script src="{% static 'js/photo-drop.js' %}"></script>
+<script src="{% static 'js/lead-form.js' %}"></script>
+{% endblock %}
+{% block content %}
+<section class="container-page py-10 sm:py-16">
+  <header class="max-w-2xl">
+    {% if mode == "quote" %}
+    <p class="eyebrow">{% translate "Wycena pokładu" %}</p>
+    <h1 class="mt-2">{% translate "Zapytaj o wycenę pokładu" %}</h1>
+    <p class="lead-text mt-4">{% translate "Powiedz nam, jaką masz łódź i co Ci się podoba. Resztę ustalimy razem." %}</p>
+    {% else %}
+    <p class="eyebrow">{% translate "Skanowanie łodzi" %}</p>
+    <h1 class="mt-2">{% translate "Zamów skanowanie łodzi" %}</h1>
+    <p class="lead-text mt-4">{% translate "Przyjedziemy, zeskanujemy pokład i przygotujemy projekt na wymiar. Pokażemy Ci go do akceptacji, zanim cokolwiek wytniemy." %}</p>
+    {% endif %}
+  </header>
+
+  {{ lead_form_config|json_script:"lead-form-config" }}
+  <form method="post" enctype="multipart/form-data" novalidate
+        class="mt-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10"
+        x-data="leadForm('lead-form-config')"
+        @input="refresh()" @change="refresh()" @pin-change="hasPin = $event.detail.hasPin"
+        @submit="sending = true">
+    {% csrf_token %}
+    {% render_field form.deck %}
+    <div class="hidden" aria-hidden="true">{% render_field form.website %}</div>
+
+    <div class="space-y-4">
+      {% include "_partials/form_errors.html" %}
+
+      {# 1. Łódź #}
+      <section class="step-card" aria-labelledby="step-boat">
+        <header class="flex items-start gap-4">
+          {% include "leads/partials/step_num.html" with n=1 done="boatDone" %}
+          <div>
+            <h2 id="step-boat" class="text-xl sm:text-2xl">{% translate "Wybierz swoją łódź" %}</h2>
+            <p class="mt-1 text-sm text-muted">{% translate "Zacznij pisać markę lub model — podpowiemy z katalogu." %}</p>
+          </div>
+        </header>
+        <div class="mt-6 space-y-5 sm:pl-13">
+          {% if selected_deck %}
+            <p class="rounded-sm border-l-4 border-brand bg-paper px-4 py-3 text-sm">
+              {% blocktranslate with deck=selected_deck.name model=selected_deck.boat_model %}Wybrany pokład: <strong>{{ deck }}</strong> ({{ model }}){% endblocktranslate %}
+            </p>
+          {% endif %}
+          <div x-init="new Choices($el.querySelector('select'), { searchResultLimit: 20, shouldSort: false, itemSelectText: '', searchPlaceholderValue: '…' })"
+               x-on:change="manual = !$event.target.value">
+            <label for="{{ form.boat_model.id_for_label }}" class="sr-only">{{ form.boat_model.label }}</label>
+            {{ form.boat_model }}
+            {% for error in form.boat_model.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="grid gap-5 sm:grid-cols-2" x-show="manual" x-transition>
+            <p class="text-sm text-muted sm:col-span-2">{% translate "Nie ma Twojej łodzi na liście? Wpisz ją:" %}</p>
+            {% include "_partials/field.html" with field=form.boat_brand_name plain=True %}
+            {% include "_partials/field.html" with field=form.boat_model_name plain=True %}
+          </div>
+        </div>
+      </section>
+
+      {# 2. Materiał — kafelki (radio) #}
+      <section class="step-card" aria-labelledby="step-material">
+        <header class="flex items-start gap-4">
+          {% include "leads/partials/step_num.html" with n=2 done="materialPicked" %}
+          <div>
+            <h2 id="step-material" class="text-xl sm:text-2xl">{% translate "Wybierz materiał" %}</h2>
+            <p class="mt-1 text-sm text-muted">{% translate "Nie wiesz, co wybrać? Doradzimy." %}</p>
+          </div>
+        </header>
+        <fieldset class="mt-6 sm:pl-13" @change="materialPicked = true">
+          <legend class="sr-only">{{ form.material.label }}</legend>
+          <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {% for option in material_options %}
+              <label class="choice-tile group">
+                <input type="radio" name="{{ form.material.html_name }}" value="{{ option.slug }}" class="sr-only"{% if option.slug == material_value %} checked{% endif %}>
+                <span class="flex items-center justify-between gap-3">
+                  <span class="font-medium text-navy">{{ option.name }}</span>
+                  <span class="choice-dot" aria-hidden="true"></span>
+                </span>
+                <span class="mt-1 text-sm text-muted">{{ option.description }}</span>
+              </label>
+            {% endfor %}
+            <label class="choice-tile group">
+              <input type="radio" name="{{ form.material.html_name }}" value="" class="sr-only"{% if not material_value %} checked{% endif %}>
+              <span class="flex items-center justify-between gap-3">
+                <span class="font-medium text-navy">{% translate "Doradźcie mi" %}</span>
+                <span class="choice-dot" aria-hidden="true"></span>
+              </span>
+              <span class="mt-1 text-sm text-muted">{% translate "Dobierzemy materiał do łodzi i sposobu, w jaki z niej korzystasz." %}</span>
+            </label>
+          </div>
+          {% for error in form.material.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </fieldset>
+      </section>
+
+      {# 3. Kontakt #}
+      <section class="step-card" aria-labelledby="step-contact">
+        <header class="flex items-start gap-4">
+          {% include "leads/partials/step_num.html" with n=3 done="contactDone" %}
+          <div>
+            <h2 id="step-contact" class="text-xl sm:text-2xl">{% translate "Jak się z Tobą skontaktować?" %}</h2>
+            <p class="mt-1 text-sm text-muted">{% translate "Wystarczy e-mail albo telefon." %}</p>
+          </div>
+        </header>
+        <div class="mt-6 grid gap-5 sm:grid-cols-2 sm:pl-13">
+          {% include "_partials/field.html" with field=form.full_name plain=True wrapper_class="sm:col-span-2" %}
+          {% include "_partials/field.html" with field=form.email plain=True %}
+          {% include "_partials/field.html" with field=form.phone plain=True %}
+        </div>
+      </section>
+
+      {# 4. Skanowanie na miejscu — zwinięta karta; zwinięta = pola wyłączone (niewysyłane) = wycena #}
+      <section class="step-card p-0 sm:p-0" aria-labelledby="step-scan">
+        <button type="button" class="flex w-full items-start gap-4 p-5 text-left sm:p-8" @click="toggleScan()" :aria-expanded="scanOpen.toString()" aria-controls="scan-fields">
+          {% include "leads/partials/step_num.html" with n=4 done="kind === 'scan'" %}
+          <span class="grow">
+            <span id="step-scan" class="block text-xl font-medium tracking-tight text-navy sm:text-2xl">{% translate "Przyjedźcie zeskanować łódź" %}</span>
+            <span class="mt-1 block text-sm text-muted">{% translate "Opcjonalnie. Zeskanujemy pokład na miejscu i przygotujemy projekt dokładnie pod Twoją łódź." %}</span>
+          </span>
+          <span class="mt-1 shrink-0 rounded-full border border-line-strong px-3 py-1 text-sm font-medium text-navy" x-text="scanOpen ? '{% filter escapejs %}{% translate "Jednak nie" %}{% endfilter %}' : '{% filter escapejs %}{% translate "Dodaj" %}{% endfilter %}'">{% translate "Dodaj" %}</span>
+        </button>
+        <fieldset id="scan-fields" class="space-y-5 border-t border-line p-5 sm:p-8 sm:pl-21" x-show="scanOpen" :disabled="!scanOpen" x-transition{% if not lead_form_config.scanOpen %} x-cloak{% endif %}>
+          <legend class="sr-only">{% translate "Gdzie stoi łódź" %}</legend>
+          <p class="text-sm text-muted">{% translate "Podaj adres albo zaznacz miejsce na mapie — wystarczy jedno." %}</p>
+          {% include "_partials/field.html" with field=form.street plain=True %}
+          <div class="grid gap-5 sm:grid-cols-3">
+            {% include "_partials/field.html" with field=form.postal_code plain=True %}
+            {% include "_partials/field.html" with field=form.city wrapper_class="sm:col-span-2" plain=True %}
+          </div>
+          {% include "_partials/field.html" with field=form.country plain=True %}
+
+          {{ map_config|json_script:"location-picker-config" }}
+          <div x-data="locationPicker('location-picker-config')" class="space-y-3">
+            <div>
+              <p class="field-label">{% translate "Miejsce łodzi na mapie" %}</p>
+              <p class="text-sm text-muted">{% translate "Pomaga nam zaplanować dojazd — szczególnie gdy łódź stoi w marinie lub na przystani." %}</p>
+              <p class="text-sm text-muted"><a href="{% url 'pages:privacy' %}#location" class="underline" target="_blank">{% translate "Jak używamy lokalizacji" %}</a></p>
+            </div>
+            <input type="hidden" name="latitude" :value="lat ?? ''">
+            <input type="hidden" name="longitude" :value="lng ?? ''">
+            <input type="hidden" name="location_source" :value="source">
+            <input type="hidden" name="location_accuracy_m" :value="accuracy ?? ''">
+            <div class="isolate">
+              <div x-ref="map" class="h-72 w-full border border-line bg-paper sm:h-80" role="application"
+                   aria-label="{% translate 'Mapa — miejsce łodzi' %}"></div>
+            </div>
+            <p class="text-sm" :class="hasPin ? 'text-navy' : 'text-muted'" x-text="statusText"></p>
+            <p class="field-error" x-show="error" x-text="error" x-cloak></p>
+            <div class="flex flex-col gap-3 sm:flex-row">
+              <button type="button" class="btn btn-outline" @click="locate()" :disabled="locating">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>
+                <span x-show="!locating">{% translate "Użyj mojej lokalizacji" %}</span>
+                <span x-show="locating" x-cloak>{% translate "Ustalanie lokalizacji…" %}</span>
+              </button>
+              <button type="button" class="btn btn-ghost" x-show="hasPin" x-cloak @click="clearPin()">{% translate "Usuń pinezkę" %}</button>
+            </div>
+          </div>
+        </fieldset>
+      </section>
+
+      {# 5. Zdjęcia i uwagi #}
+      <section class="step-card" aria-labelledby="step-photos">
+        <header class="flex items-start gap-4">
+          {% include "leads/partials/step_num.html" with n=5 done="false" %}
+          <div>
+            <h2 id="step-photos" class="text-xl sm:text-2xl">{% translate "Pokaż nam pokład" %}</h2>
+            <p class="mt-1 text-sm text-muted">{% translate "Opcjonalnie. Kilka zdjęć pomoże nam szybciej przygotować wycenę." %}</p>
+          </div>
+        </header>
+        <div class="mt-6 space-y-5 sm:pl-13">
+          {{ photo_config|json_script:"photo-drop-config" }}
+          <div x-data="photoDrop('photo-drop-config')"
+               @dragover.window.prevent @drop.window.prevent>
+            <span class="field-label">{{ form.photos.label }}</span>
+            {# Komputer: strefa „przeciągnij i upuść” (klik otwiera wybór plików) #}
+            <label for="{{ form.photos.id_for_label }}"
+                   class="hidden cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed px-4 py-8 text-center transition-colors pointer-fine:flex"
+                   :class="dragging ? 'border-brand bg-brand/10' : 'border-line bg-white hover:border-navy'"
+                   @dragenter.prevent="dragging = true" @dragover.prevent="dragging = true"
+                   @dragleave="onLeave($event)" @drop.prevent.stop="onDrop($event)">
+              <svg class="size-8 text-muted" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+              <span class="font-semibold uppercase tracking-wide text-navy">{% translate "Dodaj zdjęcia" %}</span>
+              <span class="text-sm text-muted">{% translate "albo przeciągnij i upuść je tutaj" %}</span>
+            </label>
+            {# Telefon/tablet: aparat od razu albo galeria; oba pola bez name — pliki trafiają do listy i pola „photos” #}
+            <div class="grid grid-cols-2 gap-3 pointer-fine:hidden">
+              <label class="btn btn-dark cursor-pointer px-3">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+                {% translate "Zrób zdjęcie" %}
+                <input type="file" accept="image/*" capture="environment" class="sr-only"
+                       x-on:change="add(Array.from($event.target.files)); $event.target.value = ''">
+              </label>
+              <label class="btn btn-outline cursor-pointer px-3">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>
+                {% translate "Z galerii" %}
+                <input type="file" accept="image/*,.heic,.heif" multiple class="sr-only"
+                       x-on:change="add(Array.from($event.target.files)); $event.target.value = ''">
+              </label>
+            </div>
+            <input type="file" name="{{ form.photos.html_name }}" id="{{ form.photos.id_for_label }}" multiple accept="image/*,.heic,.heif" class="sr-only"
+                   x-ref="input" x-on:change="add(Array.from($event.target.files))" tabindex="-1">
+            <p class="field-help" x-show="items.length" x-cloak x-text="countText"></p>
+            <p class="field-help">{{ form.photos.help_text }}</p>
+            <p class="field-error" x-show="error" x-text="error" x-cloak></p>
+            {% for error in form.photos.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            <ul class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5" x-show="items.length" x-cloak>
+              <template x-for="(p, index) in items" :key="p.key">
+                <li class="relative aspect-square overflow-hidden bg-paper">
+                  <img x-show="p.url" :src="p.url" alt="" class="size-full object-cover">
+                  <span x-show="!p.url" class="flex size-full items-center justify-center break-all p-2 text-center text-xs text-muted" x-text="p.name"></span>
+                  <button type="button" class="absolute right-1 top-1 flex size-8 items-center justify-center bg-navy/80 text-white hover:bg-navy"
+                          @click="remove(index)" :aria-label="'{% filter escapejs %}{% translate "Usuń zdjęcie" %}{% endfilter %} ' + p.name">
+                    <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                  </button>
+                </li>
+              </template>
+            </ul>
+          </div>
+          {% include "_partials/field.html" with field=form.notes plain=True %}
+        </div>
+      </section>
+
+      {# 6. Wysyłka #}
+      <section id="step-send" class="step-card" aria-labelledby="step-send-title">
+        <header class="flex items-start gap-4">
+          {% include "leads/partials/step_num.html" with n=6 done="consent" %}
+          <h2 id="step-send-title" class="text-xl sm:text-2xl">{% translate "Wyślij — odezwiemy się" %}</h2>
+        </header>
+        <div class="mt-6 space-y-5 sm:pl-13">
+          <div class="lg:hidden">{% include "leads/partials/lead_summary.html" %}</div>
+          {% include "_partials/field.html" with field=form.consent_rodo plain=True %}
+          <p class="text-sm text-muted">
+            {% url 'pages:privacy' as privacy_url %}
+            {% blocktranslate %}Szczegóły w <a href="{{ privacy_url }}" class="underline">polityce prywatności</a>.{% endblocktranslate %}
+          </p>
+          <button type="submit" class="btn btn-dark w-full sm:w-auto" :disabled="sending">
+            <span x-show="!sending" x-text="submitLabel">{% if mode == "quote" %}{% translate "Wyślij zapytanie" %}{% else %}{% translate "Zamów skanowanie" %}{% endif %}</span>
+            <span x-show="sending" x-cloak>{% translate "Wysyłanie…" %}</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    {# Podsumowanie na żywo — przyklejone z boku (komputer) #}
+    <aside class="hidden lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:block" aria-label="{% translate 'Twoje zgłoszenie' %}">
+      {% include "leads/partials/lead_summary.html" %}
+      <button type="submit" class="btn btn-dark mt-4 w-full" :disabled="sending" @click="submitFromSummary($event)">
+        <span x-show="!sending" x-text="submitLabel">{% if mode == "quote" %}{% translate "Wyślij zapytanie" %}{% else %}{% translate "Zamów skanowanie" %}{% endif %}</span>
+        <span x-show="sending" x-cloak>{% translate "Wysyłanie…" %}</span>
+      </button>
+    </aside>
+  </form>
+</section>
+{% endblock %}

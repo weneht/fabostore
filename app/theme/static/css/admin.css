@@ -1,0 +1,307 @@
+/* Panel admina w stylu GitHub (Primer, jasny motyw). Nadpisuje zmienne CSS Django admina. */
+
+:root,
+html[data-theme] {
+  color-scheme: light;
+
+  --primary: #0969da;
+  --secondary: #f6f8fa;
+  --accent: #0969da;
+  --primary-fg: #fff;
+
+  --body-fg: #1f2328;
+  --body-bg: #fff;
+  --body-quiet-color: #59636e;
+  --body-medium-color: #1f2328;
+  --body-loud-color: #1f2328;
+
+  --header-color: #1f2328;
+  --header-branding-color: #1f2328;
+  --header-bg: #f6f8fa;
+  --header-link-color: #1f2328;
+
+  --breadcrumbs-fg: #59636e;
+  --breadcrumbs-link-fg: #0969da;
+  --breadcrumbs-bg: #fff;
+
+  --link-fg: #0969da;
+  --link-hover-color: #0550ae;
+  --link-selected-fg: #1f2328;
+
+  --hairline-color: #d1d9e0;
+  --border-color: #d1d9e0;
+
+  --error-fg: #d1242f;
+
+  --message-debug-bg: #f6f8fa;
+  --message-info-bg: #ddf4ff;
+  --message-success-bg: #dafbe1;
+  --message-warning-bg: #fff8c5;
+  --message-error-bg: #ffebe9;
+
+  --darkened-bg: #f6f8fa;
+  --selected-bg: #ddf4ff;
+  --selected-row: #fff8c5;
+
+  --button-fg: #fff;
+  --button-bg: #1f883d;
+  --button-hover-bg: #1a7f37;
+  --default-button-bg: #1f883d;
+  --default-button-hover-bg: #1a7f37;
+  --close-button-bg: #f6f8fa;
+  --close-button-hover-bg: #eff2f5;
+  --delete-button-bg: #d1242f;
+  --delete-button-hover-bg: #a40e26;
+
+  --object-tools-fg: #1f2328;
+  --object-tools-bg: #f6f8fa;
+  --object-tools-hover-bg: #eff2f5;
+
+  --font-family-primary: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji";
+  --font-family-monospace: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --gh-radius: 6px;
+  --gh-focus: 0 0 0 3px rgba(9, 105, 218, 0.3);
+}
+
+body { font-size: 14px; color: var(--body-fg); background: var(--body-bg); }
+a:link, a:visited { color: var(--link-fg); }
+a:hover, a:focus { color: var(--link-hover-color); text-decoration: underline; }
+
+/* Nagłówek */
+#header {
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border-color);
+  color: var(--header-color);
+  padding: 12px 32px;
+}
+#site-name { font-size: 18px; font-weight: 600; }
+#site-name a:link, #site-name a:visited { color: var(--header-branding-color); text-decoration: none; }
+#site-name .brand-accent { color: #0969da; }
+#site-name .brand-sub { color: var(--body-quiet-color); font-weight: 400; font-size: 14px; margin-left: 6px; }
+#user-tools { color: var(--body-quiet-color); font-size: 13px; letter-spacing: 0; text-transform: none; }
+#user-tools a, #logout-form button {
+  color: var(--body-fg) !important;
+  border-bottom: 0 !important;
+  font-size: 13px;
+  text-transform: none;
+}
+#user-tools a:hover, #logout-form button:hover { color: var(--link-fg) !important; text-decoration: underline; }
+
+/* Okruszki */
+div.breadcrumbs {
+  background: var(--breadcrumbs-bg);
+  border-bottom: 1px solid var(--border-color);
+  color: var(--breadcrumbs-fg);
+  padding: 12px 32px;
+  font-size: 13px;
+}
+div.breadcrumbs a { color: var(--breadcrumbs-link-fg); }
+
+/* Moduły i tabele — „Box” z GitHuba */
+.module {
+  background: var(--body-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--gh-radius);
+  overflow: hidden;
+}
+.module h2, .module caption, .inline-group h2 {
+  background: var(--darkened-bg);
+  color: var(--body-fg);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 10px 16px;
+}
+.module h2 a, .module caption a.section:link, .module caption a.section:visited { color: var(--body-fg); }
+.module table { width: 100%; }
+.dashboard .module table th, .dashboard .module table td { padding: 10px 16px; }
+#content-related .module h2 { background: var(--darkened-bg); color: var(--body-fg); }
+
+thead th, tfoot td {
+  background: var(--darkened-bg);
+  color: var(--body-quiet-color);
+  border-bottom: 1px solid var(--border-color);
+  font-weight: 600;
+  text-transform: none;
+}
+thead th a:link, thead th a:visited { color: var(--body-quiet-color); }
+td, th { border-bottom-color: var(--hairline-color); }
+#result_list tbody tr:hover { background: var(--darkened-bg); }
+#changelist table thead th:first-child { width: auto; }
+
+/* Pasek boczny nawigacji */
+#nav-sidebar { border-right: 1px solid var(--border-color); }
+#nav-sidebar .module { border: 0; border-radius: 0; margin-bottom: 0; }
+#nav-sidebar .module caption { background: transparent; border-bottom: 0; color: var(--body-quiet-color); font-size: 12px; }
+#nav-sidebar .module th, #nav-sidebar .module td { border-bottom: 0; }
+#nav-sidebar .current-model { background: var(--selected-bg); }
+.toggle-nav-sidebar { background: var(--body-bg); border-right: 1px solid var(--border-color); color: var(--body-quiet-color); }
+#nav-filter { border-radius: var(--gh-radius); }
+
+/* Filtry listy */
+#changelist-filter { border: 1px solid var(--border-color); border-radius: var(--gh-radius); }
+#changelist-filter h2 { background: var(--darkened-bg); color: var(--body-fg); border-bottom: 1px solid var(--border-color); text-transform: none; font-weight: 600; }
+#changelist-filter h3 { color: var(--body-fg); font-weight: 600; }
+#changelist-filter li.selected a { color: var(--link-fg); }
+#changelist-filter a { color: var(--body-quiet-color); }
+#changelist #toolbar { background: transparent; border: 0; padding: 0 0 12px; }
+.paginator { border-top: 0; }
+
+/* Pola formularzy */
+input[type=text], input[type=password], input[type=email], input[type=url], input[type=number], input[type=tel],
+input[type=search], textarea, select, .vTextField {
+  background: var(--body-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--gh-radius);
+  color: var(--body-fg);
+  padding: 5px 12px;
+  box-shadow: inset 0 1px 0 rgba(208, 215, 222, 0.2);
+}
+select { padding: 4px 8px; height: auto; }
+input:focus, textarea:focus, select:focus {
+  border-color: var(--primary) !important;
+  outline: none;
+  box-shadow: var(--gh-focus);
+}
+fieldset .form-row { border-bottom-color: var(--hairline-color); }
+form .aligned label, .aligned label { color: var(--body-fg); font-weight: 600; }
+.help, p.help, form p.help, div.help { color: var(--body-quiet-color); }
+
+/* Przyciski — zielony „primary” i szare „default” jak na GitHubie */
+.button, input[type=submit], input[type=button], .submit-row input, a.button {
+  border: 1px solid rgba(31, 35, 40, 0.15);
+  border-radius: var(--gh-radius);
+  font-weight: 500;
+  padding: 6px 16px;
+  box-shadow: 0 1px 0 rgba(31, 35, 40, 0.1);
+}
+.submit-row { background: var(--darkened-bg); border: 1px solid var(--border-color); border-radius: var(--gh-radius); }
+.submit-row a.deletelink, a.deletelink {
+  border-radius: var(--gh-radius);
+}
+.submit-row a.closelink, .button.cancel-link, a.closelink {
+  color: var(--body-fg) !important;
+  border: 1px solid var(--border-color);
+  border-radius: var(--gh-radius);
+}
+#changelist .actions .button { background: var(--body-bg); color: var(--body-fg); }
+#changelist .actions .button:hover { background: var(--close-button-hover-bg); }
+
+/* Przyciski narzędzi obiektu („Dodaj”, „Historia”) */
+.object-tools a:link, .object-tools a:visited {
+  border: 1px solid var(--border-color);
+  border-radius: var(--gh-radius);
+  color: var(--object-tools-fg);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 5px 12px;
+}
+.object-tools a.addlink, .object-tools a.addlink:link, .object-tools a.addlink:visited {
+  background-color: #1f883d;
+  background-image: none;
+  border-color: rgba(31, 35, 40, 0.15);
+  color: #fff;
+  padding-left: 12px;
+}
+.object-tools a.addlink:hover { background-color: #1a7f37; color: #fff; }
+
+/* Komunikaty — „flash” z GitHuba */
+ul.messagelist li {
+  border: 1px solid var(--border-color);
+  border-radius: var(--gh-radius);
+  color: var(--body-fg);
+  margin: 0 0 8px;
+}
+ul.messagelist li.success { border-color: #4ac26b; }
+ul.messagelist li.warning { border-color: #d4a72c; }
+ul.messagelist li.error { border-color: #ff8182; }
+.errornote { border: 1px solid #ff8182; border-radius: var(--gh-radius); background-color: #ffebe9; }
+.errorlist li { border-radius: var(--gh-radius); }
+
+/* Logowanie do admina */
+.login #container { border: 1px solid var(--border-color); border-radius: var(--gh-radius); overflow: hidden; }
+.login #header { padding: 16px; }
+.login .submit-row { background: transparent; border: 0; }
+
+/* Widżet wyboru wielu (uprawnienia) */
+.selector-available h2, .selector-chosen h2, .selector-available-title, .selector-chosen-title {
+  background: var(--darkened-bg);
+  color: var(--body-fg);
+  border: 1px solid var(--border-color);
+}
+.selector .selector-filter, .selector-chosen .list-footer-display { border-color: var(--border-color); }
+
+/* --- Poprawki po przeglądzie --- */
+
+/* Linki bez podkreślenia (podkreślenie tylko po najechaniu) */
+/* Django podkreśla linki regułą a:not(…, #content-main.app-list a) o wadze (1,1,1) — tu (1,1,2) */
+html #container a:not([role="button"]) { text-decoration: none; }
+html #container a:not([role="button"]):hover, html #container ul.errorlist li a { text-decoration: underline; }
+#container a.button:hover, #container .object-tools a:hover { text-decoration: none; }
+
+/* Przycisk-link (np. „Zresetuj hasło”) — biały tekst na zielonym */
+a.button:link, a.button:visited { color: var(--button-fg); background: var(--button-bg); text-decoration: none; }
+a.button:hover { background: var(--button-hover-bg); color: var(--button-fg); }
+
+/* Lista obiektów: bez ramki wokół całej strony listy */
+#changelist.module { border: 0; border-radius: 0; overflow: visible; }
+
+/* Bez pasków w tabelach — podświetlenie po najechaniu */
+tr:nth-child(even), tr:nth-child(odd) { background: var(--body-bg); }
+.module tbody tr:hover, #nav-sidebar tbody tr:hover { background: var(--darkened-bg); }
+#nav-sidebar .current-model, #nav-sidebar .current-model:hover { background: var(--selected-bg); }
+#result_list tbody tr.selected { background: var(--selected-row); }
+
+/* Bez wielkich liter */
+#changelist-filter h2, .submit-row input, .submit-row input.default, .module h2, .module caption,
+#nav-sidebar .module caption, .object-tools a { text-transform: none !important; letter-spacing: 0 !important; }
+
+/* Ostatnie działania — bez szarego tła kolumny */
+#content-related { background: transparent; }
+
+/* Przyciski „Wybierz/Usuń wszystkie” w widżecie wyboru — szare jak „default” na GitHubie */
+.selector-chooseall, .selector-clearall,
+a.selector-chooseall:link, a.selector-chooseall:visited, a.selector-clearall:link, a.selector-clearall:visited {
+  background: var(--darkened-bg);
+  color: var(--body-fg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--gh-radius);
+  padding: 4px 12px;
+  text-decoration: none;
+}
+.selector-chooseall:hover, .selector-clearall:hover { background: var(--close-button-hover-bg); color: var(--body-fg); }
+.selector-chooseall.active, .selector-clearall.active { cursor: pointer; }
+.selector-chooseall:disabled, .selector-clearall:disabled { opacity: 0.5; }
+
+/* Logowanie: białe tło */
+body.login { background: var(--body-bg); }
+
+/* Lista obiektów: pasek akcji + tabela jako jeden „Box” (bez podwójnych linii, ta sama szerokość) */
+#changelist .actions, #changelist .results { box-sizing: border-box; width: 100%; margin: 0; }
+#changelist .actions {
+  background: var(--darkened-bg);
+  border: 1px solid var(--border-color);
+  border-bottom: 0;
+  border-radius: var(--gh-radius) var(--gh-radius) 0 0;
+  padding: 8px 12px;
+}
+#changelist .results {
+  border: 1px solid var(--border-color);
+  border-radius: var(--gh-radius);
+  overflow-x: auto;
+}
+#changelist-form:has(.actions) .results { border-radius: 0 0 var(--gh-radius) var(--gh-radius); }
+#result_list { border: 0; }
+#result_list thead th { border-top: 0; padding: 0; vertical-align: middle; }
+#result_list thead th .text > a, #result_list thead th .text > span { padding: 6px 12px; line-height: 20px; }
+#result_list td.action-checkbox { padding: 10px 4px 10px 12px; width: 1.5em; }
+#result_list thead th.action-checkbox-column { padding: 0; width: 1.5em; }
+#result_list thead th.action-checkbox-column .text > span { padding: 6px 4px 6px 12px; }
+#result_list tbody td, #result_list tbody th { padding: 10px 12px; vertical-align: middle; }
+#result_list tbody tr:last-child td, #result_list tbody tr:last-child th { border-bottom: 0; }
+#result_list thead th.sorted { background: var(--selected-bg); }

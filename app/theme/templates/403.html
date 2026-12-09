@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}403{% endblock %}
+{% block content %}
+<section class="container-page section text-center">
+  <p class="eyebrow">403</p>
+  <h1 class="mt-4">{% translate "Brak dostępu" %}</h1>
+  <p class="lead-text mt-4">{% translate "Nie masz uprawnień do tej strony." %}</p>
+  <a href="{% url 'pages:home' %}" class="btn btn-dark mt-10">{% translate "Strona główna" %}</a>
+</section>
+{% endblock %}

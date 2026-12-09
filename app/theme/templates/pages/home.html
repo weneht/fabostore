@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block content %}
+<section class="bg-white">
+  <div class="container-page section">
+    <p class="eyebrow">{% translate "Pokłady piankowe do łodzi" %}</p>
+    <h1 class="mt-4 max-w-3xl sm:text-5xl">{% translate "Znajdź pokład dopasowany do Twojej łodzi" %}</h1>
+    <p class="lead-text mt-6 max-w-2xl">{% if scan_available %}{% translate "Wyszukaj markę lub model swojej łodzi. Jeśli jej nie ma w katalogu, zamów skanowanie — przygotujemy projekt na wymiar." %}{% else %}{% translate "Wyszukaj markę lub model swojej łodzi i zobacz wzory i kolory pokładów." %}{% endif %}</p>
+    <div class="mt-10 max-w-2xl">{% include "catalog/partials/search_box.html" %}</div>
+  </div>
+</section>
+
+<section class="container-page pt-8">
+  {% include "catalog/partials/search_results.html" %}
+</section>
+
+{% if brands %}
+<section class="container-page section">
+  <div class="flex items-end justify-between gap-4">
+    <h2>{% translate "Marki łodzi" %}</h2>
+    <a href="{% url 'catalog:brands' %}" class="font-medium text-navy underline decoration-brand decoration-2 underline-offset-4 hover:decoration-navy">{% translate "Wszystkie" %}</a>
+  </div>
+  <ul class="mt-8 grid grid-cols-2 border-l border-t border-line sm:grid-cols-3 lg:grid-cols-4">
+    {% for brand in brands|slice:":12" %}
+      <li class="border-b border-r border-line"><a href="{{ brand.get_absolute_url }}" class="block h-full bg-white p-5 text-lg no-underline hover:bg-paper">{{ brand.name }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="border-y border-line bg-white">
+  <div class="container-page section grid gap-8 lg:grid-cols-2 lg:items-center">
+    <div>
+      <h2>{% translate "Nie ma Twojej łodzi?" %}</h2>
+      {% if scan_available %}
+      <p class="lead-text mt-4">{% translate "Zostaw zgłoszenie ze zdjęciami łodzi. Skontaktujemy się, żeby umówić skanowanie pokładu." %}</p>
+      {% else %}
+      <p class="lead-text mt-4">{% translate "Wyślij rysunki CAD (.dxf, .dwg) lub szablony z folii — zaprojektujemy pokład na wymiar, wytniemy go i wyślemy do samodzielnego montażu." %}</p>
+      {% endif %}
+    </div>
+    <div class="lg:text-right">
+      {% if scan_available %}
+      <a href="{% url 'leads:create' %}" class="btn-dark w-full sm:w-auto">{% translate "Zamów skanowanie" %}</a>
+      {% else %}
+      <a href="{{ vendeck_contact_url }}" class="btn-dark w-full sm:w-auto">{% translate "Napisz do nas" %}</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

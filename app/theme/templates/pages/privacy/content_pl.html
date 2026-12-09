@@ -1,0 +1,101 @@
+<section>
+  <h2>1. Administrator danych</h2>
+  <p>Administratorem Twoich danych osobowych jest {{ controller.name }}, {{ controller.address }}{% if controller.tax_id %}, NIP {{ controller.tax_id }}{% endif %}.</p>
+  <p>W sprawach dotyczących danych osobowych napisz na {% if controller.email_raw %}<a href="mailto:{{ controller.email_raw }}">{{ controller.email_raw }}</a>{% else %}{{ controller.email }}{% endif %}{% if controller.phone %} lub zadzwoń: {{ controller.phone }}{% endif %}.</p>
+</section>
+
+<section>
+  <h2>2. Jakie dane zbieramy</h2>
+  <p><strong>Formularze „Zamów skanowanie” i „Zapytaj o wycenę”:</strong></p>
+  <ul>
+    <li>imię i nazwisko, e-mail, telefon,</li>
+    <li>opcjonalnie adres miejsca, w którym stoi łódź (ulica, kod pocztowy, miejscowość, kraj) — potrzebny do skanowania,</li>
+    <li>opcjonalnie dokładne położenie łodzi na mapie — szczegóły w punkcie 3,</li>
+    <li>marka i model łodzi, wybrany pokład, preferowany materiał pokładu, uwagi,</li>
+    <li>zdjęcia łodzi — przed zapisaniem usuwamy z nich metadane (EXIF), w tym zapisaną przez telefon lokalizację GPS,</li>
+    <li>język formularza, data i treść zgody,</li>
+    <li>adres IP i informacja o przeglądarce (user agent) — do ochrony przed spamem i nadużyciami.</li>
+  </ul>
+  <p><strong>Konta monterów:</strong> e-mail, imię i nazwisko, telefon, preferowany język oraz rejestr prób logowania (e-mail, adres IP, czas, wynik) — do ochrony konta przed włamaniem.</p>
+  <p>Przeglądanie katalogu nie wymaga podawania żadnych danych.</p>
+</section>
+
+<section id="location">
+  <h2>3. Lokalizacja łodzi</h2>
+  <p>Wskazanie miejsca łodzi na mapie jest <strong>dobrowolne</strong>. Formularz działa bez niego.</p>
+  <ul>
+    <li><strong>Pinezka na mapie</strong> — zapisujemy współrzędne miejsca, które sam wskażesz.</li>
+    <li><strong>„Użyj mojej lokalizacji”</strong> — dopiero po kliknięciu przycisku przeglądarka zapyta o zgodę na udostępnienie lokalizacji. Odczytujemy ją jednorazowo, w chwili kliknięcia; nie śledzimy Twojego położenia w tle. Zapisujemy współrzędne i ich przybliżoną dokładność w metrach.</li>
+  </ul>
+  <p>Zapisujemy tylko współrzędne miejsca łodzi i informację, w jaki sposób je wskazano (pinezka lub GPS). Używamy ich wyłącznie do dojazdu na skanowanie i do planowania trasy tak, aby w jednym wyjeździe obsłużyć kilka zgłoszeń z okolicy. Na tej podstawie nie podejmujemy żadnych decyzji dotyczących Ciebie.</p>
+  <p>Pinezkę możesz usunąć przed wysłaniem formularza. Możesz też w każdej chwili cofnąć przeglądarce zgodę na dostęp do lokalizacji w jej ustawieniach.</p>
+  <p><strong>Mapa:</strong> korzystamy z OpenStreetMap. Podczas wyświetlania mapy Twoja przeglądarka pobiera fragmenty mapy bezpośrednio z serwerów OpenStreetMap Foundation (Wielka Brytania), które otrzymują przy tym Twój adres IP i adres naszej strony. Wskazanych współrzędnych ani danych z formularza nie przekazujemy do OpenStreetMap. Zasady OpenStreetMap: <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">osmfoundation.org/wiki/Privacy_Policy</a>.</p>
+</section>
+
+<section>
+  <h2>4. Cele i podstawy prawne</h2>
+  <ul>
+    <li><strong>Obsługa zgłoszenia (skanowanie lub wycena)</strong> — kontakt, ustalenie terminu, dojazd, przygotowanie oferty — art. 6 ust. 1 lit. b RODO (działania na Twoje żądanie przed zawarciem umowy).</li>
+    <li><strong>Lokalizacja łodzi i planowanie tras</strong> — jak wyżej, art. 6 ust. 1 lit. b RODO.</li>
+    <li><strong>Ochrona serwisu przed spamem i nadużyciami, bezpieczeństwo kont</strong> — art. 6 ust. 1 lit. f RODO (nasz prawnie uzasadniony interes).</li>
+    <li><strong>Konto montera</strong> — art. 6 ust. 1 lit. b RODO (współpraca).</li>
+    <li><strong>Ewentualne dochodzenie roszczeń lub obrona przed nimi</strong> — art. 6 ust. 1 lit. f RODO.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>5. Komu przekazujemy dane</h2>
+  <p>Danych nie sprzedajemy ani nie udostępniamy innym firmom. Zgłoszenia trafiają wyłącznie do naszego wewnętrznego systemu obsługi zamówień — po przekazaniu usuwamy je z serwisu internetowego.</p>
+  <p>Dostęp do danych mają jedynie dostawcy usług technicznych, którzy przetwarzają je w naszym imieniu i na nasze polecenie:</p>
+  <ul>
+    <li>hosting serwera{% if hosting_provider %} — {{ hosting_provider }}{% endif %},</li>
+    <li>wysyłka wiadomości e-mail{% if email_provider %} — {{ email_provider }}{% endif %}.</li>
+  </ul>
+  <p>Dodatkowo, przy wyświetlaniu mapy, Twój adres IP trafia do OpenStreetMap Foundation (punkt 3). Wielka Brytania ma decyzję Komisji Europejskiej stwierdzającą odpowiedni stopień ochrony danych.</p>
+</section>
+
+<section>
+  <h2>6. Jak długo przechowujemy dane</h2>
+  <ul>
+    <li><strong>W serwisie internetowym</strong> zgłoszenie (z lokalizacją i zdjęciami) przechowujemy tylko do przekazania go do naszego wewnętrznego systemu, nie dłużej niż {{ retention_years }} lata. Po przekazaniu usuwamy je z serwisu razem ze zdjęciami.</li>
+    <li><strong>W systemie wewnętrznym</strong> — do czasu, gdy poprosisz o ich usunięcie, nie dłużej jednak niż {{ retention_years }} lata od ostatniego kontaktu w sprawie zgłoszenia, chyba że dane są potrzebne do realizacji zawartej umowy lub obrony przed roszczeniami.</li>
+    <li><strong>Konta monterów</strong> — przez czas współpracy, następnie usuwamy konto. Rejestr prób logowania — {{ login_attempt_days }} dni.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>7. Twoje prawa</h2>
+  <p>Masz prawo do:</p>
+  <ul>
+    <li>dostępu do swoich danych i otrzymania ich kopii,</li>
+    <li>sprostowania danych,</li>
+    <li>usunięcia danych,</li>
+    <li>ograniczenia przetwarzania,</li>
+    <li>przenoszenia danych,</li>
+    <li>sprzeciwu wobec przetwarzania opartego na naszym prawnie uzasadnionym interesie.</li>
+  </ul>
+  <p>Aby skorzystać z tych praw, napisz na adres podany w punkcie 1. Przysługuje Ci też skarga do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa, <a href="https://uodo.gov.pl" target="_blank" rel="noopener">uodo.gov.pl</a>).</p>
+</section>
+
+<section>
+  <h2>8. Dobrowolność</h2>
+  <p>Podanie danych jest dobrowolne, ale bez danych kontaktowych i adresu nie możemy obsłużyć zgłoszenia. Lokalizacja na mapie i zdjęcia są opcjonalne.</p>
+  <p>Nie podejmujemy decyzji w sposób zautomatyzowany ani nie profilujemy. Planowanie tras służy wyłącznie organizacji naszych wyjazdów.</p>
+</section>
+
+<section>
+  <h2>9. Pliki cookie i pamięć przeglądarki</h2>
+  <p>Serwis nie używa narzędzi analitycznych, reklamowych ani śledzących. Używamy wyłącznie niezbędnych plików cookie:</p>
+  <ul>
+    <li><code>{{ cookies.csrf }}</code> — ochrona formularzy przed nadużyciami,</li>
+    <li><code>{{ cookies.language }}</code> — zapamiętanie wybranego języka,</li>
+    <li><code>{{ cookies.session }}</code> — sesja zalogowanego montera.</li>
+  </ul>
+  <p>Aby serwis działał szybciej i mógł być zainstalowany na telefonie, przeglądarka przechowuje kopię plików strony (style, skrypty, ikony). Nie zawiera ona Twoich danych osobowych.</p>
+  <p>Czcionki są serwowane z naszego serwera — nie korzystamy z Google Fonts.</p>
+</section>
+
+<section>
+  <h2>10. Zmiany polityki</h2>
+  <p>Polityka może się zmienić, np. po dodaniu nowych funkcji serwisu. Aktualna wersja jest zawsze dostępna na tej stronie, a data ostatniej zmiany znajduje się na górze.</p>
+</section>

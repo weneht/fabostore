@@ -1,0 +1,40 @@
+{% load i18n %}{# Strefa użytkownika w nagłówku (wstawiana do vendeck/header_*.html): menu konta albo logowanie #}
+{% url 'users:account' as account_url %}{% url 'users:login' as login_url %}
+{% if user.is_authenticated %}
+<div x-data="{ open: false }" class="relative" @keydown.escape.window="open = false" @click.outside="open = false">
+  <button type="button" @click="open = !open" :aria-expanded="open" aria-haspopup="true" aria-label="{% translate 'Menu użytkownika' %}"
+          class="flex h-11 items-center gap-2 rounded-full px-3 transition hover:bg-paper" :class="open && 'bg-paper'">
+    <span class="hidden max-w-40 truncate sm:inline">{{ user.first_name|default:user.email }}</span>
+    <svg class="size-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+  </button>
+  <ul x-show="open" x-cloak x-transition:enter="transition duration-300 ease-out-soft" x-transition:enter-start="opacity-0 translate-y-2" x-transition:leave="transition duration-150" x-transition:leave-end="opacity-0"
+      class="absolute right-0 top-full z-30 mt-3 w-64 rounded-md bg-white p-2 text-navy shadow-2xl shadow-navy/20">
+    {% if user.is_staff or user.is_superuser %}
+    <li>
+      <a href="{% url 'admin:index' %}" target="_blank" rel="noopener" class="user-menu-item">
+        <svg class="size-5 opacity-50" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>
+        {% translate "Admin" %}
+      </a>
+    </li>
+    {% endif %}
+    <li>
+      <a href="{{ account_url }}" class="user-menu-item" {% if request.path == account_url %}aria-current="page"{% endif %}>
+        <svg class="size-5 opacity-50" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        {% translate "Ustawienia" %}
+      </a>
+    </li>
+    <li class="mt-1 border-t border-line pt-1">
+      <form method="post" action="{% url 'users:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="user-menu-item w-full">
+          <svg class="size-5 opacity-50" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+          {% translate "Wyloguj" %}
+        </button>
+      </form>
+    </li>
+  </ul>
+</div>
+{% else %}
+{# Na telefonie logowanie jest w dolnej nawigacji #}
+<a href="{{ login_url }}{{ login_next }}" class="hidden transition hover:opacity-70 aria-[current=page]:underline aria-[current=page]:decoration-brand aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[6px] lg:inline" {% if request.path == login_url %}aria-current="page"{% endif %}>{% translate "Logowanie" %}</a>
+{% endif %}

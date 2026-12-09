@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# Django
+app/staticfiles/
+app/mediafiles/
+app/privatefiles/
+app/logs/
+logs/
+*.mo
+app/.version
+
+# Env
+.env
+.env.dev
+.env.prod
+
+# Node
+node_modules/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Notatki robocze (poza repo)
+_DRAFT.md

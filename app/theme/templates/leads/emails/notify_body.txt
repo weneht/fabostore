@@ -1,0 +1,15 @@
+{% autoescape off %}Nowy lead — {{ lead.get_kind_display|lower }} ({{ lead.created_at|date:"Y-m-d H:i" }}, język: {{ lead.language }}).
+
+Klient: {{ lead.full_name }}
+E-mail: {{ lead.email|default:"—" }}
+Telefon: {{ lead.phone|default:"—" }}
+Adres: {{ lead.address_label|default:"nie podano" }}
+Lokalizacja łodzi: {% if lead.has_location %}{{ lead.get_location_source_display }} — {{ lead.map_url }}{% else %}nie podano{% endif %}
+Łódź: {{ lead.boat_label }}
+{% if lead.deck %}Pokład: {{ lead.deck.name_pl }}
+{% endif %}Materiał: {{ lead.get_material_display|default:"bez preferencji" }}
+Zdjęcia: {{ lead.photos.count }}
+Uwagi: {{ lead.notes|default:"—" }}
+
+Lead trafi do fabo (API) — po potwierdzonym pobraniu zostanie usunięty z fabostore.
+{% endautoescape %}

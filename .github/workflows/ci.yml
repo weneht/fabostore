@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: fabostore
+          POSTGRES_PASSWORD: fabostore
+          POSTGRES_DB: fabostore
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fabostore" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SQL_HOST: localhost
+      SQL_PORT: "5432"
+      SECRET_KEY: ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Gettext
+        run: sudo apt-get update && sudo apt-get install -y gettext
+      - name: Zależności
+        run: uv sync --frozen
+      - name: Ruff
+        run: uv run ruff check app && uv run ruff format --check app
+      - name: Tłumaczenia
+        working-directory: app
+        run: uv run python manage.py compilemessages --ignore=.venv
+      - name: Migracje kompletne
+        working-directory: app
+        run: uv run python manage.py makemigrations --check --dry-run
+      - name: Testy
+        working-directory: app
+        run: uv run pytest -q

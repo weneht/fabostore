@@ -1,0 +1,14 @@
+{% load widget_tweaks %}
+<div class="{{ wrapper_class|default:'' }}">
+  {% if field.field.widget.input_type == 'checkbox' %}
+    <label class="flex items-start gap-3 text-sm">
+      {% render_field field %}
+      <span>{{ field.label }}{% if field.field.required and not plain %} *{% endif %}</span>
+    </label>
+  {% else %}
+    <label for="{{ field.id_for_label }}" class="field-label">{{ field.label }}{% if field.field.required and not plain %} *{% endif %}</label>
+    {% if field.errors %}{% render_field field aria-invalid="true" %}{% else %}{% render_field field %}{% endif %}
+  {% endif %}
+  {% if field.help_text %}<p class="field-help">{{ field.help_text }}</p>{% endif %}
+  {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+</div>

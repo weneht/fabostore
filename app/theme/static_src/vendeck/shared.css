@@ -1,0 +1,73 @@
+/* WYGENEROWANE z vendeck.com (~/dev/html/html-vendeck, scripts/export-fabostore.mjs) — nie edytuj ręcznie. Źródło: src/css/shared.css */
+/* Style wspólne vendeck.com i products.vendeck.com (fabostore).
+   Kopiowane do fabostore przez `npm run export:fabostore` — zmiany rób TUTAJ, nie w fabostore.
+   Wymaga wcześniejszego importu theme.css (tokeny). Bez @font-face — ścieżki fontów są różne w obu projektach. */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-paper font-sans text-navy antialiased;
+  }
+  ::selection {
+    @apply bg-brand text-navy;
+  }
+  /* Decyzja 2026-12-04: bez obramowania fokusu — tylko hover i stany aktywne */
+  :focus, :focus-visible {
+    outline: none;
+  }
+  [x-cloak] {
+    display: none !important;
+  }
+  img, picture {
+    @apply block;
+  }
+}
+
+/* Przyciski */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-base font-medium transition duration-300 ease-out-soft;
+}
+
+@layer components {
+  /* Treść podstron (zamiast pluginu typography — lżej i pod nasz styl) */
+  .content {
+    @apply max-w-2xl text-lg leading-relaxed text-navy/70;
+  }
+  .content > * + * { @apply mt-6; }
+  .content h2 { @apply mt-16 text-title font-medium leading-[1.05] tracking-tight text-navy; }
+  .content h3 { @apply mt-10 text-2xl font-medium tracking-tight text-navy; }
+  .content a:not([class]) { @apply font-medium text-navy underline decoration-brand decoration-2 underline-offset-4 hover:decoration-navy; }
+  .content ul:not([class]) { @apply list-disc space-y-2 pl-5 marker:text-brand; }
+  .content ol:not([class]) { @apply list-decimal space-y-2 pl-5 marker:font-medium marker:text-brand; }
+  .content strong { @apply font-semibold text-navy; }
+  /* Lead podstron: duży, dwutonowy (druga część w <span class="text-muted">) */
+  .content .lead { @apply max-w-4xl text-title font-medium leading-[1.08] tracking-tight text-navy text-balance; }
+  .content .lead + * { @apply mt-8; }
+
+  /* Mała etykieta nad nagłówkiem: na jasnym tle muted (4,6:1), na ciemnym sky — decyzja 2026-12-04 */
+  .eyebrow { @apply text-sm font-medium uppercase tracking-label text-muted; }
+  .eyebrow-dark { @apply text-sm font-medium uppercase tracking-label text-brand; }
+  /* Średni nagłówek dwutonowy (karty, kolumny boczne) */
+  .subhead { @apply text-title font-medium leading-[1.05] tracking-tight text-navy text-balance; }
+
+  .glass {
+    background: color-mix(in srgb, var(--color-white) 14%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid color-mix(in srgb, var(--color-white) 25%, transparent);
+  }
+
+  .btn-dark { @apply btn bg-navy text-white hover:bg-navy-deep hover:gap-3; }
+  .btn-light { @apply btn bg-white text-navy hover:bg-brand; }
+  .btn-outline { @apply btn border border-navy/25 text-navy hover:border-navy hover:bg-navy hover:text-white; }
+  .btn-brand { @apply btn bg-brand text-navy hover:bg-white; }
+
+  /* Nagłówki sekcji i lead — role z tokenów (font.size.headline / lead) */
+  .headline { @apply text-headline font-medium leading-[.95] tracking-heading text-balance; }
+  .lead-text { @apply text-lead leading-snug text-navy/75; }
+
+  .card-hover { @apply transition duration-500 ease-out-soft hover:-translate-y-1 hover:shadow-xl hover:shadow-navy/10; }
+}

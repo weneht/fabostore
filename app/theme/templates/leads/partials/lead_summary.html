@@ -1,0 +1,18 @@
+{% load i18n %}
+<div class="rounded-md bg-navy p-6 text-white">
+  <p class="text-xs font-semibold uppercase tracking-wide text-brand">{% translate "Twoje zgłoszenie" %}</p>
+  <dl class="mt-5 space-y-4 text-sm">
+    <div>
+      <dt class="text-white/60">{% translate "Łódź" %}</dt>
+      <dd class="mt-0.5 text-base" x-text="boatLabel || '—'">—</dd>
+    </div>
+    <div>
+      <dt class="text-white/60">{% translate "Materiał" %}</dt>
+      <dd class="mt-0.5 text-base" x-text="materialLabel"></dd>
+    </div>
+    <div>
+      <dt class="text-white/60">{% translate "Rodzaj" %}</dt>
+      <dd class="mt-1"><span class="inline-block rounded-full bg-brand px-3 py-1 text-sm font-medium text-navy" x-text="kindLabel"></span></dd>
+    </div>
+  </dl>
+</div>

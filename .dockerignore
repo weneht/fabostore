@@ -1,0 +1,14 @@
+.git
+.venv
+node_modules
+**/__pycache__
+**/.pytest_cache
+app/.venv
+app/mediafiles
+app/privatefiles
+app/staticfiles
+app/logs
+.env
+.env.*
+!.env.dev-sample
+!.env.prod-sample

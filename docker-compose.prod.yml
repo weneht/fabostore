@@ -1,0 +1,124 @@
+name: fabostore
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-app-common: &app-common
+  build:
+    context: .
+    dockerfile: app/Dockerfile.prod
+  image: fabostore-app
+  env_file: ./.env.prod
+  environment:
+    - TZ=Europe/Warsaw
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  logging: *default-logging
+
+services:
+  app:
+    <<: *app-common
+    container_name: fabostore_app
+    command: python -m gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120 --graceful-timeout 30
+    volumes:
+      - static_volume:/home/app/web/staticfiles
+      - /srv/www/fabostore/media:/home/app/web/mediafiles
+      - /srv/www/fabostore/private:/home/app/web/privatefiles
+      - ./logs/app:/var/log/fabostore
+    expose:
+      - 8000
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+  celery:
+    <<: *app-common
+    container_name: fabostore_celery
+    entrypoint: ["/bin/sh", "/home/app/web/entrypoint.celery.sh"]
+    command: python -m celery -A config worker --loglevel=info
+    volumes:
+      - /srv/www/fabostore/media:/home/app/web/mediafiles
+      - /srv/www/fabostore/private:/home/app/web/privatefiles
+      - ./logs/celery:/var/log/fabostore
+    stop_grace_period: 120s
+    restart: always
+
+  celerybeat:
+    <<: *app-common
+    container_name: fabostore_celerybeat
+    entrypoint: ["/bin/sh", "/home/app/web/entrypoint.celery.sh"]
+    command: python -m celery -A config beat --loglevel=info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    volumes:
+      - ./logs/celerybeat:/var/log/fabostore
+    restart: always
+
+  db:
+    container_name: fabostore_db
+    image: postgres:17
+    env_file: ./.env.prod
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    logging: *default-logging
+
+  redis:
+    container_name: fabostore_redis
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+    logging: *default-logging
+
+  nginx:
+    build: ./nginx
+    container_name: fabostore_nginx
+    env_file: ./.env.prod
+    volumes:
+      - static_volume:/home/app/web/staticfiles:ro
+      - /srv/www/fabostore/media:/home/app/web/mediafiles:ro
+      - /srv/www/fabostore/private:/home/app/web/privatefiles:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    ports:
+      - 80:80
+      - 443:443
+    # Przeładowanie co 12 h — nginx bierze odnowione certyfikaty
+    command: /bin/sh -c 'while :; do sleep 12h & wait $${!}; nginx -s reload; done & /docker-entrypoint.sh nginx -g "daemon off;"'
+    depends_on:
+      - app
+    restart: unless-stopped
+    logging: *default-logging
+
+  certbot:
+    image: certbot/certbot
+    container_name: fabostore_certbot
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    entrypoint: /bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done'
+    restart: unless-stopped
+    logging: *default-logging
+
+volumes:
+  postgres_data:
+    name: fabostore_postgres_data
+  static_volume:
+    name: fabostore_static

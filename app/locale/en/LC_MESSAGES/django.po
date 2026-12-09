@@ -1,0 +1,1099 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 13:01+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/api/base.py:39
+#, python-format
+msgid "Nieobsługiwany język: %(lang)s."
+msgstr "Unsupported language: %(lang)s."
+
+#: apps/api/public_lead_views.py:123
+msgid "Niedozwolone źródło żądania."
+msgstr "Request origin not allowed."
+
+#: apps/api/public_lead_views.py:137
+msgid "Formularz wygasł. Odśwież stronę i wyślij go ponownie."
+msgstr "The form has expired. Please refresh the page and send it again."
+
+#: apps/api/public_lead_views.py:145 apps/leads/views.py:56
+msgid ""
+"Dostaliśmy zbyt wiele zgłoszeń z tego urządzenia. Spróbuj ponownie za chwilę."
+msgstr ""
+"We've received too many requests from this device. Please try again shortly."
+
+#: apps/api/public_lead_views.py:152
+msgid ""
+"Mamy teraz bardzo dużo zgłoszeń. Spróbuj ponownie za godzinę albo zadzwoń do "
+"nas."
+msgstr ""
+"We're receiving a lot of requests right now. Please try again in an hour or "
+"give us a call."
+
+#: apps/catalog/materials.py:28
+msgid ""
+"Sztywny pokład kompozytowy z wyglądem klasycznego drewna — bez wycinki drzew."
+msgstr ""
+"A rigid composite deck with the look of classic timber — no trees felled."
+
+#: apps/catalog/materials.py:34
+msgid ""
+"Syntetyczne pokrycie pokładu od Sika, przygotowane na wymiar Twojej łodzi."
+msgstr "Synthetic deck covering by Sika, made to fit your boat."
+
+#: apps/catalog/materials.py:38
+msgid "Teak naturalny"
+msgstr "Natural teak"
+
+#: apps/catalog/materials.py:40
+msgid ""
+"Prawdziwe drewno — klasyka jachtingu. Wymaga regularnego mycia i olejowania."
+msgstr "Real wood — a yachting classic. Needs regular cleaning and oiling."
+
+#: apps/catalog/materials.py:46
+msgid "Pianka EVA frezowana na wymiar. Osobna marka — alternatywa dla VENDECK."
+msgstr "Custom-cut EVA foam. A separate brand — an alternative to VENDECK."
+
+#: apps/catalog/materials.py:57
+msgid "Pianka PE frezowana na wymiar — nasz główny pokład."
+msgstr "Custom-cut PE foam — our core deck."
+
+#: apps/catalog/urls.py:9
+msgid "szukaj/"
+msgstr "search/"
+
+#: apps/catalog/urls.py:10
+msgid "katalog/"
+msgstr "catalog/"
+
+#: apps/catalog/urls.py:11
+msgid "katalog/<slug:brand_slug>/"
+msgstr "catalog/<slug:brand_slug>/"
+
+#: apps/catalog/urls.py:12
+msgid "katalog/<slug:brand_slug>/<slug:model_slug>/"
+msgstr "catalog/<slug:brand_slug>/<slug:model_slug>/"
+
+#: apps/leads/forms.py:47
+msgid "Model łodzi z katalogu"
+msgstr "Boat model from the catalogue"
+
+#: apps/leads/forms.py:48
+msgid "— nie ma na liście —"
+msgstr "— not on the list —"
+
+#: apps/leads/forms.py:53
+msgid "Imię i nazwisko"
+msgstr "Full name"
+
+#: apps/leads/forms.py:58
+msgid "Zdjęcia łodzi"
+msgstr "Boat photos"
+
+#: apps/leads/forms.py:59
+#, python-format
+msgid "Do %(count)s zdjęć: pokład, kokpit, rufa."
+msgstr "Up to %(count)s photos: deck, cockpit, stern."
+
+#: apps/leads/forms.py:63
+msgid "Wyrażam zgodę na przetwarzanie moich danych w celu obsługi zgłoszenia."
+msgstr ""
+"I agree to the processing of my data for the purpose of handling this "
+"request."
+
+#: apps/leads/forms.py:94 apps/users/forms.py:19
+#: theme/templates/users/account.html:14
+msgid "E-mail"
+msgstr "E-mail"
+
+#: apps/leads/forms.py:95 theme/templates/leads/emails/confirmation_body.txt:9
+#: theme/templates/users/account.html:15
+msgid "Telefon"
+msgstr "Phone"
+
+#: apps/leads/forms.py:96
+msgid "Ulica i numer"
+msgstr "Street and number"
+
+#: apps/leads/forms.py:97
+msgid "Kod pocztowy"
+msgstr "Postal code"
+
+#: apps/leads/forms.py:98
+msgid "Miejscowość"
+msgstr "City"
+
+#: apps/leads/forms.py:99
+msgid "Kraj"
+msgstr "Country"
+
+#: apps/leads/forms.py:100
+msgid "Marka łodzi"
+msgstr "Boat brand"
+
+#: apps/leads/forms.py:101
+msgid "Model łodzi"
+msgstr "Boat model"
+
+#: apps/leads/forms.py:102 theme/templates/leads/emails/confirmation_body.txt:7
+msgid "Materiał pokładu"
+msgstr "Deck material"
+
+#: apps/leads/forms.py:103
+msgid "Uwagi"
+msgstr "Notes"
+
+#: apps/leads/forms.py:129
+msgid "— nie wiem, doradźcie —"
+msgstr "— not sure, please advise —"
+
+#: apps/leads/forms.py:139 apps/leads/views.py:119
+#, python-format
+msgid "Możesz dodać maksymalnie %(count)s zdjęć."
+msgstr "You can add up to %(count)s photos."
+
+#: apps/leads/forms.py:150
+msgid "Podaj e-mail albo telefon — wystarczy jedno."
+msgstr "Enter your e-mail or phone — one is enough."
+
+#: apps/leads/forms.py:153
+msgid "Wybierz model łodzi z listy albo wpisz markę i model."
+msgstr "Choose a boat model from the list or enter the brand and model."
+
+#: apps/leads/forms.py:175
+msgid "Uzupełnij adres albo zostaw wszystkie jego pola puste."
+msgstr "Complete the address or leave all its fields empty."
+
+#: apps/leads/urls.py:9
+msgid "skanowanie/"
+msgstr "scan/"
+
+#: apps/leads/urls.py:10
+msgid "wycena/"
+msgstr "quote/"
+
+#: apps/leads/urls.py:11
+msgid "skanowanie/dziekujemy/"
+msgstr "scan/thank-you/"
+
+#: apps/leads/views.py:104 theme/templates/leads/lead_form.html:94
+msgid "Doradźcie mi"
+msgstr "Help me choose"
+
+#: apps/leads/views.py:105
+msgid "Wycena"
+msgstr "Quote"
+
+#: apps/leads/views.py:106
+msgid "Wycena + skanowanie na miejscu"
+msgstr "Quote + on-site scan"
+
+#: apps/leads/views.py:107 theme/templates/leads/lead_form.html:245
+#: theme/templates/leads/lead_form.html:256
+msgid "Wyślij zapytanie"
+msgstr "Send request"
+
+#: apps/leads/views.py:108 theme/templates/catalog/model_detail.html:20
+#: theme/templates/catalog/model_detail.html:105
+#: theme/templates/catalog/partials/search_results.html:10
+#: theme/templates/leads/lead_form.html:245
+#: theme/templates/leads/lead_form.html:256 theme/templates/pages/home.html:43
+msgid "Zamów skanowanie"
+msgstr "Order a scan"
+
+#: apps/leads/views.py:120
+msgid "Pominęliśmy pliki, które nie są zdjęciami."
+msgstr "We skipped files that aren't photos."
+
+#: apps/leads/views.py:122
+#, python-format
+msgid "Dodano zdjęć: %(count)s z %(max)s"
+msgstr "Photos added: %(count)s of %(max)s"
+
+#: apps/leads/views.py:152
+msgid "Dotknij mapy albo użyj lokalizacji telefonu, jeśli jesteś przy łodzi."
+msgstr "Tap the map, or use your phone's location if you are at the boat."
+
+#: apps/leads/views.py:153
+msgid "Pinezka ustawiona. Możesz ją przesunąć."
+msgstr "Pin set. You can drag it."
+
+#: apps/leads/views.py:154
+#, python-format
+msgid ""
+"Lokalizacja z telefonu (dokładność ok. %(m)s m). Możesz przesunąć pinezkę."
+msgstr ""
+"Location from your phone (accuracy approx. %(m)s m). You can drag the pin."
+
+#: apps/leads/views.py:155
+msgid "Brak zgody na lokalizację. Zaznacz miejsce ręcznie na mapie."
+msgstr "Location permission denied. Mark the place on the map manually."
+
+#: apps/leads/views.py:156
+msgid "Nie udało się ustalić lokalizacji. Zaznacz miejsce ręcznie na mapie."
+msgstr "Could not determine your location. Mark the place on the map manually."
+
+#: apps/leads/views.py:157
+msgid ""
+"Ta przeglądarka nie udostępnia lokalizacji. Zaznacz miejsce ręcznie na mapie."
+msgstr ""
+"This browser does not provide location. Mark the place on the map manually."
+
+#: apps/pages/urls.py:10
+msgid "polityka-prywatnosci/"
+msgstr "privacy-policy/"
+
+#: apps/users/forms.py:13
+msgid "To konto jest nieaktywne."
+msgstr "This account is inactive."
+
+#: apps/users/services.py:25
+msgid "Nieprawidłowy e-mail lub hasło."
+msgstr "Invalid e-mail or password."
+
+#: apps/users/services.py:29
+msgid "Konto zablokowane — skontaktuj się z administratorem."
+msgstr "Account locked — please contact the administrator."
+
+#: apps/users/urls.py:9
+msgid "logowanie/"
+msgstr "login/"
+
+#: apps/users/urls.py:10
+msgid "wyloguj/"
+msgstr "logout/"
+
+#: apps/users/urls.py:11
+msgid "konto/"
+msgstr "account/"
+
+#: apps/users/urls.py:12
+msgid "konto/reset-hasla/"
+msgstr "account/password-reset/"
+
+#: apps/users/urls.py:13
+msgid "konto/reset-hasla/wyslano/"
+msgstr "account/password-reset/sent/"
+
+#: apps/users/urls.py:15
+msgid "konto/ustaw-haslo/<uidb64>/<token>/"
+msgstr "account/set-password/<uidb64>/<token>/"
+
+#: apps/users/urls.py:19
+msgid "konto/ustaw-haslo/gotowe/"
+msgstr "account/set-password/done/"
+
+#: apps/users/views.py:68
+msgid "Hasło zostało zmienione."
+msgstr "Your password has been changed."
+
+#: common/images.py:26 common/images.py:42
+#, python-format
+msgid "Nieobsługiwany format pliku: %(ext)s."
+msgstr "Unsupported file format: %(ext)s."
+
+#: common/images.py:29
+#, python-format
+msgid "Plik jest za duży (maks. %(mb)s MB)."
+msgstr "The file is too large (max. %(mb)s MB)."
+
+#: common/images.py:38
+msgid "Plik nie jest poprawnym obrazem."
+msgstr "The file is not a valid image."
+
+#: config/settings.py:310
+msgid "Polski"
+msgstr "Polski"
+
+#: config/settings.py:311
+msgid "English"
+msgstr "English"
+
+#: theme/templates/400.html:7
+msgid "Nieprawidłowe żądanie"
+msgstr "Bad request"
+
+#: theme/templates/400.html:9 theme/templates/403.html:9
+#: theme/templates/404.html:9 theme/templates/500.html:9
+msgid "Strona główna"
+msgstr "Home page"
+
+#: theme/templates/403.html:7
+msgid "Brak dostępu"
+msgstr "Access denied"
+
+#: theme/templates/403.html:8
+msgid "Nie masz uprawnień do tej strony."
+msgstr "You do not have permission to view this page."
+
+#: theme/templates/404.html:7
+msgid "Nie znaleziono strony"
+msgstr "Page not found"
+
+#: theme/templates/404.html:8
+msgid "Strona nie istnieje albo została przeniesiona."
+msgstr "The page does not exist or has been moved."
+
+#: theme/templates/500.html:7
+msgid "Błąd serwera"
+msgstr "Server error"
+
+#: theme/templates/500.html:8
+msgid "Coś poszło nie tak. Spróbuj ponownie za chwilę."
+msgstr "Something went wrong. Please try again in a moment."
+
+#: theme/templates/_partials/bottom_nav.html:4
+msgid "Nawigacja"
+msgstr "Navigation"
+
+#: theme/templates/_partials/bottom_nav.html:7
+msgid "Start"
+msgstr "Home"
+
+#: theme/templates/_partials/bottom_nav.html:11
+msgid "Katalog"
+msgstr "Catalogue"
+
+#: theme/templates/_partials/bottom_nav.html:16
+msgid "Skanowanie"
+msgstr "Scanning"
+
+#: theme/templates/_partials/bottom_nav.html:22
+msgid "Kontakt"
+msgstr "Contact"
+
+#: theme/templates/_partials/bottom_nav.html:31
+#: theme/templates/users/account.html:6
+msgid "Konto"
+msgstr "Account"
+
+#: theme/templates/_partials/footer_links.html:2
+#: theme/templates/pages/privacy.html:3 theme/templates/pages/privacy.html:6
+msgid "Polityka prywatności"
+msgstr "Privacy policy"
+
+#: theme/templates/_partials/language_switch.html:3
+msgid "Zmiana języka"
+msgstr "Change language"
+
+#: theme/templates/_partials/messages.html:7
+msgid "Zamknij"
+msgstr "Close"
+
+#: theme/templates/_partials/user_menu.html:5
+msgid "Menu użytkownika"
+msgstr "User menu"
+
+#: theme/templates/_partials/user_menu.html:16
+msgid "Admin"
+msgstr "Admin"
+
+#: theme/templates/_partials/user_menu.html:23
+msgid "Ustawienia"
+msgstr "Settings"
+
+#: theme/templates/_partials/user_menu.html:31
+#: theme/templates/users/account.html:31
+msgid "Wyloguj"
+msgstr "Log out"
+
+#: theme/templates/_partials/user_menu.html:39
+#: theme/templates/users/login.html:3 theme/templates/users/login.html:6
+msgid "Logowanie"
+msgstr "Log in"
+
+#: theme/templates/admin/base_site.html:3
+msgid "Django site admin"
+msgstr ""
+
+#: theme/templates/admin/base_site.html:11
+msgid "Django administration"
+msgstr ""
+
+#: theme/templates/base.html:8
+msgid "Pianka na pokład"
+msgstr "Foam boat decking"
+
+#: theme/templates/base.html:9
+msgid "Katalog pokładów do łodzi: wyszukaj swój model i zamów skanowanie."
+msgstr "Boat decking catalogue: find your boat model and order a scan."
+
+#: theme/templates/base.html:9
+msgid ""
+"Katalog pokładów: znajdź pokład do swojego modelu łodzi — wzory i kolory."
+msgstr ""
+"Deck catalogue: find decking for your boat model — patterns and colours."
+
+#: theme/templates/base.html:24
+msgid "Przejdź do treści"
+msgstr "Skip to content"
+
+#: theme/templates/catalog/brand_detail.html:7
+#: theme/templates/catalog/brand_list.html:3
+#: theme/templates/catalog/brand_list.html:7
+#: theme/templates/catalog/model_detail.html:8
+msgid "Katalog pokładów"
+msgstr "Deck catalogue"
+
+#: theme/templates/catalog/brand_detail.html:12
+msgid "Brak modeli tej marki."
+msgstr "No models for this brand."
+
+#: theme/templates/catalog/brand_list.html:6 theme/templates/pages/home.html:20
+msgid "Marki łodzi"
+msgstr "Boat brands"
+
+#: theme/templates/catalog/brand_list.html:16
+#, python-format
+msgid "%(counter)s model"
+msgid_plural "%(counter)s modeli"
+msgstr[0] "%(counter)s model"
+msgstr[1] "%(counter)s models"
+
+#: theme/templates/catalog/brand_list.html:20
+msgid "Katalog jest jeszcze pusty."
+msgstr "The catalogue is empty for now."
+
+#: theme/templates/catalog/brand_list.html:29
+msgid "Na zapytanie"
+msgstr "On request"
+
+#: theme/templates/catalog/brand_list.html:30
+msgid "Inne materiały pokładowe"
+msgstr "Other decking materials"
+
+#: theme/templates/catalog/brand_list.html:31
+msgid ""
+"Pokład na wymiar wykonamy też z innych materiałów. Każdy wyceniamy "
+"indywidualnie."
+msgstr ""
+"We can also make your custom-cut deck from other materials, each quoted "
+"individually."
+
+#: theme/templates/catalog/brand_list.html:40
+msgid "Zapytaj o wycenę"
+msgstr "Ask for a quote"
+
+#: theme/templates/catalog/brand_list.html:46
+msgid "Masz pytanie o materiał?"
+msgstr "Have a question about materials?"
+
+#: theme/templates/catalog/brand_list.html:46
+#: theme/templates/catalog/model_detail.html:22
+#: theme/templates/catalog/partials/search_results.html:13
+#: theme/templates/pages/home.html:45
+msgid "Napisz do nas"
+msgstr "Contact us"
+
+#: theme/templates/catalog/model_detail.html:4
+#, python-format
+msgid "Pokłady do łodzi %(model)s — wzory i kolory."
+msgstr "Decking for %(model)s — patterns and colours."
+
+#: theme/templates/catalog/model_detail.html:27
+msgid "Marka pokładu"
+msgstr "Deck brand"
+
+#: theme/templates/catalog/model_detail.html:28
+#: theme/templates/pages/home.html:21
+msgid "Wszystkie"
+msgstr "All"
+
+#: theme/templates/catalog/model_detail.html:35
+msgid "Pokłady do tej łodzi"
+msgstr "Decks for this boat"
+
+#: theme/templates/catalog/model_detail.html:52
+#, python-format
+msgid "%(name)s — realizacja %(n)s"
+msgstr "%(name)s — completed project %(n)s"
+
+#: theme/templates/catalog/model_detail.html:58
+msgid "Grafika wzoru"
+msgstr "Pattern visual"
+
+#: theme/templates/catalog/model_detail.html:61
+#, python-format
+msgid "Zdjęcie realizacji %(n)s"
+msgstr "Completed project photo %(n)s"
+
+#: theme/templates/catalog/model_detail.html:75
+msgid "Kolor"
+msgstr "Colour"
+
+#: theme/templates/catalog/model_detail.html:78
+msgid "kolor wierzchni"
+msgstr "top colour"
+
+#: theme/templates/catalog/model_detail.html:79
+msgid "kolor spodni"
+msgstr "bottom colour"
+
+#: theme/templates/catalog/model_detail.html:85
+msgid "Wzór"
+msgstr "Pattern"
+
+#: theme/templates/catalog/model_detail.html:86
+msgid "Styl"
+msgstr "Milling style"
+
+#: theme/templates/catalog/model_detail.html:90
+msgid "Warianty pokładu"
+msgstr "Deck variants"
+
+#: theme/templates/catalog/model_detail.html:115
+msgid "Ten pokład wykonamy też z innego materiału:"
+msgstr "We can also make this deck from another material:"
+
+#: theme/templates/catalog/model_detail.html:119
+msgid "zapytaj o wycenę."
+msgstr "ask for a quote."
+
+#: theme/templates/catalog/partials/model_card.html:18
+#, python-format
+msgid "%(counter)s pokład"
+msgid_plural "%(counter)s pokłady"
+msgstr[0] "%(counter)s deck"
+msgstr[1] "%(counter)s decks"
+
+#: theme/templates/catalog/partials/search_box.html:3
+msgid "Szukaj łodzi"
+msgstr "Search boats"
+
+#: theme/templates/catalog/partials/search_box.html:5
+msgid "Marka lub model łodzi, np. Bayliner 742"
+msgstr "Boat brand or model, e.g. Bayliner 742"
+
+#: theme/templates/catalog/partials/search_results.html:4
+#, python-format
+msgid "Wpisz co najmniej %(min_length)s znaki."
+msgstr "Type at least %(min_length)s characters."
+
+#: theme/templates/catalog/partials/search_results.html:7
+#, python-format
+msgid "Nie znaleźliśmy „%(query)s”."
+msgstr "We couldn't find “%(query)s”."
+
+#: theme/templates/catalog/partials/search_results.html:9
+msgid ""
+"Nie ma Twojej łodzi w katalogu? Zamów skanowanie — przygotujemy pokład na "
+"wymiar."
+msgstr ""
+"Can't find your boat in the catalogue? Order a scan — we'll make custom-cut "
+"decking."
+
+#: theme/templates/catalog/partials/search_results.html:12
+msgid "Nie ma Twojej łodzi w katalogu?"
+msgstr "Can't find your boat in the catalogue?"
+
+#: theme/templates/catalog/partials/search_results.html:12
+#: theme/templates/pages/home.html:38
+msgid ""
+"Wyślij rysunki CAD (.dxf, .dwg) lub szablony z folii — zaprojektujemy pokład "
+"na wymiar, wytniemy go i wyślemy do samodzielnego montażu."
+msgstr ""
+"Send us CAD drawings (.dxf, .dwg) or film templates — we'll design your deck "
+"to size, cut it and ship it for DIY installation."
+
+#: theme/templates/catalog/partials/search_results.html:17
+#, python-format
+msgid "%(counter)s wynik"
+msgid_plural "%(counter)s wyników"
+msgstr[0] "%(counter)s result"
+msgstr[1] "%(counter)s results"
+
+#: theme/templates/catalog/search.html:3
+msgid "Szukaj"
+msgstr "Search"
+
+#: theme/templates/catalog/search.html:6
+msgid "Znajdź pokład do swojej łodzi"
+msgstr "Find a deck for your boat"
+
+#: theme/templates/leads/emails/confirmation_body.txt:1
+#, python-format
+msgid "Dzień dobry %(name)s,"
+msgstr "Hello %(name)s,"
+
+#: theme/templates/leads/emails/confirmation_body.txt:3
+msgid ""
+"dziękujemy za zapytanie o wycenę pokładu. Przygotujemy ją i odezwiemy się."
+msgstr ""
+"thank you for your deck quote request. We will prepare it and get back to "
+"you."
+
+#: theme/templates/leads/emails/confirmation_body.txt:3
+msgid ""
+"dziękujemy za zgłoszenie skanowania łodzi. Skontaktujemy się z Tobą, żeby "
+"ustalić termin."
+msgstr ""
+"thank you for requesting a boat scan. We will contact you to arrange a date."
+
+#: theme/templates/leads/emails/confirmation_body.txt:5
+#: theme/templates/leads/partials/lead_summary.html:6
+msgid "Łódź"
+msgstr "Boat"
+
+#: theme/templates/leads/emails/confirmation_body.txt:6
+msgid "Wybrany pokład"
+msgstr "Selected deck"
+
+#: theme/templates/leads/emails/confirmation_body.txt:8
+msgid "Adres"
+msgstr "Address"
+
+#: theme/templates/leads/emails/confirmation_body.txt:11
+msgid ""
+"Masz rysunki albo więcej zdjęć pokładu? Odpowiedz na tę wiadomość i dołącz "
+"je — przyspieszą projekt."
+msgstr ""
+"Have drawings or more photos of the deck? Reply to this message and attach "
+"them — they'll speed up the design."
+
+#: theme/templates/leads/emails/confirmation_body.txt:12
+msgid ""
+"Jeśli chcesz zmienić dane lub usunąć zgłoszenie, odpowiedz na tę wiadomość."
+msgstr ""
+"If you want to change your details or delete your request, reply to this "
+"message."
+
+#: theme/templates/leads/emails/confirmation_body.txt:14
+#: theme/templates/users/emails/password_reset_email.txt:9
+#: theme/templates/users/emails/set_password_email.txt:11
+msgid "Zespół VENDECK"
+msgstr "The VENDECK team"
+
+#: theme/templates/leads/emails/confirmation_subject.txt:1
+msgid "Potwierdzenie zapytania o wycenę pokładu"
+msgstr "Deck quote request confirmation"
+
+#: theme/templates/leads/emails/confirmation_subject.txt:1
+msgid "Potwierdzenie zgłoszenia skanowania łodzi"
+msgstr "Boat scan request confirmation"
+
+#: theme/templates/leads/lead_form.html:3
+#: theme/templates/leads/lead_form.html:18
+msgid "Zapytaj o wycenę pokładu"
+msgstr "Ask for a deck quote"
+
+#: theme/templates/leads/lead_form.html:3
+#: theme/templates/leads/lead_form.html:22
+msgid "Zamów skanowanie łodzi"
+msgstr "Order a boat scan"
+
+#: theme/templates/leads/lead_form.html:17
+msgid "Wycena pokładu"
+msgstr "Deck quote"
+
+#: theme/templates/leads/lead_form.html:19
+msgid "Powiedz nam, jaką masz łódź i co Ci się podoba. Resztę ustalimy razem."
+msgstr ""
+"Tell us about your boat and what you like. We will work out the rest "
+"together."
+
+#: theme/templates/leads/lead_form.html:21
+msgid "Skanowanie łodzi"
+msgstr "Boat scanning"
+
+#: theme/templates/leads/lead_form.html:23
+msgid ""
+"Przyjedziemy, zeskanujemy pokład i przygotujemy projekt na wymiar. Pokażemy "
+"Ci go do akceptacji, zanim cokolwiek wytniemy."
+msgstr ""
+"We will come over, scan the deck and prepare a custom design. You approve it "
+"before we cut anything."
+
+#: theme/templates/leads/lead_form.html:45
+msgid "Wybierz swoją łódź"
+msgstr "Choose your boat"
+
+#: theme/templates/leads/lead_form.html:46
+msgid "Zacznij pisać markę lub model — podpowiemy z katalogu."
+msgstr ""
+"Start typing the brand or model — we will suggest it from the catalogue."
+
+#: theme/templates/leads/lead_form.html:52
+#, python-format
+msgid "Wybrany pokład: <strong>%(deck)s</strong> (%(model)s)"
+msgstr "Selected deck: <strong>%(deck)s</strong> (%(model)s)"
+
+#: theme/templates/leads/lead_form.html:62
+msgid "Nie ma Twojej łodzi na liście? Wpisz ją:"
+msgstr "Boat not on the list? Type it in:"
+
+#: theme/templates/leads/lead_form.html:74
+msgid "Wybierz materiał"
+msgstr "Choose a material"
+
+#: theme/templates/leads/lead_form.html:75
+msgid "Nie wiesz, co wybrać? Doradzimy."
+msgstr "Not sure what to choose? We will advise you."
+
+#: theme/templates/leads/lead_form.html:97
+msgid "Dobierzemy materiał do łodzi i sposobu, w jaki z niej korzystasz."
+msgstr "We will match the material to your boat and how you use it."
+
+#: theme/templates/leads/lead_form.html:109
+msgid "Jak się z Tobą skontaktować?"
+msgstr "How can we reach you?"
+
+#: theme/templates/leads/lead_form.html:110
+msgid "Wystarczy e-mail albo telefon."
+msgstr "An e-mail or a phone number is enough."
+
+#: theme/templates/leads/lead_form.html:125
+msgid "Przyjedźcie zeskanować łódź"
+msgstr "Come and scan my boat"
+
+#: theme/templates/leads/lead_form.html:126
+msgid ""
+"Opcjonalnie. Zeskanujemy pokład na miejscu i przygotujemy projekt dokładnie "
+"pod Twoją łódź."
+msgstr ""
+"Optional. We will scan the deck on site and prepare a design that fits your "
+"boat exactly."
+
+#: theme/templates/leads/lead_form.html:128
+msgid "Jednak nie"
+msgstr "Not now"
+
+#: theme/templates/leads/lead_form.html:128
+msgid "Dodaj"
+msgstr "Add"
+
+#: theme/templates/leads/lead_form.html:131
+msgid "Gdzie stoi łódź"
+msgstr "Where is the boat"
+
+#: theme/templates/leads/lead_form.html:132
+msgid "Podaj adres albo zaznacz miejsce na mapie — wystarczy jedno."
+msgstr "Enter the address or mark the spot on the map — one is enough."
+
+#: theme/templates/leads/lead_form.html:143
+msgid "Miejsce łodzi na mapie"
+msgstr "Boat location on the map"
+
+#: theme/templates/leads/lead_form.html:144
+msgid ""
+"Pomaga nam zaplanować dojazd — szczególnie gdy łódź stoi w marinie lub na "
+"przystani."
+msgstr ""
+"Helps us plan the trip — especially if the boat is in a marina or at a jetty."
+
+#: theme/templates/leads/lead_form.html:145
+msgid "Jak używamy lokalizacji"
+msgstr "How we use location"
+
+#: theme/templates/leads/lead_form.html:153
+msgid "Mapa — miejsce łodzi"
+msgstr "Map — boat location"
+
+#: theme/templates/leads/lead_form.html:160
+msgid "Użyj mojej lokalizacji"
+msgstr "Use my location"
+
+#: theme/templates/leads/lead_form.html:161
+msgid "Ustalanie lokalizacji…"
+msgstr "Locating…"
+
+#: theme/templates/leads/lead_form.html:163
+msgid "Usuń pinezkę"
+msgstr "Remove pin"
+
+#: theme/templates/leads/lead_form.html:174
+msgid "Pokaż nam pokład"
+msgstr "Show us your deck"
+
+#: theme/templates/leads/lead_form.html:175
+msgid "Opcjonalnie. Kilka zdjęć pomoże nam szybciej przygotować wycenę."
+msgstr "Optional. A few photos help us prepare the quote faster."
+
+#: theme/templates/leads/lead_form.html:190
+msgid "Dodaj zdjęcia"
+msgstr "Add photos"
+
+#: theme/templates/leads/lead_form.html:191
+msgid "albo przeciągnij i upuść je tutaj"
+msgstr "or drag and drop them here"
+
+#: theme/templates/leads/lead_form.html:197
+msgid "Zrób zdjęcie"
+msgstr "Take a photo"
+
+#: theme/templates/leads/lead_form.html:203
+msgid "Z galerii"
+msgstr "From gallery"
+
+#: theme/templates/leads/lead_form.html:220
+msgid "Usuń zdjęcie"
+msgstr "Remove photo"
+
+#: theme/templates/leads/lead_form.html:235
+msgid "Wyślij — odezwiemy się"
+msgstr "Send — we will get back to you"
+
+#: theme/templates/leads/lead_form.html:242
+#, python-format
+msgid ""
+"Szczegóły w <a href=\"%(privacy_url)s\" class=\"underline\">polityce "
+"prywatności</a>."
+msgstr ""
+"Details in the <a href=\"%(privacy_url)s\" class=\"underline\">privacy "
+"policy</a>."
+
+#: theme/templates/leads/lead_form.html:246
+#: theme/templates/leads/lead_form.html:257
+msgid "Wysyłanie…"
+msgstr "Sending…"
+
+#: theme/templates/leads/lead_form.html:253
+#: theme/templates/leads/partials/lead_summary.html:3
+msgid "Twoje zgłoszenie"
+msgstr "Your request"
+
+#: theme/templates/leads/partials/lead_summary.html:10
+msgid "Materiał"
+msgstr "Material"
+
+#: theme/templates/leads/partials/lead_summary.html:14
+msgid "Rodzaj"
+msgstr "Type"
+
+#: theme/templates/leads/thanks.html:3
+msgid "Dziękujemy"
+msgstr "Thank you"
+
+#: theme/templates/leads/thanks.html:9
+msgid "Zgłoszenie wysłane"
+msgstr "Request sent"
+
+#: theme/templates/leads/thanks.html:10
+msgid "Dziękujemy — przygotujemy wycenę"
+msgstr "Thank you — we will prepare a quote"
+
+#: theme/templates/leads/thanks.html:10
+msgid "Dziękujemy — umówimy skanowanie"
+msgstr "Thank you — we will schedule the scan"
+
+#: theme/templates/leads/thanks.html:12
+msgid "Otrzymaliśmy Twoje zapytanie. Przygotujemy wycenę i odezwiemy się."
+msgstr ""
+"We have received your request. We will prepare a quote and get back to you."
+
+#: theme/templates/leads/thanks.html:12
+msgid ""
+"Otrzymaliśmy Twoje zgłoszenie. Skontaktujemy się, żeby ustalić termin "
+"skanowania."
+msgstr ""
+"We have received your request. We will contact you to arrange the scan."
+
+#: theme/templates/leads/thanks.html:13
+msgid "Potwierdzenie wysłaliśmy na podany adres e-mail."
+msgstr "We have sent a confirmation to your e-mail address."
+
+#: theme/templates/leads/thanks.html:15
+msgid ""
+"Masz rysunki albo więcej zdjęć pokładu? Przygotuj je — przyspieszą projekt."
+msgstr ""
+"Have drawings or more photos of the deck? Get them ready — they'll speed up "
+"the design."
+
+#: theme/templates/leads/thanks.html:16
+msgid "Wróć do katalogu"
+msgstr "Back to the catalogue"
+
+#: theme/templates/pages/home.html:6
+msgid "Pokłady piankowe do łodzi"
+msgstr "Foam boat decking"
+
+#: theme/templates/pages/home.html:7
+msgid "Znajdź pokład dopasowany do Twojej łodzi"
+msgstr "Find a deck that fits your boat"
+
+#: theme/templates/pages/home.html:8
+msgid ""
+"Wyszukaj markę lub model swojej łodzi. Jeśli jej nie ma w katalogu, zamów "
+"skanowanie — przygotujemy projekt na wymiar."
+msgstr ""
+"Search for your boat's make or model. If it isn't in the catalogue, order a "
+"scan — we'll prepare a custom-cut design."
+
+#: theme/templates/pages/home.html:8
+msgid "Wyszukaj markę lub model swojej łodzi i zobacz wzory i kolory pokładów."
+msgstr ""
+"Search for your boat's make or model and see deck patterns and colours."
+
+#: theme/templates/pages/home.html:34
+msgid "Nie ma Twojej łodzi?"
+msgstr "Can't find your boat?"
+
+#: theme/templates/pages/home.html:36
+msgid ""
+"Zostaw zgłoszenie ze zdjęciami łodzi. Skontaktujemy się, żeby umówić "
+"skanowanie pokładu."
+msgstr ""
+"Send us a request with photos of your boat. We'll contact you to arrange a "
+"deck scan."
+
+#: theme/templates/pages/offline.html:3
+msgid "Brak połączenia"
+msgstr "Offline"
+
+#: theme/templates/pages/offline.html:6
+msgid "Brak połączenia z internetem"
+msgstr "No internet connection"
+
+#: theme/templates/pages/offline.html:7
+msgid "Sprawdź zasięg i spróbuj ponownie."
+msgstr "Check your connection and try again."
+
+#: theme/templates/pages/offline.html:8
+msgid "Spróbuj ponownie"
+msgstr "Try again"
+
+#: theme/templates/pages/privacy.html:7
+msgid "Ostatnia aktualizacja:"
+msgstr "Last updated:"
+
+#: theme/templates/users/account.html:3
+msgid "Moje konto"
+msgstr "My account"
+
+#: theme/templates/users/account.html:10
+msgid "Ustaw nowe hasło, aby korzystać z serwisu."
+msgstr "Set a new password to use the site."
+
+#: theme/templates/users/account.html:16
+msgid "Ostatnie logowanie"
+msgstr "Last login"
+
+#: theme/templates/users/account.html:19
+msgid "Zmiana hasła"
+msgstr "Change password"
+
+#: theme/templates/users/account.html:26
+msgid "Zmień hasło"
+msgstr "Change password"
+
+#: theme/templates/users/emails/password_reset_email.txt:1
+#: theme/templates/users/emails/set_password_email.txt:1
+msgid "Dzień dobry,"
+msgstr "Hello,"
+
+#: theme/templates/users/emails/password_reset_email.txt:3
+msgid "otrzymaliśmy prośbę o reset hasła. Ustaw nowe hasło, klikając link:"
+msgstr ""
+"we received a request to reset your password. Set a new password using this "
+"link:"
+
+#: theme/templates/users/emails/password_reset_email.txt:7
+msgid "Jeśli to nie Ty, zignoruj tę wiadomość."
+msgstr "If this wasn't you, please ignore this message."
+
+#: theme/templates/users/emails/password_reset_subject.txt:1
+msgid "Reset hasła — VENDECK"
+msgstr "VENDECK password reset"
+
+#: theme/templates/users/emails/set_password_email.txt:3
+msgid ""
+"założyliśmy dla Ciebie konto w strefie montera VENDECK. Ustaw hasło, "
+"klikając link:"
+msgstr ""
+"we have created an account for you in the VENDECK installer area. Set your "
+"password using this link:"
+
+#: theme/templates/users/emails/set_password_email.txt:7
+msgid "Login (e-mail):"
+msgstr "Login (e-mail):"
+
+#: theme/templates/users/emails/set_password_email.txt:9
+msgid ""
+"Po zalogowaniu możesz dodać serwis do ekranu początkowego telefonu (menu "
+"przeglądarki → „Dodaj do ekranu początkowego”)."
+msgstr ""
+"After logging in you can add the site to your phone's home screen (browser "
+"menu → “Add to Home Screen”)."
+
+#: theme/templates/users/emails/set_password_subject.txt:1
+msgid "Twoje konto montera VENDECK — ustaw hasło"
+msgstr "Your VENDECK installer account — set your password"
+
+#: theme/templates/users/login.html:7
+msgid "Strefa montera. Konto zakłada administrator."
+msgstr "Installer area. Accounts are created by the administrator."
+
+#: theme/templates/users/login.html:14
+#: theme/templates/users/password_reset_complete.html:8
+msgid "Zaloguj"
+msgstr "Log in"
+
+#: theme/templates/users/login.html:16
+msgid "Nie pamiętasz hasła?"
+msgstr "Forgot your password?"
+
+#: theme/templates/users/password_reset.html:3
+#: theme/templates/users/password_reset.html:6
+#: theme/templates/users/password_reset_done.html:3
+msgid "Reset hasła"
+msgstr "Password reset"
+
+#: theme/templates/users/password_reset.html:7
+msgid "Podaj e-mail konta. Wyślemy link do ustawienia nowego hasła."
+msgstr ""
+"Enter your account e-mail. We'll send you a link to set a new password."
+
+#: theme/templates/users/password_reset.html:12
+msgid "Wyślij link"
+msgstr "Send link"
+
+#: theme/templates/users/password_reset_complete.html:3
+#: theme/templates/users/password_reset_complete.html:6
+msgid "Hasło ustawione"
+msgstr "Password set"
+
+#: theme/templates/users/password_reset_complete.html:7
+msgid "Możesz się teraz zalogować."
+msgstr "You can now log in."
+
+#: theme/templates/users/password_reset_confirm.html:3
+#: theme/templates/users/password_reset_confirm.html:6
+msgid "Ustaw hasło"
+msgstr "Set password"
+
+#: theme/templates/users/password_reset_confirm.html:13
+msgid "Zapisz hasło"
+msgstr "Save password"
+
+#: theme/templates/users/password_reset_confirm.html:16
+msgid "Link jest nieprawidłowy albo wygasł. Poproś o nowy."
+msgstr "The link is invalid or has expired. Please request a new one."
+
+#: theme/templates/users/password_reset_confirm.html:17
+msgid "Wyślij nowy link"
+msgstr "Send a new link"
+
+#: theme/templates/users/password_reset_done.html:6
+msgid "Sprawdź skrzynkę"
+msgstr "Check your inbox"
+
+#: theme/templates/users/password_reset_done.html:7
+msgid ""
+"Jeśli konto o tym adresie istnieje, wysłaliśmy link do ustawienia hasła."
+msgstr ""
+"If an account with this address exists, we have sent a link to set the "
+"password."

@@ -1,0 +1,14 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{# Tylko jasny motyw (styl GitHub) — bez dark mode i jego przełącznika #}
+{% block dark-mode-vars %}{% endblock %}
+{# Na końcu <head> (po forms.css / widgets.css z extrastyle i extrahead), żeby nadpisywać style admina #}
+{% block responsive %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/admin.css' %}">{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">fabo<span class="brand-accent">store</span> <span class="brand-sub">{{ site_header|default:_('Django administration') }}</span></a></div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

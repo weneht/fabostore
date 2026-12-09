@@ -1,0 +1,50 @@
+[project]
+name = "fabostore"
+version = "0.1.0"
+description = "Publiczny katalog pokładów + API dla fabo"
+requires-python = ">=3.13,<3.15"
+dependencies = [
+    "celery>=5.7.0",
+    "django>=6.0,<6.1",
+    "django-celery-beat>=2.9.0",
+    "django-cleanup>=9.0.0",
+    "django-cors-headers>=4.6",
+    "django-htmx>=1.29.0",
+    "django-modeltranslation>=0.20.6",
+    "django-storages[s3]>=1.14.6",
+    "django-widget-tweaks>=1.6.0",
+    "djangorestframework>=3.18.3",
+    "djangorestframework-api-key>=3.1.0",
+    "drf-spectacular>=0.30.0",
+    "gunicorn>=27.0.1",
+    "pillow>=13.0.0",
+    "pillow-heif>=1.9.0",
+    "psycopg[binary]>=3.3.9",
+    "redis>=8.2.0",
+]
+
+[tool.uv]
+managed = true
+package = false
+
+[dependency-groups]
+dev = [
+    "django-debug-toolbar>=8.0.0",
+    "factory-boy>=3.3.3",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = ["**/migrations/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "DJ"]
+ignore = ["DJ001"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "common", "config", "theme"]
