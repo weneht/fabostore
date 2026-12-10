@@ -276,15 +276,17 @@ LANGUAGE_CODE = "pl"
 LANGUAGES = [
     ("pl", _("Polski")),
     ("en", _("English")),
+    ("de", _("Deutsch")),
+    ("cs", _("Čeština")),
 ]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "Europe/Warsaw"
 USE_I18N = True
 USE_TZ = True
 
-# Brak tłumaczenia EN → pokazujemy PL
+# Brak tłumaczenia EN → PL; DE i CS → EN, potem PL (fabo wysyła dziś tylko PL i EN)
 MODELTRANSLATION_DEFAULT_LANGUAGE = "pl"
-MODELTRANSLATION_FALLBACK_LANGUAGES = ("pl",)
+MODELTRANSLATION_FALLBACK_LANGUAGES = {"default": ("pl",), "de": ("en", "pl"), "cs": ("en", "pl")}
 
 
 # -----------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-"""Pola tłumaczone (PL/EN) — wartości wysyła fabo; brak EN → fallback do PL."""
+"""Pola tłumaczone (PL/EN/DE/CS) — wartości wysyła fabo (dziś PL i EN); fallback: EN → PL, DE/CS → EN → PL."""
 
 from modeltranslation.translator import TranslationOptions, register
 

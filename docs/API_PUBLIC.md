@@ -11,7 +11,7 @@ Stan zgodny z kodem: `app/apps/api/public_*.py`, zapytania `app/apps/catalog/que
 | Adres bazowy | `https://api.vendeck.com/api/public/v1/` (DEV: `http://localhost:8200/api/public/v1/`) |
 | Uwierzytelnianie | brak (bez klucza, bez sesji i ciasteczek) |
 | Metody | `GET`; `POST` tylko dla leadów (§5) |
-| Język | `?lang=pl` (domyślnie) lub `?lang=en`; inny → `400 {"lang": [...]}`. Brak tłumaczenia EN → tekst PL. Nagłówek `Content-Language` |
+| Język | `?lang=pl` (domyślnie), `en`, `de` lub `cs`; inny → `400 {"lang": [...]}`. Brak tłumaczenia EN → tekst PL; brak DE/CS → EN, potem PL (fabo wysyła dziś PL i EN). Nagłówek `Content-Language` |
 | CORS | `Access-Control-Allow-Origin` tylko dla `CORS_ALLOWED_ORIGINS` (domyślnie `https://vendeck.com`, `https://www.vendeck.com`; w DEV też `http://localhost:8080`). Build strony (Node) CORS nie potrzebuje |
 | Limit | `PUBLIC_API_THROTTLE_RATE` z jednego IP (domyślnie 120/min); po przekroczeniu `429` + `Retry-After` |
 | Cache | `Cache-Control: public, max-age=300` (wyszukiwarka: 60) + `ETag`; `If-None-Match` → `304`. Konfiguracja formularza, `POST` i błędy: `no-store` |
@@ -119,7 +119,7 @@ Fraza krótsza niż `min_length` → `too_short: true`, `results: []`. Pusta fra
 }
 ```
 
-Jedno żądanie na język (`?lang=pl`, `?lang=en`). Kolejność: marki i modele alfabetycznie, pokłady i warianty wg `position` z fabo.
+Jedno żądanie na język (`?lang=pl|en|de|cs`). Kolejność: marki i modele alfabetycznie, pokłady i warianty wg `position` z fabo.
 
 ## 4. Adresy (slugi)
 

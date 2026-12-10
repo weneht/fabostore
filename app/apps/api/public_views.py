@@ -10,7 +10,7 @@ from apps.catalog.materials import ALTERNATIVE_MATERIALS
 from . import public_serializers as s
 from .base import PublicAPIView
 
-LANG_PARAM = OpenApiParameter("lang", str, enum=["pl", "en"], description="Język treści (domyślnie pl; brak EN → PL)")
+LANG_PARAM = OpenApiParameter("lang", str, enum=["pl", "en", "de", "cs"], description="Język treści (domyślnie pl; brak EN → PL, brak DE/CS → EN)")
 TAGS = ["public"]
 
 

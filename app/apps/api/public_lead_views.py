@@ -26,7 +26,7 @@ from .base import PublicAPIView
 
 logger = logging.getLogger("apps.leads")
 
-LANG_PARAM = OpenApiParameter("lang", str, enum=["pl", "en"], description="Język komunikatów i leada (domyślnie pl)")
+LANG_PARAM = OpenApiParameter("lang", str, enum=["pl", "en", "de", "cs"], description="Język komunikatów i leada (domyślnie pl)")
 TAGS = ["public"]
 
 

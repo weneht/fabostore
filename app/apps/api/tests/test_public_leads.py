@@ -67,6 +67,12 @@ def test_config_english(client):
     assert next(m for m in data["materials"] if m["slug"] == "teak")["name"] != "Teak naturalny"
 
 
+def test_config_czech(client):
+    data = client.get(reverse("public_api:lead-config"), {"lang": "cs"}).json()
+    assert data["scan_available"] is False
+    assert next(m for m in data["materials"] if m["slug"] == "teak")["name"] == "Přírodní teak"
+
+
 # --- zapis ----------------------------------------------------------------------
 
 

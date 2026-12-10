@@ -91,7 +91,7 @@ def test_throttle(client, catalog, monkeypatch):
 
 
 def test_unknown_language(client, catalog):
-    response = _get(client, "brands", lang="de")
+    response = _get(client, "brands", lang="fr")
     assert response.status_code == 400
     assert "lang" in response.json()
 
@@ -183,6 +183,14 @@ def test_model_detail_english_with_fallback(client, catalog):
     assert data["description"] == "Opis PL"  # brak EN → PL
     teak = next(m for m in data["materials"] if m["slug"] == "teak")
     assert teak["name"] != "Teak naturalny"  # tekst UI po angielsku
+
+
+def test_model_detail_german_falls_back_to_english(client, catalog):
+    response = _get(client, "model", lang="de", **_model_kwargs(catalog))
+    assert response["Content-Language"] == "de"
+    data = response.json()
+    assert data["decks"][0]["name"] == "Grey teak deck"  # brak DE → EN
+    assert data["description"] == "Opis PL"  # brak DE i EN → PL
 
 
 def test_model_detail_404(client, catalog):
