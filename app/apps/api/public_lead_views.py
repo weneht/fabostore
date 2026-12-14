@@ -1,4 +1,4 @@
-"""Publiczne API dla vendeck.com: formularz skanowania i wyceny (leady). Opis: docs/API_PUBLIC.md §5.
+"""Publiczne API dla vendeck.com: formularz skanowania i wyceny (leady). Opis: docs/API_PUBLIC.md §2.
 
 Bez sesji i CSRF. Ochrona: honeypot, minimalny czas wypełnienia (podpisany token), limit z IP, limit globalny,
 walidacja zdjęć po zawartości, dozwolone ``Origin``. Walidacja i zapis — te same co w formularzu HTML
@@ -26,7 +26,9 @@ from .base import PublicAPIView
 
 logger = logging.getLogger("apps.leads")
 
-LANG_PARAM = OpenApiParameter("lang", str, enum=["pl", "en", "de", "cs"], description="Język komunikatów i leada (domyślnie pl)")
+LANG_PARAM = OpenApiParameter(
+    "lang", str, enum=["pl", "en", "de", "cs"], description="Język komunikatów i leada (domyślnie pl)"
+)
 TAGS = ["public"]
 
 

@@ -1,4 +1,4 @@
-"""Publiczne API dla vendeck.com: serializery tylko do odczytu.
+"""Serializery katalogu dla API buildu vendeck.com (tylko odczyt).
 
 Bez pól wewnętrznych (``external_id``, flagi publikacji, daty z fabo). ``id`` modelu i pokładu to ID w fabostore
 (do formularza leada), nie ID z fabo. Pola tłumaczone w języku aktywnym
@@ -126,20 +126,6 @@ class BoatModelDetailSerializer(BoatModelSummarySerializer):
     decks = DeckSerializer(source="published_decks", many=True)
 
 
-class BrandSerializer(serializers.Serializer):
-    name = serializers.CharField()
-    slug = serializers.CharField()
-    logo = MediaUrlField()
-    models_count = serializers.IntegerField()
-
-
-class BrandDetailSerializer(serializers.Serializer):
-    name = serializers.CharField()
-    slug = serializers.CharField()
-    logo = MediaUrlField()
-    models = BoatModelSummarySerializer(source="published_models", many=True)
-
-
 class CatalogBrandSerializer(serializers.Serializer):
     name = serializers.CharField()
     slug = serializers.CharField()
@@ -155,21 +141,6 @@ class MaterialSerializer(serializers.Serializer):
     maker = serializers.CharField()
     description = serializers.CharField()
     url = serializers.CharField()
-
-
-class SearchResponseSerializer(serializers.Serializer):
-    query = serializers.CharField()
-    min_length = serializers.IntegerField()
-    too_short = serializers.BooleanField()
-    results = BoatModelSummarySerializer(many=True)
-
-
-class BrandListResponseSerializer(serializers.Serializer):
-    brands = BrandSerializer(many=True)
-
-
-class BoatModelResponseSerializer(BoatModelDetailSerializer):
-    materials = MaterialSerializer(many=True)
 
 
 class CatalogResponseSerializer(serializers.Serializer):

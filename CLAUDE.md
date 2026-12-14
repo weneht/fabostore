@@ -1,6 +1,6 @@
 # fabostore — wskazówki dla agentów
 
-Backend vendeck.com: publiczne API (katalog, leady), API dla fabo i admin — bez stron publicznych ([docs/PLAN_API_PUBLIC.md](docs/PLAN_API_PUBLIC.md)). Układ wzorowany na `../fabo` (`app/config`, `app/apps/<moduł>`, `app/common`, `app/theme` — tylko szablony admina, maili i strony błędów).
+Backend vendeck.com: API dla fabo (klucz), API buildu strony (klucz, tylko katalog), publiczne API (tylko leady) i admin — bez stron publicznych ([docs/PLAN_API_PUBLIC.md](docs/PLAN_API_PUBLIC.md)). Układ wzorowany na `../fabo` (`app/config`, `app/apps/<moduł>`, `app/common`, `app/theme` — tylko szablony admina, maili i strony błędów).
 
 ## Zasady
 - Logika w `services.py` (argumenty keyword-only, type hints, `@transaction.atomic` gdzie trzeba). Widoki i API tylko wywołują serwisy.
@@ -13,8 +13,10 @@ Backend vendeck.com: publiczne API (katalog, leady), API dla fabo i admin — be
 - Taski Celery uruchamiane przez `transaction.on_commit`; w testach fixture `on_commit`.
 - Komentarze i commity po polsku; nazwy w kodzie po angielsku.
 - Każdą zmianę wymagającą pracy po stronie fabo dopisz do `docs/DO_ZROBIENIA_W_FABO.md`.
-- Każdą zmianę API aktualizuj w `docs/API_FABO.md` (API dla fabo) albo `docs/API_PUBLIC.md` (publiczne API dla vendeck.com).
-- Publiczne API (`/api/public/v1/`, widoki dziedziczą po `apps.api.base.PublicAPIView`): bez klucza, CORS tylko dla vendeck.com, limit z IP, tylko obiekty widoczne i bez pól wewnętrznych (`external_id`, flagi, daty z fabo). Zapytania odczytu katalogu w `apps/catalog/queries.py`.
+- Każdą zmianę API aktualizuj w `docs/API_FABO.md` (API dla fabo), `docs/API_BUILD.md` (katalog dla buildu vendeck.com) albo `docs/API_PUBLIC.md` (publiczne API: tylko leady).
+- Publiczne API (`/api/public/v1/`, widoki dziedziczą po `apps.api.base.PublicAPIView`): bez klucza, tylko leady (wołane z przeglądarki), CORS tylko dla vendeck.com, limit z IP. Nie dodawaj tu odczytu katalogu — wszystko, co woła przeglądarka, jest dostępne dla każdego.
+- API buildu (`/api/build/v1/`, widoki dziedziczą po `apps.api.base.BuildAPIView`): klucz `BuildAPIKey` (osobny model niż klucz fabo, żadne klucze nie otwierają cudzych API), bez CORS, tylko obiekty widoczne i bez pól wewnętrznych (`external_id`, flagi, daty z fabo). Zapytania odczytu katalogu w `apps/catalog/queries.py`.
+- Wyszukiwarki na vendeck.com nie obsługuje fabostore: strona generuje statyczny indeks z `catalog/` przy buildzie.
 - Nie dodawaj stron publicznych ani frontendu (Tailwind, htmx, Alpine) — wygląd i formularze są na vendeck.com (`~/dev/html/html-vendeck`).
 
 ## Komendy

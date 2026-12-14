@@ -1,5 +1,7 @@
 # Plan: fabostore jako backend (API) dla vendeck.com
 
+> **Zmiana (2026-12-14):** katalog (`catalog/`) przeniesiony z publicznego API do osobnego API buildu `/api/build/v1/` z kluczem `BuildAPIKey` ([API_BUILD.md](API_BUILD.md)); wyszukiwarka na żywo (`search/`) i `brands/…` usunięte — wyszukiwarka działa na statycznym indeksie generowanym w buildzie strony. Publiczne zostają tylko leady ([API_PUBLIC.md](API_PUBLIC.md)). Opisy etapów 1 i diagram poniżej to stan z 2026-12-09.
+>
 > **Status (2026-12-09):** etapy 1–2 zrealizowane (publiczne API katalogu i leadów: [API_PUBLIC.md](API_PUBLIC.md)); etap 3 zrealizowany poza polityką prywatności i przeglądem tekstów; etap 5 (sprzątanie fabostore) zrobiony w kodzie fabostore — zostaje część w html-vendeck i repo marki; etap 4 (wdrożenie) przygotowany, do wykonania na serwerze już z wersją po sprzątaniu.
 
 ## Cel

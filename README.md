@@ -5,7 +5,7 @@ Backend strony vendeck.com: publiczne API katalogu pokładów i formularza skano
 - Plan i decyzje: [docs/PLAN_API_PUBLIC.md](docs/PLAN_API_PUBLIC.md) (backend dla vendeck.com); pierwotny plan: [docs/PLAN.md](docs/PLAN.md)
 - Zmiany wymagane po stronie fabo: [docs/DO_ZROBIENIA_W_FABO.md](docs/DO_ZROBIENIA_W_FABO.md)
 - API dla fabo (katalog, leady): [docs/API_FABO.md](docs/API_FABO.md)
-- Publiczne API dla vendeck.com (katalog, wyszukiwarka): [docs/API_PUBLIC.md](docs/API_PUBLIC.md); przejście na sam backend: [docs/PLAN_API_PUBLIC.md](docs/PLAN_API_PUBLIC.md)
+- API buildu strony (katalog, klucz): [docs/API_BUILD.md](docs/API_BUILD.md); publiczne API (tylko leady): [docs/API_PUBLIC.md](docs/API_PUBLIC.md); przejście na sam backend: [docs/PLAN_API_PUBLIC.md](docs/PLAN_API_PUBLIC.md)
 
 ## Stack
 
@@ -19,7 +19,7 @@ docker compose up -d     # app :8200, db :5434, redis :6381, celery, celerybeat
 docker compose exec app python manage.py createsuperuser
 ```
 
-- Admin: http://localhost:8200/admin/, publiczne API: `/api/public/v1/`, dokumentacja API (admin): `/api/docs/`
+- Admin: http://localhost:8200/admin/, publiczne API (leady): `/api/public/v1/`, API buildu (klucz): `/api/build/v1/`, dokumentacja API (admin): `/api/docs/`
 - Strona vendeck.com lokalnie (`npm run dev` w `~/dev/html/html-vendeck`, :8080) korzysta z tego API.
 - Klucz API dla fabo: admin → *API Key permissions* → dodaj (klucz pokazuje się raz).
 - Tłumaczenia (gettext jest w kontenerze):

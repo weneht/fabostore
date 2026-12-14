@@ -1,8 +1,5 @@
-from django.contrib.postgres.lookups import Unaccent
-from django.contrib.postgres.search import TrigramWordSimilarity
 from django.db import models
-from django.db.models import Exists, OuterRef, Q
-from django.db.models.functions import Greatest, Lower
+from django.db.models import Exists, OuterRef
 
 
 class BoatBrandQuerySet(models.QuerySet):
@@ -24,33 +21,6 @@ class BoatModelQuerySet(models.QuerySet):
 
         visible_decks = Deck.objects.published().filter(boat_model=OuterRef("pk"))
         return self.filter(Exists(visible_decks), is_published=True, brand__is_published=True)
-
-    def search(self, text: str):
-        """Wyszukiwanie po marce, modelu i nazwie pokładu (bez polskich znaków, z literówkami)."""
-        text = (text or "").strip()
-        if not text:
-            return self.none()
-        words = text.split()
-        condition = Q()
-        for word in words:
-            condition &= (
-                Q(name__unaccent__icontains=word)
-                | Q(brand__name__unaccent__icontains=word)
-                | Q(decks__name_pl__unaccent__icontains=word, decks__is_published=True)
-                | Q(decks__name_en__unaccent__icontains=word, decks__is_published=True)
-            )
-        exact = self.filter(condition).values("pk")
-        haystack_model = Lower(Unaccent("name"))
-        haystack_brand = Lower(Unaccent("brand__name"))
-        similarity = Greatest(
-            TrigramWordSimilarity(text.lower(), haystack_model),
-            TrigramWordSimilarity(text.lower(), haystack_brand),
-        )
-        return (
-            self.annotate(similarity=similarity)
-            .filter(Q(pk__in=exact) | Q(similarity__gte=0.45))
-            .order_by("-similarity", "brand__name", "name")
-        )
 
 
 class DeckQuerySet(models.QuerySet):

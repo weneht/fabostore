@@ -24,19 +24,20 @@ Kierunek komunikacji: zawsze fabo → fabostore (fabo stoi w LAN). Dokumentacja 
 - [ ] Stan synchronizacji (ostatnia wysyłka, błędy) — np. w `apps/integrations` jak dla Fakturowni. → **przeniesione do fabo: REQ-044** (encja leadów); encja katalogu → **REQ-047** — **wykonane w fabo (REQ-047, przed wydaniem)**
 
 ### Leady skanowania
-- [ ] Model leada w fabo (dane klienta, adres, łódź, pokład, uwagi, język, zdjęcia, status obsługi). → **przeniesione do fabo: REQ-044**
-- [ ] Task Celery Beat: pobieranie `GET /api/v1/leads/?status=new`, zapis leada i zdjęć, potem `POST …/ack/`. → **przeniesione do fabo: REQ-044**
-- [ ] **Ack usuwa lead z fabostore** (rekord + zdjęcia, nieodwracalnie). Wysyłać go dopiero po commicie leada i zapisaniu wszystkich zdjęć w fabo, z treścią `{"photo_ids": [...]}` (ID wszystkich zapisanych zdjęć; `[]` gdy brak zdjęć). → **przeniesione do fabo: REQ-044**
+- [x] Model leada w fabo (dane klienta, adres, łódź, pokład, uwagi, język, zdjęcia, status obsługi). → **przeniesione do fabo: REQ-044** — **wykonane w fabo (REQ-044, v3.66.0)**
+- [x] Task Celery Beat: pobieranie `GET /api/v1/leads/?status=new`, zapis leada i zdjęć, potem `POST …/ack/`. → **przeniesione do fabo: REQ-044** — **wykonane w fabo (REQ-044, v3.66.0)**
+- [x] **Ack usuwa lead z fabostore** (rekord + zdjęcia, nieodwracalnie). Wysyłać go dopiero po commicie leada i zapisaniu wszystkich zdjęć w fabo, z treścią `{"photo_ids": [...]}` (ID wszystkich zapisanych zdjęć; `[]` gdy brak zdjęć). → **przeniesione do fabo: REQ-044** — **wykonane w fabo (REQ-044, v3.66.0)**
   - `204` — usunięty (także ponowne ack już usuniętego leada).
   - `409` — zestaw zdjęć się nie zgadza (`missing_photo_ids`, `unexpected_photo_ids`); nic nie usunięto → dociągnąć brakujące zdjęcia i ponowić ack.
   - `404` — nieznany `public_id` (albo zdjęcia leada jeszcze w obróbce).
-- [ ] Lead pojawia się w API dopiero po obróbce zdjęć (usunięcie EXIF/GPS) — zwykle chwilę po zgłoszeniu; wcześniej lista go nie zwraca, a szczegóły/zdjęcia/ack dają 404. → **przeniesione do fabo: REQ-044**
-- [ ] Widok leadów w fabo (lista, szczegóły, zmiana statusu) + uprawnienia w `permission_groups.py`. → **przeniesione do fabo: REQ-044**
-- [ ] Usuwanie leada na żądanie (RODO): usunięcie w fabo + `DELETE /api/v1/leads/{public_id}/` w fabostore. → **przeniesione do fabo: REQ-044**
-- [ ] Zapis lokalizacji łodzi z leada: `latitude`, `longitude`, `location_source` (`gps` / `pin` / `none`), `location_accuracy_m`. → **przeniesione do fabo: REQ-044**
+- [x] Lead pojawia się w API dopiero po obróbce zdjęć (usunięcie EXIF/GPS) — zwykle chwilę po zgłoszeniu; wcześniej lista go nie zwraca, a szczegóły/zdjęcia/ack dają 404. → **przeniesione do fabo: REQ-044** — **wykonane w fabo (REQ-044, v3.66.0)**
+- [x] Widok leadów w fabo (lista, szczegóły, zmiana statusu) + uprawnienia w `permission_groups.py`. → **przeniesione do fabo: REQ-044** — **wykonane w fabo (REQ-044, v3.66.0)**
+- [x] Usuwanie leada na żądanie (RODO): usunięcie w fabo + `DELETE /api/v1/leads/{public_id}/` w fabostore. → **przeniesione do fabo: REQ-044** — **wykonane w fabo (REQ-044, v3.66.0)**
+- [x] Zapis lokalizacji łodzi z leada: `latitude`, `longitude`, `location_source` (`gps` / `pin` / `none`), `location_accuracy_m`. → **przeniesione do fabo: REQ-044** — **wykonane w fabo (REQ-044, v3.66.0)**
 - [ ] Leady bez współrzędnych (`location_source = none`): wyliczenie współrzędnych z adresu (geokodowanie, np. Nominatim) z oznaczeniem „przybliżone” i możliwością ręcznej poprawki.
 - [ ] Planowanie trasy: propozycja kolejności odwiedzin wielu leadów w jednej podróży (np. OpenRouteService / GraphHopper / własny OSRM) — osobny plan w fabo.
 - [ ] **Rodzaj leada i materiał** (nowe pola API, 2026-12-08): `kind` (`scan` / `quote`) i `material` (`vendeck` / `evadek` / `esthec` / `sikafloor` / `teak` / pusty). Zapisać w modelu leada w fabo, filtr po rodzaju w widoku leadów. Leady `quote` nie mają adresu ani współrzędnych — nie trafiają do planowania tras ani geokodowania. Opis: [API_FABO.md §3](API_FABO.md).
+- [ ] **Język leada DE i CS** (nowe wartości API, 2026-12-10): `language` może być `de` albo `cs` (vendeck.com ma wersje `/de/` i `/cs/`). Dziś fabo zapisuje nieznany język jako `pl` (`LeadLanguage` ma tylko PL/EN) — klient z Niemiec dostałby kontakt po polsku. Dodać `DE`, `CS` do `LeadLanguage`; e-maile do klienta w tych językach albo, do czasu tłumaczeń, po angielsku.
 - [ ] **Kontakt z leada — puste pola** (2026-12-08): `email` albo `phone` może być pusty (wymagane jedno z nich), `last_name` może być pusty (jedno pole „Imię i nazwisko” w formularzu). Model leada w fabo musi to przyjąć; e-maile do klienta tylko, gdy jest adres e-mail.
 
 ### Infrastruktura
@@ -58,6 +59,6 @@ Pełna dokumentacja endpointów, pól, kodów odpowiedzi i zalecanych przepływ�
 Konta monterów usunięte z fabostore (2026-12-09). Zlecenia montażu i zamówienia monterów — do ponownego zaplanowania od zera; na razie nic do zrobienia w fabo.
 
 ## Polityka prywatności — retencja leadów
-- [ ] Leady pobrane z fabostore (dane kontaktowe, adres, współrzędne, zdjęcia) przechowywać zgodnie z polityką: do żądania usunięcia, maks. 3 lata od ostatniego kontaktu (chyba że lead przeszedł w zamówienie/umowę). → **przeniesione do fabo: REQ-044**
-- [ ] Zapisywać datę ostatniego kontaktu z klientem (podstawa do liczenia terminu). → **przeniesione do fabo: REQ-044**
-- [ ] Usunięcie na żądanie: po ack dane są już tylko w fabo — usunąć je w fabo. `DELETE /api/v1/leads/{public_id}/` w fabostore potrzebny tylko dla leada jeszcze niepobranego. → **przeniesione do fabo: REQ-044**
+- [x] Leady pobrane z fabostore (dane kontaktowe, adres, współrzędne, zdjęcia) przechowywać zgodnie z polityką: do żądania usunięcia, maks. 3 lata od ostatniego kontaktu (chyba że lead przeszedł w zamówienie/umowę). → **przeniesione do fabo: REQ-044** — **wykonane w fabo (REQ-044, v3.66.0)**
+- [x] Zapisywać datę ostatniego kontaktu z klientem (podstawa do liczenia terminu). → **przeniesione do fabo: REQ-044** — **wykonane w fabo (REQ-044, v3.66.0)**
+- [x] Usunięcie na żądanie: po ack dane są już tylko w fabo — usunąć je w fabo. `DELETE /api/v1/leads/{public_id}/` w fabostore potrzebny tylko dla leada jeszcze niepobranego. → **przeniesione do fabo: REQ-044** — **wykonane w fabo (REQ-044, v3.66.0)**

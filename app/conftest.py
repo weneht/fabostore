@@ -83,6 +83,23 @@ def api_client(db):
 
 
 @pytest.fixture
+def build_key(db):
+    from apps.api.models import BuildAPIKey
+
+    key_obj, key = BuildAPIKey.objects.create_key(name="build-test")
+    key_obj.raw = key
+    return key_obj
+
+
+@pytest.fixture
+def build_client(build_key):
+    """Klient API buildu vendeck.com (klucz BuildAPIKey)."""
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION=f"Api-Key {build_key.raw}")
+    return client
+
+
+@pytest.fixture
 def catalog(db):
     """Marka + model + pokład opublikowane."""
     from apps.catalog.services import upsert_boat_brand, upsert_boat_model, upsert_deck

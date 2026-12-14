@@ -8,10 +8,11 @@ handler403 = "config.views.handler403"
 handler404 = "config.views.handler404"
 handler500 = "config.views.handler500"
 
-# fabostore to backend: API (fabo i publiczne dla vendeck.com) i admin. Strony są na vendeck.com.
+# fabostore to backend: API (fabo, build vendeck.com z kluczem, publiczne leady) i admin. Strony są na vendeck.com.
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/public/v1/", include("apps.api.public_urls")),
+    path("api/build/v1/", include("apps.api.build_urls")),
     path("api/", include("apps.api.urls")),
 ]
 

@@ -69,24 +69,6 @@ def test_bulk_sync_counts():
     assert summary["decks"]["created"] == 1
 
 
-@pytest.mark.parametrize("query", ["bayliner", "BAYLINER 742", "742", "baylinr", "teak"])
-def test_search_finds_model(catalog, query):
-    results = BoatModel.objects.published().search(query)
-    assert catalog["model"].pk in {m.pk for m in results}
-
-
-def test_search_ignores_polish_characters():
-    upsert_boat_brand(external_id="b9", name="Łódź Polska")
-    upsert_boat_model(external_id="m9", brand_external_id="b9", name="Żaglówka 5")
-    upsert_deck(
-        external_id="d9",
-        boat_model_external_id="m9",
-        name_pl="P",
-        variants=[{"external_id": "v9", "deck_brand": "vendeck"}],
-    )
-    assert BoatModel.objects.published().search("zaglowka").exists()
-
-
 def test_stale_update_keeps_variants(catalog):
     now = timezone.now()
     upsert_deck(

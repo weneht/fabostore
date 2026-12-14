@@ -50,11 +50,11 @@ Produkcyjna baza fabostore jest pusta — trzeba wysłać cały katalog.
 
 1. Uruchomić pełną synchronizację (`fabostore_full_sync` — [API_FABO.md §2.9](API_FABO.md)): marki, modele i pokłady paczkami przez `POST /catalog/bulk/`, potem wszystkie grafiki przez `PUT /decks/{id}/images/{id}/`.
 2. Obserwować logi fabo: oczekiwane odpowiedzi `200`/`201`. `409` przy grafice = najpierw PUT pokładu (wariant musi istnieć); `400` = błąd danych do poprawy w fabo (nie ponawiać); `429`/`5xx` = ponowić z backoffem.
-3. Sprawdzenie po stronie fabostore (publiczne API, bez klucza):
+3. Sprawdzenie po stronie fabostore (API buildu, kluczem buildu — nie kluczem fabo; [API_BUILD.md](API_BUILD.md)):
    ```bash
-   curl -s "https://api.vendeck.com/api/public/v1/catalog/?lang=pl" | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d['brands']), 'marek,', sum(len(b['models']) for b in d['brands']), 'modeli')"
+   curl -s -H "Authorization: Api-Key $FABOSTORE_BUILD_KEY" "https://api.vendeck.com/api/build/v1/catalog/?lang=pl" | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d['brands']), 'marek,', sum(len(b['models']) for b in d['brands']), 'modeli')"
    ```
-   Publiczny katalog pokazuje tylko opublikowane marki i modele z co najmniej jednym pokładem gotowym do pokazania ([API_FABO.md §2.3](API_FABO.md)) — liczby mogą być mniejsze niż w fabo; to nie błąd.
+   Katalog w API buildu pokazuje tylko opublikowane marki i modele z co najmniej jednym pokładem gotowym do pokazania ([API_FABO.md §2.3](API_FABO.md)) — liczby mogą być mniejsze niż w fabo; to nie błąd.
 4. Dać znać osobie wdrażającej stronę — dopiero teraz budujemy vendeck.com ([WDROZENIE_API.md](WDROZENIE_API.md) krok 9).
 
 Dalej synchronizacja działa na bieżąco (PUT po zapisie w fabo, DELETE przy wycofaniu).
@@ -71,7 +71,7 @@ Uwaga: zmiany katalogu trafiają na strony modeli vendeck.com dopiero po przebud
 
 Jeśli fabo pokazuje gdzieś link „zobacz w katalogu” albo zapisuje adresy stron fabostore:
 - strony katalogu są teraz na vendeck.com: `https://vendeck.com/katalog/<slug-marki>/<slug-modelu>/` (EN: `https://vendeck.com/en/catalogue/<slug-marki>/<slug-modelu>/`),
-- slugi tworzy fabostore z nazw (zmiana nazwy w fabo = zmiana adresu); fabo może je odczytać z publicznego API: `GET https://api.vendeck.com/api/public/v1/catalog/?lang=pl` (`brands[].slug`, `brands[].models[].slug`),
+- slugi tworzy fabostore z nazw (zmiana nazwy w fabo = zmiana adresu); katalog z slugami (`GET /api/build/v1/catalog/`) jest od 2026-12-14 tylko dla buildu strony (klucz buildu), a fabo go nie dostaje — jeśli fabo ma linkować do strony katalogu, trzeba to ustalić osobno (np. endpoint w API fabo albo ta sama zasada tworzenia slugów po stronie fabo),
 - stare adresy `https://products.vendeck.com/…` nigdy nie działały produkcyjnie — usunąć je, bez przekierowań.
 
 ## Lista kontrolna

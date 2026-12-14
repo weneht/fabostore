@@ -1,8 +1,8 @@
 # Publiczne API fabostore dla vendeck.com
 
-Katalog pokładów, wyszukiwarka i formularz skanowania/wyceny (leady) dla strony vendeck.com. Woła je przeglądarka (wyszukiwarka) i build strony (statyczne strony marek i modeli). Plan całości: [PLAN_API_PUBLIC.md](PLAN_API_PUBLIC.md). API dla fabo (klucz API): [API_FABO.md](API_FABO.md).
+Od 2026-12-14 publiczne (bez klucza) jest tylko to, co musi wołać przeglądarka odwiedzającego: **formularz skanowania i wyceny (leady)**. Katalog pokładów i wyszukiwarka nie są już w tym API: katalog jest dostępny tylko dla buildu strony, z kluczem — [API_BUILD.md](API_BUILD.md); wyszukiwarka działa na statycznym indeksie wygenerowanym przy buildzie (bez zapytań do fabostore). Plan całości: [PLAN_API_PUBLIC.md](PLAN_API_PUBLIC.md). API dla fabo: [API_FABO.md](API_FABO.md).
 
-Stan zgodny z kodem: `app/apps/api/public_*.py`, zapytania `app/apps/catalog/queries.py`.
+Stan zgodny z kodem: `app/apps/api/public_lead_views.py`.
 
 ## 1. Zasady ogólne
 
@@ -10,122 +10,17 @@ Stan zgodny z kodem: `app/apps/api/public_*.py`, zapytania `app/apps/catalog/que
 |---|---|
 | Adres bazowy | `https://api.vendeck.com/api/public/v1/` (DEV: `http://localhost:8200/api/public/v1/`) |
 | Uwierzytelnianie | brak (bez klucza, bez sesji i ciasteczek) |
-| Metody | `GET`; `POST` tylko dla leadów (§5) |
-| Język | `?lang=pl` (domyślnie), `en`, `de` lub `cs`; inny → `400 {"lang": [...]}`. Brak tłumaczenia EN → tekst PL; brak DE/CS → EN, potem PL (fabo wysyła dziś PL i EN). Nagłówek `Content-Language` |
-| CORS | `Access-Control-Allow-Origin` tylko dla `CORS_ALLOWED_ORIGINS` (domyślnie `https://vendeck.com`, `https://www.vendeck.com`; w DEV też `http://localhost:8080`). Build strony (Node) CORS nie potrzebuje |
+| Endpointy | `GET leads/config/`, `POST leads/` — nic więcej (dawne `search/`, `brands/…`, `catalog/` zwracają `404`) |
+| Język | `?lang=pl` (domyślnie), `en`, `de` lub `cs`; inny → `400 {"lang": [...]}`. Nagłówek `Content-Language` |
+| CORS | `Access-Control-Allow-Origin` tylko dla `CORS_ALLOWED_ORIGINS` (domyślnie `https://vendeck.com`, `https://www.vendeck.com`; w DEV też `http://localhost:8080`) |
 | Limit | `PUBLIC_API_THROTTLE_RATE` z jednego IP (domyślnie 120/min); po przekroczeniu `429` + `Retry-After` |
-| Cache | `Cache-Control: public, max-age=300` (wyszukiwarka: 60) + `ETag`; `If-None-Match` → `304`. Konfiguracja formularza, `POST` i błędy: `no-store` |
-| Błędy | `404 {"detail": "…"}` (komunikat w języku `lang`), `405` dla metod innych niż GET |
-| Grafiki | bezwzględne URL-e (`/media/…`), publiczne; grafiki wzorów to raster z deformacją z fabo (norma `deck-drawing-protection`) |
+| Cache | wszystkie odpowiedzi `no-store` (konfiguracja formularza, `POST`, błędy) |
+| Błędy | `404 {"detail": "…"}` (komunikat w języku `lang`), `405` dla niedozwolonych metod |
 | Schemat OpenAPI | `/api/docs/` (tag `public`) — po zalogowaniu jako admin |
 
-Widoczność jak na stronach katalogu ([API_FABO.md §2.3](API_FABO.md)): tylko opublikowane marki, modele z co najmniej jednym widocznym pokładem i pokłady z opublikowanym wariantem. Odpowiedzi nie zawierają `external_id`, flag publikacji ani dat z fabo.
+Pole `boat_model` i `deck` w leadzie to `id` modelu / pokładu z katalogu (`id` w odpowiedzi [API_BUILD.md](API_BUILD.md), trafia na stronę przy buildzie).
 
-## 2. Obiekty
-
-**Model łodzi — skrót** (`BoatModelSummary`, wyniki wyszukiwania i strona marki):
-
-```json
-{
-  "id": 17,
-  "brand": {"name": "Bayliner", "slug": "bayliner"},
-  "name": "742 Cuddy",
-  "slug": "742-cuddy",
-  "year_from": 2008, "year_to": 2014, "years": "2008–2014",
-  "decks_count": 1,
-  "deck_brands": ["VENDECK"],
-  "thumbnail": "https://api.vendeck.com/media/catalog/decks/123/456.png"
-}
-```
-
-`id` — ID modelu w fabostore (pole `boat_model` formularza leada), nie ID z fabo. `thumbnail` — grafika pierwszego wariantu z grafiką, inaczej pierwsze zdjęcie realizacji, inaczej `null`. `years` — `"2008–2014"`, `"2008+"` albo `""`.
-
-**Model łodzi — szczegóły** (`BoatModelDetail`) = skrót + `description` + `decks`:
-
-```json
-{
-  "description": "…",
-  "decks": [
-    {
-      "id": 42,
-      "name": "Pokład teak szary",
-      "description": "…",
-      "deck_brands": ["VENDECK"],
-      "variants": [
-        {
-          "deck_brand": "vendeck",
-          "deck_brand_label": "VENDECK",
-          "label": "VENDECK · Teak (03) / Black (01) · P3 · S2",
-          "colors_label": "Teak (03) / Black (01)",
-          "top_color": {"code": "03", "name": "Teak", "hex": "#876345"},
-          "bottom_color": {"code": "01", "name": "Black", "hex": "#232320"},
-          "pattern": "P3",
-          "style": "S2",
-          "image": "https://api.vendeck.com/media/…png"
-        }
-      ],
-      "realization_images": ["https://api.vendeck.com/media/…jpg"]
-    }
-  ]
-}
-```
-
-`id` pokładu — pole `deck` formularza leada. `top_color` / `bottom_color` — `null`, gdy fabo nie wysłało koloru; `image` — `null`, gdy wariant nie ma grafiki wzoru.
-
-**Materiał alternatywny** (`Material`, lista statyczna w fabostore — informacja o usłudze, nie katalog z fabo):
-
-```json
-{"slug": "esthec", "name": "Esthec", "maker": "", "description": "…", "url": ""}
-```
-
-Slugi: `esthec`, `sikafloor`, `teak`, `evadek`. `name` i `description` w języku `lang`.
-
-## 3. Endpointy
-
-### `GET search/?q=…&lang=…` — wyszukiwarka
-
-Szuka po marce, modelu łodzi i nazwie pokładu (bez polskich znaków, z tolerancją literówek), maks. 30 wyników w kolejności trafności. Fraza obcięta do 100 znaków.
-
-```json
-{"query": "baylin", "min_length": 2, "too_short": false, "results": [BoatModelSummary, …]}
-```
-
-Fraza krótsza niż `min_length` → `too_short: true`, `results: []`. Pusta fraza → `too_short: false`, `results: []`.
-
-### `GET brands/` — marki
-
-```json
-{"brands": [{"name": "Bayliner", "slug": "bayliner", "logo": null, "models_count": 3}]}
-```
-
-### `GET brands/{brand_slug}/` — marka z modelami
-
-```json
-{"name": "Bayliner", "slug": "bayliner", "logo": null, "models": [BoatModelSummary, …]}
-```
-
-`404`, gdy marka niewidoczna albo bez widocznych modeli.
-
-### `GET brands/{brand_slug}/models/{model_slug}/` — model łodzi
-
-`BoatModelDetail` + `"materials": [Material, …]`. `404`, gdy model niewidoczny.
-
-### `GET catalog/` — cały katalog (build strony)
-
-```json
-{
-  "brands": [{"name": "…", "slug": "…", "logo": null, "models": [BoatModelDetail, …]}],
-  "materials": [Material, …]
-}
-```
-
-Jedno żądanie na język (`?lang=pl|en|de|cs`). Kolejność: marki i modele alfabetycznie, pokłady i warianty wg `position` z fabo.
-
-## 4. Adresy (slugi)
-
-Slugi marek i modeli powstają z nazw w fabo. **Zmiana nazwy w fabo zmienia slug**, więc i adres statycznej strony na vendeck.com (stary adres → 404 po przebudowie). Slug modelu jest unikalny w ramach marki.
-
-## 5. Leady: formularz skanowania i wyceny
+## 2. Leady: formularz skanowania i wyceny
 
 Przepływ na stronie: przy wyświetleniu formularza `GET leads/config/` (token + konfiguracja), wysłanie `POST leads/` jako `multipart/form-data` (`fetch` z `FormData`, bez nagłówków własnych — bez preflightu CORS). Walidacja, zapis, obróbka zdjęć i e-maile — te same co w formularzu HTML fabostore; lead trafia do fabo przez [API_FABO.md §3](API_FABO.md).
 
@@ -159,7 +54,7 @@ Przepływ na stronie: przy wyświetleniu formularza `GET leads/config/` (token +
 | `website` | — | honeypot: ukryte pole, zawsze puste |
 | `full_name` | tak | imię i nazwisko (dzielone po pierwszej spacji) |
 | `email`, `phone` | jedno z nich | |
-| `boat_model` | albo marka/model tekstem | `id` modelu z katalogu |
+| `boat_model` | albo marka/model tekstem | `id` modelu z katalogu (patrz [API_BUILD.md](API_BUILD.md)) |
 | `boat_brand_name`, `boat_model_name` | albo `boat_model` | łódź spoza katalogu |
 | `deck` | — | `id` pokładu („chcę taki pokład”); ignorowany, gdy nie pasuje do `boat_model` |
 | `material` | — | slug z `materials` |

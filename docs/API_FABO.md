@@ -273,7 +273,7 @@ klient wysyła formularz
 - Lead w trakcie obróbki zdjęć jest niewidoczny: lista go nie zwraca, a szczegóły, zdjęcia i ack dają `404`.
 - Niepobrany lead jest usuwany automatycznie po **3 latach** (env `PRIVACY_LEAD_RETENTION_YEARS`).
 - Status `rejected` nadaje ręcznie admin fabostore (np. spam). Takie leady nie są zwracane przy domyślnym `status=new`.
-- Rodzaj leada (`kind`) wynika z wypełnienia formularza, klient go nie wybiera: adres **lub** pinezka/GPS → `scan`, brak obu → `quote` (samo zapytanie o wycenę). Formularz działa w PL i EN; skanowanie poza Polską nie jest aktywnie komunikowane, ale lead `scan` może przyjść z dowolnego kraju (`country`).
+- Rodzaj leada (`kind`) wynika z wypełnienia formularza, klient go nie wybiera: adres **lub** pinezka/GPS → `scan`, brak obu → `quote` (samo zapytanie o wycenę). Formularz działa w PL, EN, DE i CS; skanowanie poza Polską nie jest aktywnie komunikowane, ale lead `scan` może przyjść z dowolnego kraju (`country`).
 
 ### 3.2 Lista leadów
 
@@ -340,7 +340,7 @@ Pola leada:
 | `kind` | `scan` \| `quote` | `scan` — podano adres lub pinezkę (skanowanie na miejscu), `quote` — samo zapytanie o wycenę |
 | `status` | `new` \| `rejected` | |
 | `created_at` | datetime | czas zgłoszenia |
-| `language` | `pl` \| `en` | język klienta — w nim kontaktować się / wysyłać e-maile |
+| `language` | `pl` \| `en` \| `de` \| `cs` | język klienta — w nim kontaktować się / wysyłać e-maile (`de`, `cs` od 2026-12-10) |
 | `first_name`, `last_name` | string ≤80 / ≤120 | formularz ma jedno pole „Imię i nazwisko”, dzielone po pierwszej spacji; `last_name` może być pusty |
 | `email` | string | może być pusty — wymagany jest e-mail **lub** telefon |
 | `phone` | string ≤32 | może być pusty — wymagany jest e-mail **lub** telefon |

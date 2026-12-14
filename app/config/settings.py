@@ -307,6 +307,8 @@ REST_FRAMEWORK = {
         "anon": _env_str("API_THROTTLE_RATE", "600/min"),
         # Publiczne API dla vendeck.com (limit z IP)
         "public": _env_str("PUBLIC_API_THROTTLE_RATE", "120/min"),
+        # API buildu vendeck.com (klucz BuildAPIKey; build pobiera katalog raz na język)
+        "build": _env_str("BUILD_API_THROTTLE_RATE", "60/min"),
     },
     # Jedno proxy (nginx): IP klienta = ostatni wpis X-Forwarded-For (wcześniejsze można podrobić)
     "NUM_PROXIES": 1,
@@ -384,6 +386,9 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 LEAD_NOTIFY_EMAILS = _env_list("LEAD_NOTIFY_EMAILS")
 # Odpowiedzi klientów na potwierdzenie zgłoszenia (nadawca to no-reply) — skrzynka obsługi VENDECK
 LEAD_REPLY_TO = _env_list("LEAD_REPLY_TO") or ["vendeck@aquavendo.com"]
+# Kto dostaje maile o błędach aplikacji i zadań Celery (spacje); puste = bez powiadomień
+ADMINS = _env_list("ADMINS")
+EMAIL_SUBJECT_PREFIX = "[fabostore] "
 # Języki, w których oferujemy skanowanie/pomiar łodzi — usługa tylko w Polsce (claim C008, log decyzji 2026-12-04)
 SCAN_LANGUAGES = ("pl",)
 
@@ -447,6 +452,12 @@ if _LOG_DIR:
     _handlers["file_error"] = {**_handlers["file"], "filename": os.path.join(_LOG_DIR, "error.log"), "level": "ERROR"}
     _default_handlers = ["console", "file", "file_error"]
 
+# Mail o błędzie (ERROR) do ADMINS — poza DEV; ten sam błąd najwyżej raz na 15 min (common/log.py)
+_error_handlers = list(_default_handlers)
+if ENVMODE != "DEV":
+    _handlers["mail_admins"] = {"class": "common.log.ThrottledAdminEmailHandler", "level": "ERROR"}
+    _error_handlers.append("mail_admins")
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -455,10 +466,12 @@ LOGGING = {
     },
     "handlers": _handlers,
     "loggers": {
-        "django": {"handlers": _default_handlers, "level": "INFO", "propagate": False},
-        "celery": {"handlers": _default_handlers, "level": _LOG_LEVEL, "propagate": False},
-        "apps": {"handlers": _default_handlers, "level": _LOG_LEVEL, "propagate": False},
-        "common": {"handlers": _default_handlers, "level": _LOG_LEVEL, "propagate": False},
+        "django": {"handlers": _error_handlers, "level": "INFO", "propagate": False},
+        # Zapytania z obcym nagłówkiem Host (skanery) — tylko do logu, bez maili
+        "django.security.DisallowedHost": {"handlers": _default_handlers, "level": "ERROR", "propagate": False},
+        "celery": {"handlers": _error_handlers, "level": _LOG_LEVEL, "propagate": False},
+        "apps": {"handlers": _error_handlers, "level": _LOG_LEVEL, "propagate": False},
+        "common": {"handlers": _error_handlers, "level": _LOG_LEVEL, "propagate": False},
     },
-    "root": {"handlers": _default_handlers, "level": _LOG_LEVEL},
+    "root": {"handlers": _error_handlers, "level": _LOG_LEVEL},
 }

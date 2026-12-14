@@ -36,3 +36,32 @@ def test_admin_login_page(client):
     assert client.get(reverse("admin:login")).status_code == 200
     response = client.get(reverse("admin:index"))
     assert response.status_code == 302 and response.url.startswith(reverse("admin:login"))
+
+
+def test_error_mail_to_admins_is_throttled(settings, mailoutbox):
+    """Błąd (ERROR) idzie mailem do ADMINS; ten sam błąd w oknie 15 min — tylko raz."""
+    import logging
+
+    settings.ADMINS = ["admin@example.com"]
+    log = logging.getLogger("apps.test")
+    log.error("Synchronizacja nie powiodła się")
+    log.error("Synchronizacja nie powiodła się")
+    log.error("Inny błąd")
+    assert len(mailoutbox) == 2
+    assert mailoutbox[0].to == ["admin@example.com"]
+    assert mailoutbox[0].subject.startswith("[fabostore] ")
+
+
+def test_no_error_mail_without_admins(settings, mailoutbox):
+    import logging
+
+    settings.ADMINS = []
+    logging.getLogger("apps.test").error("Błąd bez odbiorców")
+    assert mailoutbox == []
+
+
+def test_disallowed_host_does_not_mail(settings, mailoutbox, client):
+    """Skanery z obcym nagłówkiem Host — bez maili."""
+    settings.ADMINS = ["admin@example.com"]
+    client.get("/api/public/v1/leads/config/", HTTP_HOST="skaner.example")
+    assert mailoutbox == []

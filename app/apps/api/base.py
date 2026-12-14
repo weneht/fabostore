@@ -9,6 +9,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from .permissions import HasBuildAPIKey
+
 
 @method_decorator(login_not_required, name="dispatch")
 class FaboAPIView(APIView):
@@ -32,6 +34,7 @@ class PublicAPIView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "public"
     cache_max_age = 300
+    cache_public = True
 
     def dispatch(self, request, *args, **kwargs):
         language = request.GET.get("lang") or settings.LANGUAGE_CODE
@@ -47,6 +50,20 @@ class PublicAPIView(APIView):
         if not cacheable:
             patch_cache_control(response, no_store=True)
             return response
-        patch_cache_control(response, public=True, max_age=self.cache_max_age)
+        patch_cache_control(
+            response, max_age=self.cache_max_age, **({"public": True} if self.cache_public else {"private": True})
+        )
         set_response_etag(response)
         return get_conditional_response(request, etag=response["ETag"], response=response)
+
+
+class BuildAPIView(PublicAPIView):
+    """Bazowy widok API buildu vendeck.com (``/api/build/v1/``): wymaga klucza ``BuildAPIKey``, bez sesji.
+
+    Odpowiedzi jak w publicznym API (język ``?lang=``, ETag), ale ``Cache-Control: private`` (dane za kluczem
+    nie trafiają do współdzielonych cache'y). Bez CORS — wołany tylko z Node (build strony), nie z przeglądarki.
+    """
+
+    permission_classes = [HasBuildAPIKey]
+    throttle_scope = "build"
+    cache_public = False

@@ -4,7 +4,7 @@ Instrukcja krok po kroku dla pierwszego wdrożenia produkcyjnego: VPS OVH, subdo
 
 Stan na 2026-12-09:
 - fabostore nie działał produkcyjnie (`products.vendeck.com` rozwiązuje się tylko przez wildcard DNS na serwer kei.pl) — nie ma czego przekierowywać ani migrować.
-- Repo fabostore (`github.com/weneht/fabostore`) ma lokalny pierwszy commit, jeszcze niewypchnięty; `deploy.sh` na VPS robi `git pull origin main`.
+- Repo fabostore jest na GitHubie (`github.com/weneht/fabostore`, gałąź `main`); `deploy.sh` na VPS robi `git pull origin main`. Audyt gotowości: [AUDYT_WDROZENIA.md](AUDYT_WDROZENIA.md).
 - nginx (`nginx/templates/default.conf.template`) przepuszcza do aplikacji tylko `/api/`, `/admin/`, zdjęcia leadów w adminie i `/healthz/`; reszta → 301 na `https://vendeck.com/`, `robots.txt` = `Disallow: /`.
 
 Oznaczenia: `<IP_VPS>`, `<EMAIL>` itd. — wartości do podstawienia. Polecenia na VPS wykonuj w katalogu repo (np. `~/fabostore`), jako użytkownik z dostępem do Dockera.
@@ -23,9 +23,9 @@ Oznaczenia: `<IP_VPS>`, `<EMAIL>` itd. — wartości do podstawienia. Polecenia 
 
 ## 1. Repo fabostore na GitHubie (na Macu)
 
-1. Wypchnij repo (pierwszy commit jest lokalnie od 2026-12-09; sekrety `.env*` i `_DRAFT.md` są w `.gitignore`):
+1. Wypchnij zmiany, jeśli są lokalne (sekrety `.env*` i `_DRAFT.md` są w `.gitignore`):
    ```bash
-   cd ~/dev/django/fabostore && git push -u origin main
+   cd ~/dev/django/fabostore && git push origin main
    ```
 2. Na GitHubie sprawdź, czy przeszło CI (`.github/workflows/ci.yml`: ruff, tłumaczenia, migracje, testy).
 
@@ -102,6 +102,7 @@ Uzupełnij:
 | `CERTBOT_EMAIL` | `<EMAIL>` |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | dane SMTP |
 | `LEAD_NOTIFY_EMAILS` | adresy zespołu (spacje) — powiadomienia o leadach i alert limitu |
+| `ADMINS` | adresy, na które przychodzą maile o błędach aplikacji i zadań Celery (spacje); ten sam błąd najwyżej raz na 15 min |
 | `LEAD_REPLY_TO` | dokąd idą odpowiedzi klientów (puste = `vendeck@aquavendo.com`) |
 | `MEDIA_STORAGE` | `local` (grafiki w `/srv/www/fabostore/`) albo `s3` + pola `S3_*` |
 | `PRIVACY_LEAD_RETENTION_YEARS` | po ilu latach usuwać lead niepobrany przez fabo — zostaw `3` |
@@ -127,7 +128,7 @@ nginx nie wystartuje bez pliku certyfikatu, więc pierwszy certyfikat pobiera ce
 ```bash
 cd ~/fabostore && ./deploy.sh
 ```
-Skrypt: `git pull`, katalogi na media (`/srv/www/fabostore/`), build CSS, `docker compose -f docker-compose.prod.yml up -d --build`, czeka na migracje, zakłada grupy uprawnień.
+Skrypt: `git pull`, katalogi na media (`/srv/www/fabostore/`), `docker compose -f docker-compose.prod.yml up -d --build`, czeka na migracje (robi je entrypoint kontenera `app`). Grup uprawnień nie ma — admin obsługuje superuser.
 
 Potem:
 ```bash
@@ -144,12 +145,13 @@ A=https://api.vendeck.com
 curl -s $A/healthz/                                              # {"status": "ok", …}
 curl -sI $A/ | grep -i '^location'                               # https://vendeck.com/
 curl -s $A/robots.txt                                            # Disallow: /
-curl -sI $A/api/public/v1/brands/?lang=pl | grep -iE '^HTTP|cache-control|etag'   # 200, public, max-age=300
 curl -s "$A/api/public/v1/leads/config/?lang=pl" | head -c 200; echo              # {"form_token": …}
-curl -sI -H 'Origin: https://vendeck.com' "$A/api/public/v1/search/?q=ba" | grep -i access-control-allow-origin   # https://vendeck.com
-curl -sI -H 'Origin: https://evil.example' "$A/api/public/v1/search/?q=ba" | grep -ic access-control-allow-origin # 0
-curl -s -o /dev/null -w '%{http_code}\n' $A/api/v1/leads/        # 403 (bez klucza)
-curl -sI $A/api/public/v1/brands/ | grep -i strict-transport     # max-age=300 (na start)
+curl -sI -H 'Origin: https://vendeck.com' "$A/api/public/v1/leads/config/" | grep -i access-control-allow-origin   # https://vendeck.com
+curl -sI -H 'Origin: https://evil.example' "$A/api/public/v1/leads/config/" | grep -ic access-control-allow-origin # 0
+curl -s -o /dev/null -w '%{http_code}\n' $A/api/v1/leads/                 # 403 (bez klucza fabo)
+curl -s -o /dev/null -w '%{http_code}\n' "$A/api/build/v1/catalog/?lang=pl"  # 403 (bez klucza buildu)
+curl -s -o /dev/null -w '%{http_code}\n' "$A/api/public/v1/search/?q=ba"    # 404 (wyszukiwarka jest statyczna na stronie)
+curl -sI $A/api/public/v1/leads/config/ | grep -i strict-transport         # max-age=300 (na start)
 ```
 W przeglądarce: `https://api.vendeck.com/admin/` → logowanie superuserem.
 
@@ -163,9 +165,10 @@ Oczekiwane: `Congratulations, all simulated renewals succeeded`.
 
 1. Admin fabostore → **API Key permissions → Add** → nazwa np. `fabo-prod` → zapisz. **Klucz jest pokazany tylko raz** — przekaż go osobie konfigurującej fabo bezpiecznym kanałem (menedżer haseł, nie e-mail/czat).
 2. Konfiguracja fabo — [WDROZENIE_FABO.md](WDROZENIE_FABO.md) (adres API, klucz, pełna synchronizacja katalogu).
-3. Po synchronizacji sprawdź katalog:
+3. Klucz buildu strony (osobny od klucza fabo): admin → **Klucze API buildu strony → Add** → nazwa np. `vendeck-build` → zapisz i skopiuj klucz (pokazany tylko raz) do `.env` strony jako `FABOSTORE_BUILD_KEY`. Ten klucz otwiera tylko `/api/build/v1/catalog/` ([API_BUILD.md](API_BUILD.md)).
+4. Po synchronizacji sprawdź katalog (kluczem buildu):
    ```bash
-   curl -s "https://api.vendeck.com/api/public/v1/catalog/?lang=pl" | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d['brands']), 'marek,', sum(len(b['models']) for b in d['brands']), 'modeli')"
+   curl -s -H "Authorization: Api-Key $FABOSTORE_BUILD_KEY" "https://api.vendeck.com/api/build/v1/catalog/?lang=pl" | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d['brands']), 'marek,', sum(len(b['models']) for b in d['brands']), 'modeli')"
    ```
    Liczby powinny odpowiadać opublikowanym markom i modelom w fabo (z pokładem gotowym do pokazania — reguły: [API_FABO.md §2.3](API_FABO.md)).
 
@@ -175,7 +178,8 @@ Dopiero gdy katalog z kroku 8 ma dane — strony marek i modeli powstają w buil
 
 ```bash
 cd ~/dev/html/html-vendeck
-grep '^api:' src/data/site.yaml                 # api: https://api.vendeck.com/api/public/v1
+grep '^api' src/data/site.yaml                  # api (leady): …/api/public/v1, buildApi (katalog): …/api/build/v1
+# w .env strony: FABOSTORE_BUILD_KEY (krok 8.3)
 CATALOG_REQUIRED=1 npm run build                 # „Katalog: N marek, M modeli, grafiki: K …”; build bez błędów
 npm run preview                                  # http://localhost:8080 — przegląd, potem Ctrl+C
 DRY_RUN=1 npm run deploy                         # lista plików do wysłania
@@ -183,19 +187,20 @@ npm run deploy
 ```
 
 Sprawdzenie na `https://vendeck.com`:
-1. Strona główna: wyszukiwarka zwraca łodzie z katalogu; „nie znaleziono” prowadzi do formularza.
+1. Strona główna: wyszukiwarka (statyczny indeks, bez zapytań do API) zwraca łodzie z katalogu; „nie znaleziono” prowadzi do formularza.
 2. `/katalog/` → marka → model: grafiki pokładów z dopiskiem „Wizualizacja poglądowa”, przełączanie wariantów.
 3. `/skanowanie/`: mapa się ładuje, „Użyj mojej lokalizacji” na telefonie pyta o zgodę, wysłanie testowego zgłoszenia → podziękowanie, mail do klienta i powiadomienie do zespołu.
 4. `/en/quote/`: wersja EN bez sekcji skanowania.
 5. Zgłoszenie testowe usuń w adminie fabostore (albo niech fabo je pobierze i potwierdzi — krok z [WDROZENIE_FABO.md](WDROZENIE_FABO.md)).
 
-**Ważne:** strony katalogu na vendeck.com są statyczne. Nowe łodzie i pokłady z fabo pojawiają się na stronie dopiero po kolejnym `npm run deploy` strony (wyszukiwarka widzi je od razu i do czasu przebudowy kieruje do formularza z wpisaną łodzią).
+**Ważne:** strony katalogu na vendeck.com są statyczne. Nowe łodzie i pokłady z fabo pojawiają się na stronie (razem z wyszukiwarką) dopiero po `npm run sync` na stronie (build + deploy tylko po zmianie katalogu).
 
 ## 10. Po wdrożeniu
 
 1. Po kilku dniach bez problemów z HTTPS: w `.env.prod` `SECURE_HSTS_SECONDS=31536000`, potem `docker compose -f docker-compose.prod.yml up -d` (przeładowanie zmiennych) i `curl -sI https://api.vendeck.com/healthz/ | grep -i strict` → `max-age=31536000`.
 2. TTL rekordu `api` w kei.pl podnieś do zwykłej wartości (np. 3600).
-3. Kopie zapasowe bazy (`fabostore_postgres_data`) i katalogu `/srv/www/fabostore/` — w repo nie ma skonfigurowanych; do ustalenia (np. snapshot VPS w OVH + `pg_dump` z crona).
+3. Monitor dostępności z zewnątrz (np. darmowy UptimeRobot) na `https://api.vendeck.com/healthz/` — maile z `ADMINS` nie przyjdą, gdy cały serwer leży.
+4. Kopie zapasowe bazy (`fabostore_postgres_data`) i katalogu `/srv/www/fabostore/` — w repo nie ma skonfigurowanych; do ustalenia (np. snapshot VPS w OVH + `pg_dump` z crona).
 
 ## Typowe problemy
 
@@ -204,7 +209,7 @@ Sprawdzenie na `https://vendeck.com`:
 | certbot: `Timeout during connect` | port 80 zamknięty (ufw / firewall OVH) albo DNS wskazuje na kei.pl — krok 3 |
 | nginx się restartuje, w logach `cannot load certificate` | brak certyfikatu — krok 5 przed `deploy.sh`; `$COMPOSE logs nginx` |
 | `400 Bad Request` z Django | `DJANGO_ALLOWED_HOSTS` nie zawiera `api.vendeck.com` |
-| wyszukiwarka na vendeck.com nie działa, w konsoli błąd CORS | `CORS_ALLOWED_ORIGINS` w `.env.prod` bez `https://vendeck.com`; po zmianie `$COMPOSE up -d` |
-| formularz nie wysyła, w konsoli `POST …/leads/` → 403 | to samo — formularz sprawdza nagłówek `Origin` względem `CORS_ALLOWED_ORIGINS` |
+| formularz nie wysyła, w konsoli błąd CORS albo `POST …/leads/` → 403 | `CORS_ALLOWED_ORIGINS` w `.env.prod` bez `https://vendeck.com`; po zmianie `$COMPOSE up -d` (formularz sprawdza nagłówek `Origin`) |
 | formularz: 429 dla wszystkich | limity liczone z IP z nginx (ostatni wpis `X-Forwarded-For`); jeśli przed VPS pojawi się dodatkowe proxy/CDN (np. Cloudflare), trzeba zmienić `get_client_ip` i `NUM_PROXIES` |
 | build strony: `Katalog: API niedostępne` | API nie odpowiada z Maca — krok 7; `CATALOG_REQUIRED=1` celowo przerywa deploy |
+| build strony: `403` z `/api/build/v1/catalog/` | brak albo zły `FABOSTORE_BUILD_KEY` w `.env` strony, klucz unieważniony (*Revoked*) albo użyty klucz fabo (nie działa w API buildu) |
