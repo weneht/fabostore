@@ -1,13 +1,25 @@
 # Wdrożenie api.vendeck.com (fabostore) i przełączenie vendeck.com
 
-Instrukcja krok po kroku dla pierwszego wdrożenia produkcyjnego: VPS OVH, subdomena `api.vendeck.com`, certyfikat Let's Encrypt, fabostore, strona vendeck.com z katalogiem z API. Konfiguracja po stronie fabo: [WDROZENIE_FABO.md](WDROZENIE_FABO.md).
+Instrukcja pierwszego wdrożenia produkcyjnego na **VPS OVH, na którym już działają inne aplikacje** (portal Portowej, wędzarnia) za wspólnym Caddy. fabostore jest kolejną aplikacją: tylko dopisujemy, nie ruszamy istniejącej konfiguracji (SSH tylko przez Tailscale, ufw, Docker, aktualizacje systemu — już są). Konfiguracja po stronie fabo: [WDROZENIE_FABO.md](WDROZENIE_FABO.md).
 
-Stan na 2026-12-09:
-- fabostore nie działał produkcyjnie (`products.vendeck.com` rozwiązuje się tylko przez wildcard DNS na serwer kei.pl) — nie ma czego przekierowywać ani migrować.
-- Repo fabostore jest na GitHubie (`github.com/weneht/fabostore`, gałąź `main`); `deploy.sh` na VPS robi `git pull origin main`. Audyt gotowości: [AUDYT_WDROZENIA.md](AUDYT_WDROZENIA.md).
-- nginx (`nginx/templates/default.conf.template`) przepuszcza do aplikacji tylko `/api/`, `/admin/`, zdjęcia leadów w adminie i `/healthz/`; reszta → 301 na `https://vendeck.com/`, `robots.txt` = `Disallow: /`.
+Zbiorczy plan wdrożenia (fabostore + fabo + strona), podział ról i statusy: repo marki, `09_wdrozenie/instrukcja.md`.
 
-Oznaczenia: `<IP_VPS>`, `<EMAIL>` itd. — wartości do podstawienia. Polecenia na VPS wykonuj w katalogu repo (np. `~/fabostore`), jako użytkownik z dostępem do Dockera.
+Stan: 2026-12-15 (Caddy zamiast nginx i certbota; wcześniejsza wersja zakładała czysty serwer).
+
+## Jak to działa
+
+```
+internet ──80/443──> Caddy (host) ──127.0.0.1:8100──> app (gunicorn, kontener) ── db, redis, celery (sieć Dockera "fabostore")
+tailnet ──8446────> Caddy ── tylko /admin/, /static/ ──┘
+```
+
+- **Caddy** (usługa systemd na VPS) robi HTTPS (Let's Encrypt dla `api.vendeck.com`, certyfikat Tailscale dla adresu administratora), filtr ścieżek, `/media/` i prywatne zdjęcia leadów (zamiast nginxowego `X-Accel-Redirect`). Konfiguracja: [../deploy/caddy/fabostore.caddy](../deploy/caddy/fabostore.caddy).
+- **Publicznie** (api.vendeck.com): `/api/public/`, `/api/build/`, `/api/v1/`, `/healthz/`, `/media/`; `/admin/` i `/api/docs/` → 404; reszta → 301 na vendeck.com; `robots.txt` blokuje indeksowanie.
+- **Administrator**: tylko z tailnetu, `https://panel-portowa5.tailefea3.ts.net:8446/admin/` (jak panel portalu).
+- **Kontenery** są bez roota (`user: fabostore`), `read_only`, `cap_drop: ALL`, z limitami pamięci; ich zapora (`fabostore-fw.sh`) odcina tailnet i sieci prywatne.
+- **Dane** w `/srv/www/fabostore/{static,media,private}`; kopia nocna w `/srv/fabostore-kopie` (root).
+
+Oznaczenia: `<EMAIL>` itd. — wartości do podstawienia. Polecenia na VPS wykonuj jako `dev-weneht` (sudo bez hasła), przez `ssh avvps` (Tailscale).
 
 ---
 
@@ -15,127 +27,118 @@ Oznaczenia: `<IP_VPS>`, `<EMAIL>` itd. — wartości do podstawienia. Polecenia 
 
 | | |
 |---|---|
-| VPS OVH | publiczny IPv4, dostęp SSH z `sudo`; Ubuntu 24.04 lub Debian 12 (polecenia niżej są dla nich) |
+| VPS OVH | już jest (Ubuntu 26.04, 2 vCPU, 3,8 GB RAM, Docker, Caddy), dostęp przez Tailscale |
 | DNS | dostęp do strefy `vendeck.com` w panelu kei.pl |
 | GitHub | dostęp do repo `weneht/fabostore` (z VPS — klucz wdrożeniowy) |
-| SMTP | serwer, port, login, hasło, adres nadawcy z SPF/DKIM — [KONFIGURACJA_VENDECK.md](KONFIGURACJA_VENDECK.md) |
-| Adresy | e-mail dla Let's Encrypt (powiadomienia o wygasaniu), adresy dla powiadomień o leadach |
+| SMTP | serwer, port, login, hasło, adres nadawcy z SPF/DKIM/DMARC — [KONFIGURACJA_VENDECK.md](KONFIGURACJA_VENDECK.md) |
+| Adresy | adresy dla powiadomień o leadach i o błędach aplikacji |
 
 ## 1. Repo fabostore na GitHubie (na Macu)
 
-1. Wypchnij zmiany, jeśli są lokalne (sekrety `.env*` i `_DRAFT.md` są w `.gitignore`):
-   ```bash
-   cd ~/dev/django/fabostore && git push origin main
-   ```
-2. Na GitHubie sprawdź, czy przeszło CI (`.github/workflows/ci.yml`: ruff, tłumaczenia, migracje, testy).
+1. Wypchnij zmiany (sekrety `.env*` i `_DRAFT.md` są w `.gitignore`): `git push origin main`.
+2. Sprawdź CI (`.github/workflows/ci.yml`: ruff, tłumaczenia, migracje, testy) — ma być zielone.
 
 ## 2. Przygotowanie VPS (raz)
 
-1. Aktualizacja i narzędzia:
+1. **Odczyt stanu** (nic nie zmienia): `docker ps`, `free -m`, `df -h`, `sudo ss -tlnp`, `sudo ufw status`, `sudo systemctl status caddy`. Wolny RAM po portalu i wędzarni: ok. 2,9 GB.
+2. **Swap 2 GB** (VPS nie ma swapa, a fabostore potrzebuje ok. 1–1,3 GB; limity pamięci kontenerów są w compose):
    ```bash
-   sudo apt update && sudo apt -y upgrade
-   sudo apt -y install git curl dnsutils ca-certificates ufw
+   sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+   echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-swap.conf && sudo sysctl --system
+   free -m
    ```
-2. Docker Engine z wtyczką Compose (oficjalny skrypt Dockera):
-   ```bash
-   curl -fsSL https://get.docker.com | sudo sh
-   sudo usermod -aG docker $USER   # wyloguj się i zaloguj ponownie
-   docker compose version          # musi działać bez sudo
-   ```
-3. Zapora — tylko SSH, HTTP (ACME i przekierowanie) i HTTPS:
-   ```bash
-   sudo ufw allow OpenSSH && sudo ufw allow 80/tcp && sudo ufw allow 443/tcp
-   sudo ufw enable && sudo ufw status
-   ```
-   Jeśli w panelu OVH jest włączony firewall sieciowy (Network Firewall) — te same porty tam.
-   Uwaga: Docker publikuje porty z pominięciem ufw; na VPS publikowane są tylko 80 i 443 (nginx), baza i Redis nie mają portów na zewnątrz.
-5. Klucz wdrożeniowy do GitHuba (tylko odczyt):
+3. **Klucz wdrożeniowy do GitHuba** (tylko odczyt):
    ```bash
    ssh-keygen -t ed25519 -C "fabostore-vps" -f ~/.ssh/fabostore_deploy -N ""
    cat ~/.ssh/fabostore_deploy.pub
    ```
-   GitHub → repo `fabostore` → Settings → Deploy keys → Add deploy key (bez „Allow write access”) → wklej klucz.
+   GitHub → repo `fabostore` → Settings → Deploy keys → Add (bez „Allow write access”). Potem:
    ```bash
    cat >> ~/.ssh/config <<'EOF'
    Host github.com
      IdentityFile ~/.ssh/fabostore_deploy
      IdentitiesOnly yes
    EOF
-   git clone git@github.com:weneht/fabostore.git ~/fabostore
+   sudo install -d -o dev-weneht -g dev-weneht /opt/fabostore
+   git clone git@github.com:weneht/fabostore.git /opt/fabostore
    ```
-   `deploy.sh` robi `git pull origin main` — zdalny adres z klonu przez SSH wystarczy.
+4. **Instalacja** (użytkownik systemowy `fabostore`, katalogi danych, ACL dla Caddy, sieć Dockera, zapora kontenerów, kopia nocna):
+   ```bash
+   cd /opt/fabostore && sudo deploy/install.sh
+   ```
+   Skrypt można uruchamiać ponownie. Nie rusza Caddyfile, ufw ani pliku ze zmiennymi.
 
 ## 3. DNS: rekord `api.vendeck.com` (panel kei.pl)
 
-1. Odczytaj IPv4 VPS (panel OVH albo na VPS: `curl -4 -s https://ifconfig.co`).
-2. W strefie `vendeck.com` dodaj rekord: **typ `A`, nazwa `api`, wartość `<IP_VPS>`**, TTL np. 300 (5 min) na czas wdrożenia.
-   - Strefa ma wildcard `*.vendeck.com` → `94.152.10.77`; rekord `api` ma przed nim pierwszeństwo — wildcardu nie ruszaj (obsługuje inne subdomeny na kei.pl).
-   - `AAAA` dodaj tylko, jeśli VPS ma działające IPv6.
-3. Sprawdź (z Maca albo VPS) — wszystkie trzy mają zwrócić `<IP_VPS>`:
+1. Adres VPS: `57.129.168.30`.
+2. W strefie `vendeck.com` dodaj: **typ `A`, nazwa `api`, wartość `57.129.168.30`**, TTL 300 na czas wdrożenia.
+   - Strefa ma wildcard `*.vendeck.com` → `94.152.10.77` (kei.pl); rekord `api` ma przed nim pierwszeństwo — wildcardu nie ruszaj.
+   - `AAAA` tylko jeśli VPS ma działające IPv6; `CNAME` nie.
+3. Sprawdź — wszystkie trzy mają zwrócić `57.129.168.30`:
    ```bash
    dig +short A api.vendeck.com @ns1.kei.pl
    dig +short A api.vendeck.com @1.1.1.1
    dig +short A api.vendeck.com @8.8.8.8
    ```
-   Dopóki publiczne resolvery zwracają `94.152.10.77`, nie przechodź do certyfikatu (Let's Encrypt zapyta o domenę i trafi na kei.pl). Przy TTL wildcardu z cache może to potrwać do kilku godzin.
+   Dopóki publiczne resolvery zwracają `94.152.10.77`, nie przeładowuj Caddy z blokiem `api.vendeck.com` (Let's Encrypt trafiłby na kei.pl).
 
-## 4. Konfiguracja `.env.prod` (na VPS)
+## 4. Zmienne środowiskowe (na VPS)
 
 ```bash
-cd ~/fabostore
-cp .env.prod-sample .env.prod
-chmod 600 .env.prod
+sudo install -m 640 -o root -g docker /opt/fabostore/.env.prod-sample /etc/fabostore/fabostore.env
 python3 -c "import secrets; print(secrets.token_urlsafe(50))"   # → SECRET_KEY
 python3 -c "import secrets; print(secrets.token_urlsafe(24))"   # → hasło bazy
-nano .env.prod
+sudoedit /etc/fabostore/fabostore.env
 ```
 
-Uzupełnij:
+Listy (hosty, adresy e-mail, domeny CORS) rozdzielamy **spacjami**, nie przecinkami. Uzupełnij:
 
 | Zmienna | Wartość |
 |---|---|
 | `SECRET_KEY` | wygenerowany wyżej |
 | `SQL_PASSWORD` i `POSTGRES_PASSWORD` | **to samo** wygenerowane hasło |
-| `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `SITE_URL`, `DOMAIN` | już ustawione na `api.vendeck.com` — zostaw |
-| `SECURE_HSTS_SECONDS` | **na start `300`**; po pomyślnym wdrożeniu `31536000` (krok 10) |
+| `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `SITE_URL` | już ustawione (api.vendeck.com i adres administratora w tailnecie) — zostaw |
+| `SECURE_HSTS_SECONDS` | **na start `300`**; po kilku dniach `31536000` (krok 10) |
 | `CORS_ALLOWED_ORIGINS` | `https://vendeck.com https://www.vendeck.com` — zostaw |
-| `CERTBOT_EMAIL` | `<EMAIL>` |
-| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | dane SMTP |
-| `LEAD_NOTIFY_EMAILS` | adresy zespołu (spacje) — powiadomienia o leadach i alert limitu |
-| `ADMINS` | adresy, na które przychodzą maile o błędach aplikacji i zadań Celery (spacje); ten sam błąd najwyżej raz na 15 min |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS` (587) albo `EMAIL_USE_SSL` (465), `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | dane SMTP; `EMAIL_USE_SSL` dopisz, jeśli port 465 |
+| `LEAD_NOTIFY_EMAILS` | adresy zespołu — powiadomienia o leadach i alert limitu |
+| `ADMINS` | adresy dla maili o błędach aplikacji i zadań Celery; ten sam błąd najwyżej raz na 15 min |
 | `LEAD_REPLY_TO` | dokąd idą odpowiedzi klientów (puste = `vendeck@aquavendo.com`) |
 | `MEDIA_STORAGE` | `local` (grafiki w `/srv/www/fabostore/`) albo `s3` + pola `S3_*` |
-| `PRIVACY_LEAD_RETENTION_YEARS` | po ilu latach usuwać lead niepobrany przez fabo — zostaw `3` |
+| `PRIVACY_LEAD_RETENTION_YEARS` | zostaw `3` |
 
-## 5. Certyfikat Let's Encrypt (pierwszy raz)
+Sekrety zapisz w menedżerze haseł; nie wklejaj ich do czatu ani do repo.
 
-nginx nie wystartuje bez pliku certyfikatu, więc pierwszy certyfikat pobiera certbot w trybie `standalone` — **przed pierwszym `deploy.sh`, gdy port 80 jest wolny**.
+## 5. Caddy i zapora
 
-1. Próba na serwerze testowym Let's Encrypt (nie zużywa limitów):
+1. Kopia i dopisanie bloków (jeden plik, dwa bloki + fragment wspólny):
    ```bash
-   cd ~/fabostore && mkdir -p certbot/conf certbot/www
-   docker run --rm -p 80:80 \
-     -v "$PWD/certbot/conf:/etc/letsencrypt" -v "$PWD/certbot/www:/var/www/certbot" \
-     certbot/certbot certonly --standalone -d api.vendeck.com \
-     --email <EMAIL> --agree-tos --no-eff-email --dry-run
+   sudo cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak-$(date +%Y%m%d)-fabostore
+   cat /opt/fabostore/deploy/caddy/fabostore.caddy | sudo tee -a /etc/caddy/Caddyfile >/dev/null
+   sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
    ```
-   Oczekiwane: `The dry run was successful.` Błąd `Connection refused`/`Timeout` → port 80 zablokowany (ufw, firewall OVH) albo DNS jeszcze wskazuje na kei.pl (krok 3).
-2. Właściwy certyfikat — to samo polecenie **bez `--dry-run`**. Pliki: `certbot/conf/live/api.vendeck.com/{fullchain,privkey}.pem`.
-3. Odnawianie jest automatyczne: kontener `certbot` co 12 h robi `certbot renew --webroot` (przez działający nginx), a nginx co 12 h przeładowuje konfigurację. Tryb `standalone` z pierwszego pobrania jest nadpisywany przez `--webroot` przy pierwszym odnowieniu. Test odnowienia — w kroku 7.
+2. Reguła ufw dla administratora (tylko z tailnetu):
+   ```bash
+   sudo ufw allow in on tailscale0 to any port 8446 proto tcp comment 'fabostore admin z tailnetu'
+   ```
+3. Przeładowanie Caddy **po** pierwszym `deploy.sh` (krok 6) i po tym, jak DNS wskazuje VPS (krok 3): `sudo systemctl reload caddy`. Potem sprawdź, że portal i wędzarnia działają jak przed.
 
 ## 6. Pierwsze wdrożenie fabostore
 
 ```bash
-cd ~/fabostore && ./deploy.sh
+cd /opt/fabostore && ./deploy.sh
 ```
-Skrypt: `git pull`, katalogi na media (`/srv/www/fabostore/`), `docker compose -f docker-compose.prod.yml up -d --build`, czeka na migracje (robi je entrypoint kontenera `app`). Grup uprawnień nie ma — admin obsługuje superuser.
+Skrypt: `git pull`, `docker compose up -d --build`, czekanie na migracje (robi je entrypoint kontenera `app`). Grup uprawnień nie ma — admin obsługuje superuser.
 
-Potem:
 ```bash
+cd /opt/fabostore
+export FABOSTORE_UID=$(id -u fabostore) FABOSTORE_GID=$(id -g fabostore)
 COMPOSE="docker compose -f docker-compose.prod.yml"
-$COMPOSE ps                                    # wszystkie usługi Up, app „healthy” (do 2 min)
+$COMPOSE ps                                          # wszystkie usługi Up, app „healthy” (do 2 min)
 $COMPOSE exec app python manage.py createsuperuser
 ```
+Admin: z urządzenia w tailnecie `https://panel-portowa5.tailefea3.ts.net:8446/admin/`.
 
 ## 7. Sprawdzenie API i certyfikatu
 
@@ -145,6 +148,8 @@ A=https://api.vendeck.com
 curl -s $A/healthz/                                              # {"status": "ok", …}
 curl -sI $A/ | grep -i '^location'                               # https://vendeck.com/
 curl -s $A/robots.txt                                            # Disallow: /
+curl -s -o /dev/null -w '%{http_code}\n' $A/admin/               # 404 (admin tylko z tailnetu)
+curl -s -o /dev/null -w '%{http_code}\n' $A/api/docs/            # 404
 curl -s "$A/api/public/v1/leads/config/?lang=pl" | head -c 200; echo              # {"form_token": …}
 curl -sI -H 'Origin: https://vendeck.com' "$A/api/public/v1/leads/config/" | grep -i access-control-allow-origin   # https://vendeck.com
 curl -sI -H 'Origin: https://evil.example' "$A/api/public/v1/leads/config/" | grep -ic access-control-allow-origin # 0
@@ -153,32 +158,32 @@ curl -s -o /dev/null -w '%{http_code}\n' "$A/api/build/v1/catalog/?lang=pl"  # 4
 curl -s -o /dev/null -w '%{http_code}\n' "$A/api/public/v1/search/?q=ba"    # 404 (wyszukiwarka jest statyczna na stronie)
 curl -sI $A/api/public/v1/leads/config/ | grep -i strict-transport         # max-age=300 (na start)
 ```
-W przeglądarce: `https://api.vendeck.com/admin/` → logowanie superuserem.
+Z tailnetu: logowanie na `https://panel-portowa5.tailefea3.ts.net:8446/admin/` (poza tailnetem połączenie jest zrywane).
 
-Test odnowienia certyfikatu (przez działający nginx):
-```bash
-$COMPOSE run --rm --entrypoint certbot certbot renew --dry-run --webroot -w /var/www/certbot
-```
-Oczekiwane: `Congratulations, all simulated renewals succeeded`.
+**Zdjęcie leada** (zastępuje nginxowy `X-Accel-Redirect`, test po kroku 4.1 planu wdrożenia): zdjęcie otwiera się w adminie przez tailnet, odpowiedź nie zawiera nagłówka `X-Accel-Redirect`, a bez zalogowania zdjęcie jest niedostępne; fabo pobiera zdjęcie przez `GET /api/v1/leads/<id>/photos/<id>/` z kluczem.
+
+**Certyfikat** odnawia Caddy sam; sprawdzenie: `sudo journalctl -u caddy --since "1 hour ago" | grep -i "api.vendeck.com"` oraz `curl -sv https://api.vendeck.com/healthz/ 2>&1 | grep -i "expire date"`.
+
+**Poczta:** `$COMPOSE exec app python manage.py sendtestemail <EMAIL>` — mail w skrzynce, nie w spamie (SPF/DKIM w nagłówkach).
 
 ## 8. Integracja z fabo
 
-1. Admin fabostore → **API Key permissions → Add** → nazwa np. `fabo-prod` → zapisz. **Klucz jest pokazany tylko raz** — przekaż go osobie konfigurującej fabo bezpiecznym kanałem (menedżer haseł, nie e-mail/czat).
+1. Admin fabostore (tailnet) → **API Key permissions → Add** → nazwa np. `fabo-prod` → zapisz. **Klucz jest pokazany tylko raz** — zapisz w menedżerze haseł; do fabo wpisuje go osoba konfigurująca (nie e-mailem, nie czatem).
 2. Konfiguracja fabo — [WDROZENIE_FABO.md](WDROZENIE_FABO.md) (adres API, klucz, pełna synchronizacja katalogu).
-3. Klucz buildu strony (osobny od klucza fabo): admin → **Klucze API buildu strony → Add** → nazwa np. `vendeck-build` → zapisz i skopiuj klucz (pokazany tylko raz) do `.env` strony jako `FABOSTORE_BUILD_KEY`. Ten klucz otwiera tylko `/api/build/v1/catalog/` ([API_BUILD.md](API_BUILD.md)).
+3. Klucz buildu strony (osobny od klucza fabo): admin → **Klucze API buildu strony → Add** → np. `vendeck-build` → zapisz; klucz do `.env` strony jako `FABOSTORE_BUILD_KEY`. Otwiera tylko `/api/build/v1/catalog/` ([API_BUILD.md](API_BUILD.md)).
 4. Po synchronizacji sprawdź katalog (kluczem buildu):
    ```bash
    curl -s -H "Authorization: Api-Key $FABOSTORE_BUILD_KEY" "https://api.vendeck.com/api/build/v1/catalog/?lang=pl" | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d['brands']), 'marek,', sum(len(b['models']) for b in d['brands']), 'modeli')"
    ```
-   Liczby powinny odpowiadać opublikowanym markom i modelom w fabo (z pokładem gotowym do pokazania — reguły: [API_FABO.md §2.3](API_FABO.md)).
+   Liczby powinny odpowiadać opublikowanym markom i modelom w fabo (z pokładem gotowym do pokazania — [API_FABO.md §2.3](API_FABO.md)).
 
 ## 9. Wdrożenie strony vendeck.com (na Macu)
 
-Dopiero gdy katalog z kroku 8 ma dane — strony marek i modeli powstają w buildzie z tego katalogu.
+Dopiero gdy katalog z kroku 8 ma dane — strony marek i modeli powstają w buildzie z tego katalogu. Szczegóły: `~/dev/html/html-vendeck/docs/wdrozenie.md`.
 
 ```bash
 cd ~/dev/html/html-vendeck
-grep '^api' src/data/site.yaml                  # api (leady): …/api/public/v1, buildApi (katalog): …/api/build/v1
+grep '^api\|^buildApi' src/data/site.yaml        # api (leady): …/api/public/v1, buildApi (katalog): …/api/build/v1
 # w .env strony: FABOSTORE_BUILD_KEY (krok 8.3)
 CATALOG_REQUIRED=1 npm run build                 # „Katalog: N marek, M modeli, grafiki: K …”; build bez błędów
 npm run preview                                  # http://localhost:8080 — przegląd, potem Ctrl+C
@@ -197,19 +202,24 @@ Sprawdzenie na `https://vendeck.com`:
 
 ## 10. Po wdrożeniu
 
-1. Po kilku dniach bez problemów z HTTPS: w `.env.prod` `SECURE_HSTS_SECONDS=31536000`, potem `docker compose -f docker-compose.prod.yml up -d` (przeładowanie zmiennych) i `curl -sI https://api.vendeck.com/healthz/ | grep -i strict` → `max-age=31536000`.
+1. Po kilku dniach bez problemów z HTTPS: w `/etc/fabostore/fabostore.env` `SECURE_HSTS_SECONDS=31536000`, potem w `/opt/fabostore`: `docker compose -f docker-compose.prod.yml up -d` (z ustawionymi `FABOSTORE_UID/GID`, jak w kroku 6) i `curl -sI https://api.vendeck.com/healthz/ | grep -i strict` → `max-age=31536000`.
 2. TTL rekordu `api` w kei.pl podnieś do zwykłej wartości (np. 3600).
-3. Monitor dostępności z zewnątrz (np. darmowy UptimeRobot) na `https://api.vendeck.com/healthz/` — maile z `ADMINS` nie przyjdą, gdy cały serwer leży.
-4. Kopie zapasowe bazy (`fabostore_postgres_data`) i katalogu `/srv/www/fabostore/` — w repo nie ma skonfigurowanych; do ustalenia (np. snapshot VPS w OVH + `pg_dump` z crona).
+3. Monitor dostępności z zewnątrz na `https://api.vendeck.com/healthz/` (UptimeRobot albo KAPITANAT) — maile z `ADMINS` nie przyjdą, gdy cały serwer leży.
+4. Kopie: nocna kopia lokalna (`fabostore-kopia.timer`, 03:45, `/srv/fabostore-kopie`, 14 nocy) + codzienny backup całego VPS w OVH. Kopia poza OVH (pull na NAS) — do zrobienia. Sprawdzenie: `systemctl list-timers | grep fabostore`, `sudo ls -l /srv/fabostore-kopie`.
+5. Pamięć: po tygodniu `free -m` i `docker stats --no-stream` — jeśli swap rośnie, rozważ większy VPS.
 
 ## Typowe problemy
 
 | Objaw | Przyczyna / co zrobić |
 |---|---|
-| certbot: `Timeout during connect` | port 80 zamknięty (ufw / firewall OVH) albo DNS wskazuje na kei.pl — krok 3 |
-| nginx się restartuje, w logach `cannot load certificate` | brak certyfikatu — krok 5 przed `deploy.sh`; `$COMPOSE logs nginx` |
-| `400 Bad Request` z Django | `DJANGO_ALLOWED_HOSTS` nie zawiera `api.vendeck.com` |
-| formularz nie wysyła, w konsoli błąd CORS albo `POST …/leads/` → 403 | `CORS_ALLOWED_ORIGINS` w `.env.prod` bez `https://vendeck.com`; po zmianie `$COMPOSE up -d` (formularz sprawdza nagłówek `Origin`) |
-| formularz: 429 dla wszystkich | limity liczone z IP z nginx (ostatni wpis `X-Forwarded-For`); jeśli przed VPS pojawi się dodatkowe proxy/CDN (np. Cloudflare), trzeba zmienić `get_client_ip` i `NUM_PROXIES` |
+| Caddy nie pobiera certyfikatu dla `api.vendeck.com` | DNS wskazuje jeszcze kei.pl (krok 3) albo port 80 zablokowany; `sudo journalctl -u caddy -f` |
+| `400 Bad Request` z Django | host nie jest w `DJANGO_ALLOWED_HOSTS` (lista rozdzielana spacjami, nie przecinkami) |
+| admin: błąd CSRF / „Forbidden (Origin checking failed)” | brak `https://panel-portowa5.tailefea3.ts.net:8446` w `DJANGO_CSRF_TRUSTED_ORIGINS`; po zmianie `docker compose up -d` |
+| formularz nie wysyła, w konsoli błąd CORS albo `POST …/leads/` → 403 | `CORS_ALLOWED_ORIGINS` bez `https://vendeck.com`; po zmianie `up -d` |
+| formularz: 429 dla wszystkich | limity liczone z ostatniego wpisu `X-Forwarded-For` (ustawia Caddy); jeśli przed VPS pojawi się inne proxy/CDN (np. Cloudflare), trzeba zmienić `get_client_ip` i `NUM_PROXIES` |
+| `docker compose` w `/opt/fabostore` pyta o `FABOSTORE_UID` | ustaw `export FABOSTORE_UID=$(id -u fabostore) FABOSTORE_GID=$(id -g fabostore)` albo uruchamiaj przez `deploy.sh` |
+| kontener `app` się restartuje, `Permission denied` na `/srv/www/fabostore/...` | katalogi nie należą do `fabostore` — uruchom ponownie `sudo deploy/install.sh` |
+| zdjęcie leada w adminie: 404 albo pusta odpowiedź | `caddy` bez dostępu do `/srv/www/fabostore/private` (ACL z `install.sh`) albo błąd w `handle_response` w Caddyfile |
+| kontenery nie widzą bazy / redisa po `fabostore-fw.sh` | zapora blokuje własną podsieć — reguła `-d 172.30.92.0/24 -j RETURN` musi być przed regułami DROP |
 | build strony: `Katalog: API niedostępne` | API nie odpowiada z Maca — krok 7; `CATALOG_REQUIRED=1` celowo przerywa deploy |
-| build strony: `403` z `/api/build/v1/catalog/` | brak albo zły `FABOSTORE_BUILD_KEY` w `.env` strony, klucz unieważniony (*Revoked*) albo użyty klucz fabo (nie działa w API buildu) |
+| build strony: `403` z `/api/build/v1/catalog/` | brak albo zły `FABOSTORE_BUILD_KEY`, klucz unieważniony (*Revoked*) albo użyty klucz fabo |

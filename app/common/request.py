@@ -4,7 +4,7 @@
 def get_client_ip(request) -> str:
     """Adres IP klienta.
 
-    Bierze OSTATNI wpis X-Forwarded-For — dopisuje go nasz nginx (jedyne proxy).
+    Bierze OSTATNI wpis X-Forwarded-For — ustawia go Caddy (jedyne proxy; wpisy podane przez klienta odrzuca).
     Wcześniejsze wpisy podaje klient, więc można je podrobić (obejście limitów).
     """
     forwarded = request.META.get("HTTP_X_FORWARDED_FOR")

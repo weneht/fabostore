@@ -44,7 +44,7 @@ Logowanie tylko do admina (e-mail + hasło). Konta zakłada superuser w adminie 
 Pierwsze wdrożenie krok po kroku (VPS, DNS, certyfikat, `.env.prod`, weryfikacja, strona vendeck.com): [docs/WDROZENIE_API.md](docs/WDROZENIE_API.md); konfiguracja fabo: [docs/WDROZENIE_FABO.md](docs/WDROZENIE_FABO.md).
 
 Kolejne wdrożenia: `./deploy.sh` (pull, obrazy, migracje).
-HSTS jest włączony (`SECURE_HSTS_SECONDS`) — przeglądarka, która raz go zobaczy, nie wejdzie na domenę po HTTP; certyfikat odnawia certbot w `docker-compose.prod.yml`.
-nginx przepuszcza do aplikacji tylko `/api/`, `/admin/` i `/healthz/`; reszta → 301 na vendeck.com.
+HSTS jest włączony (`SECURE_HSTS_SECONDS`) — przeglądarka, która raz go zobaczy, nie wejdzie na domenę po HTTP; certyfikat wystawia i odnawia Caddy na VPS.
+Caddy przepuszcza publicznie tylko `/api/public/`, `/api/build/`, `/api/v1/`, `/healthz/` i `/media/`; `/admin/` i `/api/docs/` są dostępne tylko z tailnetu (osobny adres), reszta → 301 na vendeck.com. Konfiguracja: `deploy/caddy/fabostore.caddy`.
 
 Media: `/srv/www/fabostore/media` (publiczne grafiki katalogu) i `/srv/www/fabostore/private` (zdjęcia leadów, tylko przez API/admina). Alternatywnie S3 (`MEDIA_STORAGE=s3`).

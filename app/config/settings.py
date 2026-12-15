@@ -84,7 +84,7 @@ if ENVMODE != "DEV":
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     CSRF_COOKIE_SAMESITE = "Lax"
-    # Serwis publiczny za HTTPS (nginx + Let's Encrypt)
+    # Serwis publiczny za HTTPS (Caddy + Let's Encrypt)
     SESSION_COOKIE_SECURE = _env_bool("DJANGO_COOKIE_SECURE", "1")
     CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -214,7 +214,8 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "mediafiles"
 # Pliki prywatne (zdjęcia leadów) — poza /media/, serwowane tylko przez API / admina
 PRIVATE_MEDIA_ROOT = BASE_DIR / "privatefiles"
-# W PROD nginx oddaje plik prywatny przez X-Accel-Redirect; w DEV Django zwraca FileResponse.
+# W PROD Caddy oddaje plik prywatny po nagłówku X-Accel-Redirect (deploy/caddy/fabostore.caddy);
+# w DEV Django zwraca FileResponse.
 USE_X_ACCEL_REDIRECT = ENVMODE != "DEV"
 PRIVATE_MEDIA_INTERNAL_PREFIX = "/internal-private/"
 
@@ -310,7 +311,8 @@ REST_FRAMEWORK = {
         # API buildu vendeck.com (klucz BuildAPIKey; build pobiera katalog raz na język)
         "build": _env_str("BUILD_API_THROTTLE_RATE", "60/min"),
     },
-    # Jedno proxy (nginx): IP klienta = ostatni wpis X-Forwarded-For (wcześniejsze można podrobić)
+    # Jedno proxy (Caddy ustawia X-Forwarded-For sam i odrzuca wpisy klienta):
+    # IP klienta = ostatni wpis X-Forwarded-For (wcześniejsze można podrobić)
     "NUM_PROXIES": 1,
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.LimitOffsetPagination",
     "PAGE_SIZE": 50,

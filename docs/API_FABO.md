@@ -206,7 +206,7 @@ Odpowiedzi:
 
 - Ponowny PUT tego samego `image_external_id` **podmienia plik**, a stary jest usuwany.
 - fabostore nie przetwarza grafik katalogu: zapisuje plik tak, jak przyszedł. Wysyłaj więc gotowe pliki o rozsądnym rozmiarze (np. JPEG/WebP, dłuższy bok ok. 2000 px).
-- Limit wielkości żądania (nginx): 160 MB.
+- Limit wielkości żądania (Caddy): 160 MB.
 - Grafiki są publiczne (katalog jest publiczny).
 
 - Grafika wzoru jest usuwana automatycznie razem z wariantem (gdy wariant zniknie z listy `variants`).
@@ -364,7 +364,7 @@ Pola leada:
 
 `GET /api/v1/leads/{public_id}/photos/{photo_id}/` (dokładnie `url` z listy)
 
-- `200`: plik `image/jpeg` (bez EXIF i GPS, dłuższy bok maks. 2560 px). Przy lokalnym storage plik oddaje nginx.
+- `200`: plik `image/jpeg` (bez EXIF i GPS, dłuższy bok maks. 2560 px). Przy lokalnym storage plik oddaje Caddy (po nagłówku `X-Accel-Redirect`, klient go nie widzi).
 - Przy storage S3 odpowiedzią jest **`302` na podpisany, czasowy URL**. Klient musi podążać za przekierowaniem i **nie wysyłać** nagłówka `Authorization` do hosta S3. `requests` usuwa go sam przy przekierowaniu na inny host; inne klienty trzeba sprawdzić.
 - `404`: nieznany lead lub zdjęcie.
 

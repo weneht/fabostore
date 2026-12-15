@@ -5,7 +5,7 @@ from common.request import get_client_ip
 
 
 def test_client_ip_ignores_spoofed_forwarded_for(rf):
-    # Klient podrobił pierwszy wpis; nginx dopisał prawdziwy adres na końcu
+    # Klient podrobił pierwszy wpis; proxy dopisało prawdziwy adres na końcu
     request = rf.get("/", HTTP_X_FORWARDED_FOR="1.2.3.4, 203.0.113.7", REMOTE_ADDR="172.18.0.5")
     assert get_client_ip(request) == "203.0.113.7"
     assert get_client_ip(rf.get("/", REMOTE_ADDR="10.0.0.1")) == "10.0.0.1"

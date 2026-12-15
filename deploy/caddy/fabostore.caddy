@@ -1,0 +1,111 @@
+# fabostore (api.vendeck.com) — bloki do dopisania na końcu /etc/caddy/Caddyfile na VPS.
+# Przed zmianą: cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak-$(date +%Y%m%d)-fabostore
+# Po zmianie:   sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile && sudo systemctl reload caddy
+# Aplikacja słucha na 127.0.0.1:8100 (docker-compose.prod.yml). Zdjęcia i media: /srv/www/fabostore/{static,media,private}.
+#
+# Adres administratora (tailnet) = nazwa węzła VPS w Tailscale: jeśli węzeł zostanie przemianowany,
+# zmień ją tutaj oraz w DJANGO_ALLOWED_HOSTS i DJANGO_CSRF_TRUSTED_ORIGINS (/etc/fabostore/fabostore.env).
+
+# --- wspólny proxy do aplikacji --------------------------------------------------------------
+# Aplikacja oddaje prywatne zdjęcia leadów nagłówkiem X-Accel-Redirect (jak dla nginx);
+# Caddy podstawia wtedy plik z /srv/www/fabostore/private. Nagłówek nie trafia do klienta.
+(fabostore_proxy) {
+	reverse_proxy 127.0.0.1:8100 {
+		@accel header X-Accel-Redirect /internal-private/*
+		handle_response @accel {
+			root * /srv/www/fabostore/private
+			rewrite * {rp.header.X-Accel-Redirect}
+			uri strip_prefix /internal-private
+			method GET
+			copy_response_headers {
+				include Content-Disposition
+			}
+			file_server
+		}
+	}
+}
+
+# --- publiczne API (vendeck.com, fabo) --------------------------------------------------------
+api.vendeck.com {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	# HSTS ustawia Django (SECURE_HSTS_SECONDS w /etc/fabostore/fabostore.env)
+
+	# Uwaga: kolejność dyrektyw w Caddy stawia `handle` przed `respond`, więc każdą odpowiedź
+	# stała zamykamy we własnym `handle` (bloki są sprawdzane w kolejności zapisu).
+	handle /robots.txt {
+		respond "User-agent: *\nDisallow: /\n" 200
+	}
+
+	# panel administratora i dokumentacja API nigdy nie są dostępne z internetu (tylko tailnet, blok niżej)
+	@private path /admin /admin/* /api/docs /api/docs/* /api/schema /api/schema/*
+	handle @private {
+		respond 404
+	}
+
+	# zgłoszenia z formularza (zdjęcia z telefonu: do 10 × 15 MB) i API fabo (grafiki pokładów, paczki katalogu)
+	@big path /api/public/v1/leads/ /api/v1/*
+	handle @big {
+		request_body {
+			max_size 160MB
+		}
+		import fabostore_proxy
+	}
+
+	# reszta API i healthcheck: małe żądania
+	@small path /api/public/* /api/build/* /healthz/
+	handle @small {
+		request_body {
+			max_size 1MB
+		}
+		import fabostore_proxy
+	}
+
+	# publiczne grafiki katalogu
+	handle /media/* {
+		root * /srv/www/fabostore
+		header Cache-Control "public, max-age=604800"
+		file_server
+	}
+
+	# api.vendeck.com nie ma stron: reszta → strona
+	handle {
+		redir https://vendeck.com/ permanent
+	}
+}
+
+# --- administrator: tylko z tailnetu (certyfikat od Tailscale) --------------------------------
+# ufw: sudo ufw allow in on tailscale0 to any port 8446 proto tcp comment 'fabostore admin z tailnetu'
+panel-portowa5.tailefea3.ts.net:8446 {
+	@outside not remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
+	abort @outside
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	handle /static/* {
+		root * /srv/www/fabostore
+		file_server
+	}
+	handle /media/* {
+		root * /srv/www/fabostore
+		file_server
+	}
+
+	handle {
+		request_body {
+			max_size 30MB
+		}
+		import fabostore_proxy
+	}
+}

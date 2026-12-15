@@ -12,7 +12,7 @@ Stan sprawdzony 2026-12-09: DNS domeny prowadzi kei.pl (`ns1.kei.pl`, `ns2.kei.p
 - [ ] `CAA`: obecnie brak (każdy urząd może wystawić certyfikat). Jeśli kiedyś zostanie dodany, musi zezwalać na Let's Encrypt: `vendeck.com. CAA 0 issue "letsencrypt.org"`.
 - [ ] Brak rekordu `CNAME` dla `api` (CNAME nie może współistnieć z `A`).
 
-Certyfikat HTTPS dla `api.vendeck.com` wystawia i odnawia VPS (certbot w `docker-compose.prod.yml`) — po stronie kei.pl nic więcej nie trzeba.
+Certyfikat HTTPS dla `api.vendeck.com` wystawia i odnawia Caddy na VPS — po stronie kei.pl nic więcej nie trzeba.
 
 `products.vendeck.com` nie działał produkcyjnie (rozwiązuje się tylko przez wildcard na kei.pl), więc nie wymaga przekierowań ani rekordów.
 
@@ -32,4 +32,4 @@ Bez SPF/DKIM maile będą trafiać do spamu albo zostaną odrzucone.
 
 - HSTS ustawiany przez fabostore dotyczy tylko `api.vendeck.com` (bez `includeSubDomains`) — nie wpływa na vendeck.com ani inne subdomeny.
 - Przeglądarka woła API z `https://vendeck.com` — ta domena (i `www`) musi być w `CORS_ALLOWED_ORIGINS` w `.env.prod`.
-- `api.vendeck.com` nie ma stron: nginx przepuszcza do aplikacji tylko `/api/`, `/admin/`, zdjęcia leadów w adminie i `/healthz/`; reszta → 301 na `https://vendeck.com/`, `robots.txt` blokuje indeksowanie.
+- `api.vendeck.com` nie ma stron: Caddy przepuszcza publicznie tylko `/api/…` i `/healthz/` (admin: tylko z tailnetu); reszta → 301 na `https://vendeck.com/`, `robots.txt` blokuje indeksowanie.

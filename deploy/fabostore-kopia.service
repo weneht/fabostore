@@ -1,0 +1,7 @@
+[Unit]
+Description=Kopia bazy i plikow fabostore
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/fabostore-kopia.sh

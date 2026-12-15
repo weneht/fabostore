@@ -1,0 +1,12 @@
+[Unit]
+Description=Zapora kontenerow fabostore
+After=docker.service ufw.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/fabostore-fw.sh
+
+[Install]
+WantedBy=multi-user.target

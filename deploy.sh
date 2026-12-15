@@ -1,5 +1,6 @@
 #!/bin/bash
 # Deploy na VPS (wzór z fabo): pull, przebudowa obrazów, migracje w entrypoincie.
+# Pierwsze wdrożenie: najpierw deploy/install.sh (użytkownik, katalogi, sieć, zapora, kopia) — docs/WDROZENIE_API.md.
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -20,10 +21,20 @@ fi
 
 git rev-parse --short HEAD > app/.version
 
-mkdir -p logs/app logs/celery logs/celerybeat certbot/conf certbot/www
-sudo chown -R 1000:1000 logs/ || true
-sudo mkdir -p /srv/www/fabostore/media /srv/www/fabostore/private
-sudo chown -R 1000:1000 /srv/www/fabostore
+# Użytkownik systemowy fabostore (zakłada go deploy/install.sh) — właściciel plików w kontenerach
+if ! id fabostore >/dev/null 2>&1; then
+  echo "Brak użytkownika 'fabostore' — uruchom najpierw: sudo deploy/install.sh" >&2
+  exit 1
+fi
+export FABOSTORE_UID="$(id -u fabostore)" FABOSTORE_GID="$(id -g fabostore)"
+export FABOSTORE_ENV_FILE="${FABOSTORE_ENV_FILE:-/etc/fabostore/fabostore.env}"
+if [[ ! -r "$FABOSTORE_ENV_FILE" ]]; then
+  echo "Brak pliku ze zmiennymi: $FABOSTORE_ENV_FILE (docs/WDROZENIE_API.md, krok 4)" >&2
+  exit 1
+fi
+
+mkdir -p logs/app logs/celery logs/celerybeat
+sudo chown -R "$FABOSTORE_UID:$FABOSTORE_GID" logs/
 
 $COMPOSE up -d --build
 
@@ -38,7 +49,5 @@ if [[ "$ready" -ne 1 ]]; then
   $COMPOSE logs app --tail 80 >&2
   exit 1
 fi
-
-$COMPOSE exec -T -u root app chown -R app:app /home/app/web/staticfiles
 
 echo "Deploy zakończony."

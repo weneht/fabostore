@@ -1,4 +1,4 @@
-"""Serwowanie plików prywatnych: X-Accel-Redirect (nginx), presigned URL (S3) lub FileResponse (DEV)."""
+"""Serwowanie plików prywatnych: X-Accel-Redirect (Caddy), presigned URL (S3) lub FileResponse (DEV)."""
 
 from __future__ import annotations
 

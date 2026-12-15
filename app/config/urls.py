@@ -20,7 +20,7 @@ if settings.DEBUG:
     from django.urls import re_path
     from django.views.static import serve
 
-    # DEV: media publiczne (grafiki katalogu); na prod serwuje nginx
+    # DEV: media publiczne (grafiki katalogu); na prod serwuje Caddy
     urlpatterns += [
         re_path(r"^media/(?P<path>.*)$", login_not_required(serve), {"document_root": settings.MEDIA_ROOT}),
     ]
