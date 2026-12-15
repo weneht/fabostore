@@ -36,7 +36,10 @@ fi
 mkdir -p logs/app logs/celery logs/celerybeat
 sudo chown -R "$FABOSTORE_UID:$FABOSTORE_GID" logs/
 
-$COMPOSE up -d --build
+# app, celery i celerybeat dzielą jeden obraz (fabostore-app) — budujemy go raz;
+# równoległy build trzech serwisów kończy się błędem „image already exists” (containerd).
+$COMPOSE build app
+$COMPOSE up -d
 
 echo "Czekam na migracje..."
 ready=0
