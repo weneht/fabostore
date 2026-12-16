@@ -191,15 +191,20 @@ msgstr ""
 msgid "Dzień dobry %(name)s,"
 msgstr ""
 
-#: theme/templates/leads/emails/confirmation_body.txt:3
-msgid ""
-"dziękujemy za zapytanie o wycenę pokładu. Przygotujemy ją i odezwiemy się."
+#: theme/templates/leads/emails/confirmation_body.txt:1
+msgid "Dzień dobry,"
 msgstr ""
 
 #: theme/templates/leads/emails/confirmation_body.txt:3
 msgid ""
-"dziękujemy za zgłoszenie skanowania łodzi. Skontaktujemy się z Tobą, żeby "
-"ustalić termin."
+"dziękujemy za zapytanie o wycenę pokładu. Sprawdzimy dane i odezwiemy się w "
+"sprawie wyceny."
+msgstr ""
+
+#: theme/templates/leads/emails/confirmation_body.txt:3
+msgid ""
+"dziękujemy za zgłoszenie skanowania łodzi. Odezwiemy się, żeby ustalić "
+"termin."
 msgstr ""
 
 #: theme/templates/leads/emails/confirmation_body.txt:5
@@ -217,12 +222,11 @@ msgstr ""
 #: theme/templates/leads/emails/confirmation_body.txt:11
 msgid ""
 "Masz rysunki albo więcej zdjęć pokładu? Odpowiedz na tę wiadomość i dołącz "
-"je — przyspieszą projekt."
+"je — projekt przygotujemy szybciej."
 msgstr ""
 
 #: theme/templates/leads/emails/confirmation_body.txt:12
-msgid ""
-"Jeśli chcesz zmienić dane lub usunąć zgłoszenie, odpowiedz na tę wiadomość."
+msgid "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość."
 msgstr ""
 
 #: theme/templates/leads/emails/confirmation_body.txt:14

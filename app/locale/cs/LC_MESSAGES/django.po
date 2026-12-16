@@ -189,16 +189,23 @@ msgstr ""
 msgid "Dzień dobry %(name)s,"
 msgstr "Dobrý den, %(name)s,"
 
-#: theme/templates/leads/emails/confirmation_body.txt:3
-msgid ""
-"dziękujemy za zapytanie o wycenę pokładu. Przygotujemy ją i odezwiemy się."
-msgstr "děkujeme za poptávku ceny paluby. Připravíme ji a ozveme se vám."
+#: theme/templates/leads/emails/confirmation_body.txt:1
+msgid "Dzień dobry,"
+msgstr "Dobrý den,"
 
 #: theme/templates/leads/emails/confirmation_body.txt:3
 msgid ""
-"dziękujemy za zgłoszenie skanowania łodzi. Skontaktujemy się z Tobą, żeby "
-"ustalić termin."
-msgstr "děkujeme za objednávku skenování lodi. Ozveme se vám a domluvíme termín."
+"dziękujemy za zapytanie o wycenę pokładu. Sprawdzimy dane i odezwiemy się w "
+"sprawie wyceny."
+msgstr ""
+"děkujeme za poptávku cenové nabídky na palubu. Údaje zkontrolujeme a ozveme "
+"se vám ohledně nabídky."
+
+#: theme/templates/leads/emails/confirmation_body.txt:3
+msgid ""
+"dziękujemy za zgłoszenie skanowania łodzi. Odezwiemy się, żeby ustalić "
+"termin."
+msgstr "děkujeme za žádost o skenování lodi. Ozveme se vám a domluvíme termín."
 
 #: theme/templates/leads/emails/confirmation_body.txt:5
 msgid "Łódź"
@@ -215,13 +222,14 @@ msgstr "Adresa"
 #: theme/templates/leads/emails/confirmation_body.txt:11
 msgid ""
 "Masz rysunki albo więcej zdjęć pokładu? Odpowiedz na tę wiadomość i dołącz "
-"je — przyspieszą projekt."
-msgstr "Máte výkresy nebo další fotografie paluby? Odpovězte na tuto zprávu a přiložte je — urychlí návrh."
+"je — projekt przygotujemy szybciej."
+msgstr ""
+"Máte výkresy nebo další fotografie paluby? Odpovězte na tuto zprávu a "
+"přiložte je — návrh připravíme rychleji."
 
 #: theme/templates/leads/emails/confirmation_body.txt:12
-msgid ""
-"Jeśli chcesz zmienić dane lub usunąć zgłoszenie, odpowiedz na tę wiadomość."
-msgstr "Pokud chcete změnit údaje nebo poptávku smazat, odpovězte na tuto zprávu."
+msgid "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość."
+msgstr "Chcete své údaje změnit nebo smazat? Odpovězte na tuto zprávu."
 
 #: theme/templates/leads/emails/confirmation_body.txt:14
 msgid "Zespół VENDECK"
@@ -229,11 +237,11 @@ msgstr "Tým VENDECK"
 
 #: theme/templates/leads/emails/confirmation_subject.txt:1
 msgid "Potwierdzenie zapytania o wycenę pokładu"
-msgstr "Potvrzení poptávky ceny paluby"
+msgstr "Potvrzení poptávky cenové nabídky na palubu"
 
 #: theme/templates/leads/emails/confirmation_subject.txt:1
 msgid "Potwierdzenie zgłoszenia skanowania łodzi"
-msgstr "Potvrzení objednávky skenování lodi"
+msgstr "Potvrzení žádosti o skenování lodi"
 
 msgid "Deutsch"
 msgstr "Deutsch"

@@ -47,6 +47,8 @@ def send_lead_emails(lead_id: int) -> None:
         return
     context = {"lead": lead, "site_url": settings.SITE_URL}
     if lead.email:
+        # Imię w powitaniu tylko tam, gdzie nie wymaga wołacza (EN, DE); po polsku i czesku samo „Dzień dobry,”
+        context["greeting_name"] = lead.first_name if lead.language in ("en", "de") else ""
         with translation.override(lead.language):
             subject = render_to_string("leads/emails/confirmation_subject.txt", context).strip()
             body = render_to_string("leads/emails/confirmation_body.txt", context)

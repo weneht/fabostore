@@ -196,19 +196,24 @@ msgstr ""
 msgid "Dzień dobry %(name)s,"
 msgstr "Hello %(name)s,"
 
-#: theme/templates/leads/emails/confirmation_body.txt:3
-msgid ""
-"dziękujemy za zapytanie o wycenę pokładu. Przygotujemy ją i odezwiemy się."
-msgstr ""
-"thank you for your deck quote request. We will prepare it and get back to "
-"you."
+#: theme/templates/leads/emails/confirmation_body.txt:1
+msgid "Dzień dobry,"
+msgstr "Hello,"
 
 #: theme/templates/leads/emails/confirmation_body.txt:3
 msgid ""
-"dziękujemy za zgłoszenie skanowania łodzi. Skontaktujemy się z Tobą, żeby "
-"ustalić termin."
+"dziękujemy za zapytanie o wycenę pokładu. Sprawdzimy dane i odezwiemy się w "
+"sprawie wyceny."
 msgstr ""
-"thank you for requesting a boat scan. We will contact you to arrange a date."
+"Thank you for your deck quote request. We will review the details and get in "
+"touch about your quote."
+
+#: theme/templates/leads/emails/confirmation_body.txt:3
+msgid ""
+"dziękujemy za zgłoszenie skanowania łodzi. Odezwiemy się, żeby ustalić "
+"termin."
+msgstr ""
+"Thank you for requesting a boat scan. We will get in touch to arrange a date."
 
 #: theme/templates/leads/emails/confirmation_body.txt:5
 msgid "Łódź"
@@ -225,17 +230,15 @@ msgstr "Address"
 #: theme/templates/leads/emails/confirmation_body.txt:11
 msgid ""
 "Masz rysunki albo więcej zdjęć pokładu? Odpowiedz na tę wiadomość i dołącz "
-"je — przyspieszą projekt."
+"je — projekt przygotujemy szybciej."
 msgstr ""
 "Have drawings or more photos of the deck? Reply to this message and attach "
-"them — they'll speed up the design."
+"them — we can prepare the design faster."
 
 #: theme/templates/leads/emails/confirmation_body.txt:12
-msgid ""
-"Jeśli chcesz zmienić dane lub usunąć zgłoszenie, odpowiedz na tę wiadomość."
+msgid "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość."
 msgstr ""
-"If you want to change your details or delete your request, reply to this "
-"message."
+"Want to change your details or delete your request? Reply to this message."
 
 #: theme/templates/leads/emails/confirmation_body.txt:14
 msgid "Zespół VENDECK"

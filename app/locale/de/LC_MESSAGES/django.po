@@ -189,16 +189,25 @@ msgstr ""
 msgid "Dzień dobry %(name)s,"
 msgstr "Guten Tag %(name)s,"
 
-#: theme/templates/leads/emails/confirmation_body.txt:3
-msgid ""
-"dziękujemy za zapytanie o wycenę pokładu. Przygotujemy ją i odezwiemy się."
-msgstr "vielen Dank für Ihre Angebotsanfrage für ein Deck. Wir erstellen das Angebot und melden uns bei Ihnen."
+#: theme/templates/leads/emails/confirmation_body.txt:1
+msgid "Dzień dobry,"
+msgstr "Guten Tag,"
 
 #: theme/templates/leads/emails/confirmation_body.txt:3
 msgid ""
-"dziękujemy za zgłoszenie skanowania łodzi. Skontaktujemy się z Tobą, żeby "
-"ustalić termin."
-msgstr "vielen Dank für Ihre Anfrage zum Scannen Ihres Bootes. Wir melden uns, um einen Termin zu vereinbaren."
+"dziękujemy za zapytanie o wycenę pokładu. Sprawdzimy dane i odezwiemy się w "
+"sprawie wyceny."
+msgstr ""
+"vielen Dank für Ihre Angebotsanfrage für ein Deck. Wir prüfen Ihre Angaben "
+"und melden uns zu Ihrem Angebot."
+
+#: theme/templates/leads/emails/confirmation_body.txt:3
+msgid ""
+"dziękujemy za zgłoszenie skanowania łodzi. Odezwiemy się, żeby ustalić "
+"termin."
+msgstr ""
+"vielen Dank für Ihre Anfrage zum Scannen Ihres Bootes. Wir melden uns, um "
+"einen Termin zu vereinbaren."
 
 #: theme/templates/leads/emails/confirmation_body.txt:5
 msgid "Łódź"
@@ -215,13 +224,17 @@ msgstr "Adresse"
 #: theme/templates/leads/emails/confirmation_body.txt:11
 msgid ""
 "Masz rysunki albo więcej zdjęć pokładu? Odpowiedz na tę wiadomość i dołącz "
-"je — przyspieszą projekt."
-msgstr "Haben Sie Zeichnungen oder weitere Fotos des Decks? Antworten Sie auf diese Nachricht und hängen Sie sie an — das beschleunigt den Entwurf."
+"je — projekt przygotujemy szybciej."
+msgstr ""
+"Haben Sie Zeichnungen oder weitere Fotos des Decks? Antworten Sie auf diese "
+"Nachricht und hängen Sie sie an — so können wir den Entwurf schneller "
+"erstellen."
 
 #: theme/templates/leads/emails/confirmation_body.txt:12
-msgid ""
-"Jeśli chcesz zmienić dane lub usunąć zgłoszenie, odpowiedz na tę wiadomość."
-msgstr "Wenn Sie Ihre Daten ändern oder Ihre Anfrage löschen möchten, antworten Sie auf diese Nachricht."
+msgid "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość."
+msgstr ""
+"Möchten Sie Ihre Daten ändern oder Ihre Anfrage löschen? Antworten Sie auf "
+"diese Nachricht."
 
 #: theme/templates/leads/emails/confirmation_body.txt:14
 msgid "Zespół VENDECK"

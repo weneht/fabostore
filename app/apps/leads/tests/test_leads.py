@@ -184,3 +184,22 @@ def test_purge_expired_leads(settings, on_commit):
         assert purge_expired_leads() == 1
     assert list(ScanLead.objects.values_list("pk", flat=True)) == [fresh.pk]
     assert DeletedLead.objects.get(public_id=old.public_id).reason == DeletedLead.Reason.RETENTION
+
+
+@pytest.mark.parametrize(
+    ("lang", "powitanie", "fragment_wyceny"),
+    [
+        ("pl", "Dzień dobry,\n", "odezwiemy się w sprawie wyceny"),
+        ("cs", "Dobrý den,\n", "ozveme se vám ohledně nabídky"),
+        ("en", "Hello Anna,\n", "get in touch about your quote"),
+        ("de", "Guten Tag Anna,\n", "melden uns zu Ihrem Angebot"),
+    ],
+)
+def test_lead_confirmation_greeting_and_quote_wording(client, on_commit, lang, powitanie, fragment_wyceny):
+    """PL i CS: samo powitanie (imienia nie odmienimy); EN i DE: z imieniem. Wycena bez obietnicy gotowej wyceny."""
+    with on_commit():
+        _post(client, _payload(full_name="Anna Nowak", street="", postal_code="", city="", country=""), lang=lang)
+    body = mail.outbox[0].body
+    assert body.startswith(powitanie), body[:80]
+    assert fragment_wyceny in body
+    assert "VENDECK" in body
