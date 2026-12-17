@@ -44,7 +44,7 @@ Przepływ na stronie: przy wyświetleniu formularza `GET leads/config/` (token +
 - `form_token` — podpisany czas pobrania formularza; ważny `token_max_age_seconds`. Po wygaśnięciu strona pobiera nowy (np. przy błędzie `form_token`).
 - `scan_available` — skanowanie oferujemy tylko w PL (claim C008): w EN formularz bez sekcji adresu i mapy; `default_country` puste.
 - `materials` — wybór materiału (`material`), VENDECK pierwszy; pusta wartość = „doradźcie”.
-- `products` — produkty do zamówienia (`product`): `slug`, `name` (w języku `lang`), `asks_boat` (tylko folia na szablony: formularz pokazuje opcjonalny „Model łodzi”). Aktualnie: `template-foil`, `primer-3m`, `solve`, `flat-fenders`.
+- `products` — produkty do zamówienia (`product`): `slug`, `name` (w języku `lang`), `asks_boat` (tylko folia na szablony: formularz pokazuje opcjonalny „Model łodzi”). Aktualnie: `template-foil`, `primer-3m`, `solve`, `flat-fenders` (produkty historyczne). **Planowane (T090):** lista nie jest już zamknięta — strona może zamawiać dowolny produkt ze swojego `products.yaml` (patrz „Zamówienie produktu”); `products` w `config` zawiera tylko produkty historyczne.
 - `map.attribution` zawiera HTML (link OSM).
 - `topics` — tematy formularza: `[{"slug": "general"}, {"slug": "sheets", "required": [...], "optional": [...]}, {"slug": "shipyard", …}]`. Listy pól pochodzą z formularzy serwera (bez honeypota `website`; „e-mail lub telefon” to osobna reguła). Strona pokazuje tylko sekcje danego tematu; `general` ma pola z opisu niżej.
 
@@ -109,13 +109,17 @@ Zgodność wstecz: dla `sheets` i `shipyard` serwer dopisuje do `notes` czytelne
 |---|---|---|
 | `form_token`, `website`, `full_name`, `consent_rodo` | jak wyżej | |
 | `email`, `phone` | jedno z nich | |
-| `product` | tak | slug z `products` |
+| `product` | tak | slug produktu: małe litery, cyfry i myślniki (`^[a-z0-9]+(-[a-z0-9]+)*$`), do 40 znaków. Produkty historyczne (`products` w `config`) — jak dotąd; inne slugi **planowane (T090)** — wymagają `product_name` |
+| `product_name` | tak dla slugów spoza `products` | **planowane.** Nazwa produktu po polsku (≤120 znaków), dla zespołu; strona wysyła zawsze polską nazwę. Dla produktów historycznych ignorowane (serwer ma własną) |
+| `product_variant` | — | **planowane.** Wybrany wariant, np. długość miarki albo wymiar maty (≤120 znaków) |
 | `quantity` | tak | liczba całkowita 1–999 |
 | `street`, `postal_code`, `city`, `country` | tak, wszystkie | adres dostawy |
 | `boat_model_name` | — | tylko przy `template-foil` (opcjonalnie); dla pozostałych produktów ignorowane |
 | `notes` | — | uwagi |
 
-Wynik `201`: `{"ok": true, "kind": "order", "has_email": …}`. Klient dostaje potwierdzenie (bez ceny i terminu), zespół — powiadomienie z produktem i ilością.
+Wynik `201`: `{"ok": true, "kind": "order", "has_email": …}`. Klient dostaje potwierdzenie (bez ceny i terminu), zespół — powiadomienie z produktem (nazwa i wariant) i ilością.
+
+Serwer nie sprawdza, czy produkt spoza `products` istnieje: źródłem prawdy o ofercie jest strona, a zamówienie nie niesie ceny ani zobowiązania (zespół potwierdza każde ręcznie). Ochrona: format sluga, limity długości, honeypot, minimalny czas i limit zgłoszeń z IP. Zgodność wstecz: dla produktów spoza `products` serwer dopisuje do `notes` linię `[Produkt] nazwa — wariant`, żeby fabo bez nowych pól nie straciło informacji po `ack`.
 
 | Kod | Treść | Znaczenie |
 |---|---|---|
