@@ -168,6 +168,8 @@ class ScanLeadOutSerializer(serializers.ModelSerializer):
             "boat_model_external_id",
             "deck_external_id",
             "material",
+            "product",
+            "quantity",
             "notes",
             "consent_rodo",
             "consent_at",

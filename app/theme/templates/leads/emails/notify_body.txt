@@ -3,13 +3,18 @@
 Klient: {{ lead.full_name }}
 E-mail: {{ lead.email|default:"—" }}
 Telefon: {{ lead.phone|default:"—" }}
-Adres: {{ lead.address_label|default:"nie podano" }}
+{% if lead.kind == "order" %}Adres dostawy: {{ lead.address_label }}
+Produkt: {{ lead.product_label }}
+Ilość: {{ lead.quantity }}
+{% if lead.boat_label %}Łódź (opcjonalnie): {{ lead.boat_label }}
+{% endif %}Uwagi: {{ lead.notes|default:"—" }}
+{% else %}Adres: {{ lead.address_label|default:"nie podano" }}
 Lokalizacja łodzi: {% if lead.has_location %}{{ lead.get_location_source_display }} — {{ lead.map_url }}{% else %}nie podano{% endif %}
 Łódź: {{ lead.boat_label }}
 {% if lead.deck %}Pokład: {{ lead.deck.name_pl }}
 {% endif %}Materiał: {{ lead.get_material_display|default:"bez preferencji" }}
 Zdjęcia: {{ lead.photos.count }}
 Uwagi: {{ lead.notes|default:"—" }}
-
+{% endif %}
 Lead trafi do fabo (API) — po potwierdzonym pobraniu zostanie usunięty z fabostore.
 {% endautoescape %}

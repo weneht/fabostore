@@ -250,3 +250,35 @@ msgstr "Deutsch"
 
 msgid "Čeština"
 msgstr "Čeština"
+
+#: apps/leads/forms.py
+msgid "Produkt"
+msgstr "Produkt"
+
+#: apps/leads/forms.py
+msgid "Ilość"
+msgstr "Menge"
+
+#: theme/templates/leads/emails/confirmation_body.txt
+msgid "Adres dostawy"
+msgstr "Lieferadresse"
+
+#: apps/leads/products.py
+msgid "Folia na szablony"
+msgstr "Schablonenfolie"
+
+#: apps/leads/products.py
+msgid "Odbijacze VENDECK FLAT FENDERS"
+msgstr "VENDECK FLAT FENDERS"
+
+#: theme/templates/leads/emails/confirmation_subject.txt
+msgid "Potwierdzenie zamówienia produktu"
+msgstr "Bestätigung Ihrer Produktbestellung"
+
+#: theme/templates/leads/emails/confirmation_body.txt
+msgid ""
+"dziękujemy za zamówienie produktu. Sprawdzimy dane i odezwiemy się w  "
+"sprawie zamówienia."
+msgstr ""
+"vielen Dank für Ihre Produktbestellung. Wir prüfen Ihre Angaben und  "
+"melden uns zu Ihrer Bestellung."

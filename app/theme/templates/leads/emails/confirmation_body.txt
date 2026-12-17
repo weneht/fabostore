@@ -1,6 +1,15 @@
 {% load i18n %}{% autoescape off %}{% if greeting_name %}{% blocktranslate with name=greeting_name %}Dzień dobry {{ name }},{% endblocktranslate %}{% else %}{% translate "Dzień dobry," %}{% endif %}
 
-{% if lead.kind == "quote" %}{% translate "dziękujemy za zapytanie o wycenę pokładu. Sprawdzimy dane i odezwiemy się w sprawie wyceny." %}{% else %}{% translate "dziękujemy za zgłoszenie skanowania łodzi. Odezwiemy się, żeby ustalić termin." %}{% endif %}
+{% if lead.kind == "order" %}{% translate "dziękujemy za zamówienie produktu. Sprawdzimy dane i odezwiemy się w sprawie zamówienia." %}
+
+{% translate "Produkt" %}: {{ lead.product_label }}
+{% translate "Ilość" %}: {{ lead.quantity }}
+{% if lead.boat_label %}{% translate "Łódź" %}: {{ lead.boat_label }}
+{% endif %}{% translate "Adres dostawy" %}: {{ lead.address_label }}
+{% if lead.phone %}{% translate "Telefon" %}: {{ lead.phone }}
+{% endif %}
+{% translate "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość." %}
+{% else %}{% if lead.kind == "quote" %}{% translate "dziękujemy za zapytanie o wycenę pokładu. Sprawdzimy dane i odezwiemy się w sprawie wyceny." %}{% else %}{% translate "dziękujemy za zgłoszenie skanowania łodzi. Odezwiemy się, żeby ustalić termin." %}{% endif %}
 
 {% translate "Łódź" %}: {{ lead.boat_label }}
 {% if lead.deck %}{% translate "Wybrany pokład" %}: {{ lead.deck.name }}
@@ -10,6 +19,7 @@
 {% endif %}
 {% translate "Masz rysunki albo więcej zdjęć pokładu? Odpowiedz na tę wiadomość i dołącz je — projekt przygotujemy szybciej." %}
 {% translate "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość." %}
+{% endif %}
 
 {% translate "Zespół VENDECK" %}
 vendeck.com

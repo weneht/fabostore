@@ -90,7 +90,9 @@ def form_token_age(token: str | None) -> float:
 
 
 def detect_kind(*, lead: ScanLead) -> str:
-    """Rodzaj zgłoszenia wynika z wypełnienia: adres lub pinezka → skanowanie, inaczej → wycena."""
+    """Rodzaj zgłoszenia: produkt → zamówienie; adres lub pinezka → skanowanie, inaczej → wycena."""
+    if lead.product:
+        return ScanLead.Kind.ORDER
     return ScanLead.Kind.SCAN if lead.has_address or lead.has_location else ScanLead.Kind.QUOTE
 
 

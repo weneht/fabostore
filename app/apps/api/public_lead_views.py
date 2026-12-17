@@ -17,8 +17,9 @@ from rest_framework.response import Response
 
 from apps.catalog.materials import LEAD_MATERIALS
 from apps.leads import services
-from apps.leads.forms import SCAN_COUNTRY, ScanLeadForm
+from apps.leads.forms import SCAN_COUNTRY, ProductOrderForm, ScanLeadForm
 from apps.leads.models import ScanLead
+from apps.leads.products import LEAD_PRODUCTS
 from common.images import ALLOWED_IMAGE_EXTENSIONS
 from common.request import get_client_ip, get_user_agent
 
@@ -42,6 +43,8 @@ def _form_errors(form) -> dict:
 
 def _guess_kind(data) -> str:
     """Rodzaj zgłoszenia do odpowiedzi udającej sukces (bot) — bez zapisu."""
+    if data.get("product"):
+        return ScanLead.Kind.ORDER
     has_place = data.get("street") or data.get("latitude")
     return ScanLead.Kind.SCAN if has_place else ScanLead.Kind.QUOTE
 
@@ -68,6 +71,7 @@ class PublicLeadConfigView(PublicAPIView):
                 "max_photo_mb": serializers.IntegerField(),
                 "photo_extensions": serializers.ListField(child=serializers.CharField()),
                 "materials": serializers.ListField(child=serializers.DictField()),
+                "products": serializers.ListField(child=serializers.DictField()),
                 "map": serializers.DictField(),
             },
         ),
@@ -87,6 +91,7 @@ class PublicLeadConfigView(PublicAPIView):
                 "materials": [
                     {"slug": m.slug, "name": str(m.name), "description": str(m.description)} for m in LEAD_MATERIALS
                 ],
+                "products": [{"slug": p.slug, "name": str(p.name), "asks_boat": p.asks_boat} for p in LEAD_PRODUCTS],
                 "map": {
                     "tile_url": settings.MAP_TILE_URL,
                     "attribution": settings.MAP_TILE_ATTRIBUTION,
@@ -102,7 +107,7 @@ class PublicLeadCreateView(PublicAPIView):
 
     @extend_schema(
         tags=TAGS,
-        summary="Zgłoszenie: skanowanie lub wycena (multipart)",
+        summary="Zgłoszenie: skanowanie, wycena lub zamówienie produktu (multipart)",
         operation_id="public_lead_create",
         parameters=[LANG_PARAM],
         request={"multipart/form-data": {"type": "object"}},
@@ -156,7 +161,8 @@ class PublicLeadCreateView(PublicAPIView):
                 headers={"Retry-After": "3600"},
             )
 
-        form = ScanLeadForm(data, files)
+        # Pole ``product`` = zamówienie produktu (osobny formularz: bez łodzi, adres wymagany)
+        form = (ProductOrderForm if data.get("product") else ScanLeadForm)(data, files)
         if not form.is_valid():
             return Response(_form_errors(form), status=400)
         lead = services.create_lead(

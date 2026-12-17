@@ -11,6 +11,7 @@ from apps.catalog.models import BoatModel, Deck
 from common.images import validate_image_upload
 
 from .models import ScanLead
+from .products import PRODUCT_CHOICES, PRODUCTS_WITH_BOAT
 
 # Skanowanie/pomiar komunikujemy tylko w Polsce (claim C008) — w PL kraj podpowiadamy
 SCAN_COUNTRY = "Polska"
@@ -33,6 +34,12 @@ class MultipleImageField(forms.FileField):
         if isinstance(data, (list, tuple)):
             return [single_clean(item, initial) for item in data if item]
         return [single_clean(data, initial)] if data else []
+
+
+def split_full_name(full_name: str) -> tuple[str, str]:
+    """„Imię i nazwisko” → (imię, nazwisko): podział po pierwszej spacji, z limitami pól."""
+    first, _sep, last = " ".join(full_name.split()).partition(" ")
+    return first[:80], last[:120]
 
 
 class ScanLeadForm(forms.ModelForm):
@@ -159,8 +166,7 @@ class ScanLeadForm(forms.ModelForm):
     def save(self, commit=True):
         """„Imię i nazwisko” → first_name / last_name (podział po pierwszej spacji)."""
         lead = super().save(commit=False)
-        first, _sep, last = " ".join(self.cleaned_data["full_name"].split()).partition(" ")
-        lead.first_name, lead.last_name = first[:80], last[:120]
+        lead.first_name, lead.last_name = split_full_name(self.cleaned_data["full_name"])
         if commit:
             lead.save()
         return lead
@@ -191,3 +197,85 @@ class ScanLeadForm(forms.ModelForm):
             cleaned["location_accuracy_m"] = round(accuracy)
         else:
             cleaned["location_accuracy_m"] = None
+
+
+class ProductOrderForm(forms.ModelForm):
+    """Formularz publiczny „Zamów produkt” (folia, primer, odbijacze…): bez łodzi, mapy i zdjęć.
+
+    Adres dostawy jest wymagany w całości. Model łodzi jest opcjonalny i tylko przy foli na szablony.
+    """
+
+    product = forms.ChoiceField(choices=PRODUCT_CHOICES, label=_("Produkt"))
+    quantity = forms.IntegerField(min_value=1, max_value=999, label=_("Ilość"))
+    full_name = forms.CharField(
+        max_length=200,
+        label=_("Imię i nazwisko"),
+        widget=forms.TextInput(attrs={"autocomplete": "name"}),
+    )
+    consent_rodo = forms.BooleanField(
+        required=True,
+        label=_("Wyrażam zgodę na przetwarzanie moich danych w celu obsługi zgłoszenia."),
+    )
+    # Honeypot — pole niewidoczne dla ludzi; boty je wypełniają
+    website = forms.CharField(required=False, widget=forms.TextInput(attrs={"tabindex": "-1", "autocomplete": "off"}))
+
+    class Meta:
+        model = ScanLead
+        fields = (
+            "email",
+            "phone",
+            "street",
+            "postal_code",
+            "city",
+            "country",
+            "product",
+            "quantity",
+            "boat_model_name",
+            "notes",
+            "consent_rodo",
+        )
+        labels = {
+            "email": _("E-mail"),
+            "phone": _("Telefon"),
+            "street": _("Ulica i numer"),
+            "postal_code": _("Kod pocztowy"),
+            "city": _("Miejscowość"),
+            "country": _("Kraj"),
+            "boat_model_name": _("Model łodzi"),
+            "notes": _("Uwagi"),
+        }
+        widgets = {
+            "notes": forms.Textarea(attrs={"rows": 4}),
+            "email": forms.EmailInput(attrs={"autocomplete": "email", "inputmode": "email"}),
+            "phone": forms.TextInput(attrs={"autocomplete": "tel", "inputmode": "tel"}),
+            "street": forms.TextInput(attrs={"autocomplete": "street-address"}),
+            "postal_code": forms.TextInput(attrs={"autocomplete": "postal-code"}),
+            "city": forms.TextInput(attrs={"autocomplete": "address-level2"}),
+            "country": forms.TextInput(attrs={"autocomplete": "country-name"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in (*ADDRESS_FIELDS, "country"):
+            self.fields[name].required = True
+        if (get_language() or "pl").startswith("pl"):
+            self.fields["country"].initial = SCAN_COUNTRY
+
+    @property
+    def is_spam(self) -> bool:
+        return bool(self.data.get("website"))
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("email") and not cleaned.get("phone") and "email" not in self.errors:
+            self.add_error("email", _("Podaj e-mail albo telefon — wystarczy jedno."))
+        if cleaned.get("product") not in PRODUCTS_WITH_BOAT:
+            cleaned["boat_model_name"] = ""
+        return cleaned
+
+    def save(self, commit=True):
+        lead = super().save(commit=False)
+        lead.first_name, lead.last_name = split_full_name(self.cleaned_data["full_name"])
+        if commit:
+            lead.save()
+        return lead

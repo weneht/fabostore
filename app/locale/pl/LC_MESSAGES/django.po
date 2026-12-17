@@ -237,3 +237,33 @@ msgstr ""
 #: theme/templates/leads/emails/confirmation_subject.txt:1
 msgid "Potwierdzenie zgłoszenia skanowania łodzi"
 msgstr ""
+
+#: apps/leads/forms.py
+msgid "Produkt"
+msgstr ""
+
+#: apps/leads/forms.py
+msgid "Ilość"
+msgstr ""
+
+#: theme/templates/leads/emails/confirmation_body.txt
+msgid "Adres dostawy"
+msgstr ""
+
+#: apps/leads/products.py
+msgid "Folia na szablony"
+msgstr ""
+
+#: apps/leads/products.py
+msgid "Odbijacze VENDECK FLAT FENDERS"
+msgstr ""
+
+#: theme/templates/leads/emails/confirmation_subject.txt
+msgid "Potwierdzenie zamówienia produktu"
+msgstr ""
+
+#: theme/templates/leads/emails/confirmation_body.txt
+msgid ""
+"dziękujemy za zamówienie produktu. Sprawdzimy dane i odezwiemy się w  "
+"sprawie zamówienia."
+msgstr ""

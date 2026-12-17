@@ -247,3 +247,35 @@ msgstr "Deck quote request confirmation"
 #: theme/templates/leads/emails/confirmation_subject.txt:1
 msgid "Potwierdzenie zgłoszenia skanowania łodzi"
 msgstr "Boat scan request confirmation"
+
+#: apps/leads/forms.py
+msgid "Produkt"
+msgstr "Product"
+
+#: apps/leads/forms.py
+msgid "Ilość"
+msgstr "Quantity"
+
+#: theme/templates/leads/emails/confirmation_body.txt
+msgid "Adres dostawy"
+msgstr "Delivery address"
+
+#: apps/leads/products.py
+msgid "Folia na szablony"
+msgstr "Template foil"
+
+#: apps/leads/products.py
+msgid "Odbijacze VENDECK FLAT FENDERS"
+msgstr "VENDECK FLAT FENDERS"
+
+#: theme/templates/leads/emails/confirmation_subject.txt
+msgid "Potwierdzenie zamówienia produktu"
+msgstr "Product order confirmation"
+
+#: theme/templates/leads/emails/confirmation_body.txt
+msgid ""
+"dziękujemy za zamówienie produktu. Sprawdzimy dane i odezwiemy się w  "
+"sprawie zamówienia."
+msgstr ""
+"Thank you for your product order. We will review the details and get in  "
+"touch about your order."

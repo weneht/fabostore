@@ -1,1 +1,1 @@
-{% load i18n %}{% if lead.kind == "quote" %}{% translate "Potwierdzenie zapytania o wycenę pokładu" %}{% else %}{% translate "Potwierdzenie zgłoszenia skanowania łodzi" %}{% endif %}
+{% load i18n %}{% if lead.kind == "order" %}{% translate "Potwierdzenie zamówienia produktu" %}{% elif lead.kind == "quote" %}{% translate "Potwierdzenie zapytania o wycenę pokładu" %}{% else %}{% translate "Potwierdzenie zgłoszenia skanowania łodzi" %}{% endif %}

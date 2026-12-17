@@ -273,7 +273,7 @@ klient wysyła formularz
 - Lead w trakcie obróbki zdjęć jest niewidoczny: lista go nie zwraca, a szczegóły, zdjęcia i ack dają `404`.
 - Niepobrany lead jest usuwany automatycznie po **3 latach** (env `PRIVACY_LEAD_RETENTION_YEARS`).
 - Status `rejected` nadaje ręcznie admin fabostore (np. spam). Takie leady nie są zwracane przy domyślnym `status=new`.
-- Rodzaj leada (`kind`) wynika z wypełnienia formularza, klient go nie wybiera: adres **lub** pinezka/GPS → `scan`, brak obu → `quote` (samo zapytanie o wycenę). Formularz działa w PL, EN, DE i CS; skanowanie poza Polską nie jest aktywnie komunikowane, ale lead `scan` może przyjść z dowolnego kraju (`country`).
+- Rodzaj leada (`kind`) wynika z wypełnienia formularza, klient go nie wybiera: pole `product` → `order` (zamówienie produktu), adres **lub** pinezka/GPS → `scan`, brak obu → `quote` (samo zapytanie o wycenę). Formularz działa w PL, EN, DE i CS; skanowanie poza Polską nie jest aktywnie komunikowane, ale lead `scan` może przyjść z dowolnego kraju (`country`).
 
 ### 3.2 Lista leadów
 
@@ -316,6 +316,8 @@ Kolejność: od najstarszych (`created_at`). Odpowiedź `200`:
       "boat_model_external_id": "345",
       "deck_external_id": "901",
       "material": "vendeck",
+      "product": "",
+      "quantity": null,
       "notes": "Pilne",
       "consent_rodo": true,
       "consent_at": "2026-12-02T14:38:45.107113+01:00",
@@ -337,7 +339,7 @@ Pola leada:
 | Pole | Typ | Uwagi |
 |---|---|---|
 | `public_id` | UUID | klucz do ack/DELETE; zapisz w fabo (deduplikacja) |
-| `kind` | `scan` \| `quote` | `scan` — podano adres lub pinezkę (skanowanie na miejscu), `quote` — samo zapytanie o wycenę |
+| `kind` | `scan` \| `quote` \| `order` | `scan` — podano adres lub pinezkę (skanowanie na miejscu), `quote` — samo zapytanie o wycenę, `order` — zamówienie produktu (od 2026-12-17; wtedy `product` i `quantity` są ustawione, łódź zwykle pusta, adres to adres dostawy) |
 | `status` | `new` \| `rejected` | |
 | `created_at` | datetime | czas zgłoszenia |
 | `language` | `pl` \| `en` \| `de` \| `cs` | język klienta — w nim kontaktować się / wysyłać e-maile (`de`, `cs` od 2026-12-10) |
@@ -352,6 +354,8 @@ Pola leada:
 | `boat_model_external_id` | string \| null | ID modelu w fabo, gdy klient wybrał model z katalogu |
 | `deck_external_id` | string \| null | ID pokładu w fabo, gdy klient zamawiał z karty pokładu |
 | `material` | `vendeck` \| `evadek` \| `esthec` \| `sikafloor` \| `teak` \| `""` | preferowany materiał pokładu; `""` — klient prosi o doradzenie |
+| `product` | `template-foil` \| `primer-3m` \| `solve` \| `flat-fenders` \| `""` | zamawiany produkt (tylko `kind: order`) |
+| `quantity` | int \| null | ilość zamawianego produktu (tylko `kind: order`) |
 | `notes` | string | uwagi klienta |
 | `consent_rodo`, `consent_at` | bool, datetime | zgoda i jej czas — zachować jako dowód zgody |
 | `photos[]` | lista | `id`, `original_name`, `url` (do pobrania), `created_at`; może być pusta |

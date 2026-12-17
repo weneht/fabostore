@@ -44,9 +44,12 @@ Przepływ na stronie: przy wyświetleniu formularza `GET leads/config/` (token +
 - `form_token` — podpisany czas pobrania formularza; ważny `token_max_age_seconds`. Po wygaśnięciu strona pobiera nowy (np. przy błędzie `form_token`).
 - `scan_available` — skanowanie oferujemy tylko w PL (claim C008): w EN formularz bez sekcji adresu i mapy; `default_country` puste.
 - `materials` — wybór materiału (`material`), VENDECK pierwszy; pusta wartość = „doradźcie”.
+- `products` — produkty do zamówienia (`product`): `slug`, `name` (w języku `lang`), `asks_boat` (tylko folia na szablony: formularz pokazuje opcjonalny „Model łodzi”). Aktualnie: `template-foil`, `primer-3m`, `solve`, `flat-fenders`.
 - `map.attribution` zawiera HTML (link OSM).
 
 ### `POST leads/?lang=…` (multipart)
+
+Jeden endpoint, dwa formularze: **skanowanie/wycena** (tabela niżej) i **zamówienie produktu** (po polu `product`, patrz dalej).
 
 | Pole | Wymagane | Opis |
 |---|---|---|
@@ -68,9 +71,23 @@ Przepływ na stronie: przy wyświetleniu formularza `GET leads/config/` (token +
 
 Język leada (e-mail potwierdzający) = `lang`.
 
+**Zamówienie produktu** (od 2026-12-17): gdy wysyłasz pole `product`, lead jest walidowany osobnym formularzem i ma `kind: order`. Bez łodzi, mapy, zdjęć i materiału.
+
+| Pole | Wymagane | Opis |
+|---|---|---|
+| `form_token`, `website`, `full_name`, `consent_rodo` | jak wyżej | |
+| `email`, `phone` | jedno z nich | |
+| `product` | tak | slug z `products` |
+| `quantity` | tak | liczba całkowita 1–999 |
+| `street`, `postal_code`, `city`, `country` | tak, wszystkie | adres dostawy |
+| `boat_model_name` | — | tylko przy `template-foil` (opcjonalnie); dla pozostałych produktów ignorowane |
+| `notes` | — | uwagi |
+
+Wynik `201`: `{"ok": true, "kind": "order", "has_email": …}`. Klient dostaje potwierdzenie (bez ceny i terminu), zespół — powiadomienie z produktem i ilością.
+
 | Kod | Treść | Znaczenie |
 |---|---|---|
-| `201` | `{"ok": true, "kind": "scan" \| "quote", "has_email": true}` | przyjęte (także cicho odrzucony bot — patrz niżej) |
+| `201` | `{"ok": true, "kind": "scan" \| "quote" \| "order", "has_email": true}` | przyjęte (także cicho odrzucony bot — patrz niżej) |
 | `400` | `{"pole": ["komunikat"], "non_field_errors": [...]}` | błędy pól w języku `lang`; `form_token` → odśwież token |
 | `403` | `{"detail": "…"}` | brak lub niedozwolony nagłówek `Origin` |
 | `429` | `{"detail": "…"}` + `Retry-After` | limit z IP (`LEAD_RATE_LIMIT_COUNT` na `LEAD_RATE_LIMIT_WINDOW_SECONDS`) albo limit globalny (`LEAD_GLOBAL_LIMIT_PER_HOUR`); albo ogólny limit API (`PUBLIC_API_THROTTLE_RATE`) |

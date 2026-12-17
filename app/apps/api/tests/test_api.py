@@ -171,6 +171,7 @@ def test_leads_pull(api_client, lead):
     assert len(item["photos"]) == 1
     assert item["location_source"] == "none" and item["latitude"] is None
     assert item["kind"] == "scan" and item["material"] == ""
+    assert item["product"] == "" and item["quantity"] is None
 
     photo_response = api_client.get(item["photos"][0]["url"])
     assert photo_response.status_code == 200

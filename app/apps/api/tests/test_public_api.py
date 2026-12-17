@@ -60,3 +60,11 @@ def test_unknown_language(client):
 
 def test_config_read_only(client):
     assert client.put(reverse("public_api:lead-config"), {}, HTTP_ORIGIN=ORIGIN).status_code == 405
+
+
+def test_config_lists_products_in_language(client):
+    config = _get(client, "en").json()
+    products = {p["slug"]: p for p in config["products"]}
+    assert list(products) == ["template-foil", "primer-3m", "solve", "flat-fenders"]
+    assert products["template-foil"] == {"slug": "template-foil", "name": "Template foil", "asks_boat": True}
+    assert products["solve"]["asks_boat"] is False

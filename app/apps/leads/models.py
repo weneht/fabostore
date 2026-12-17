@@ -1,4 +1,6 @@
-"""Leady z formularza publicznego: skanowanie łodzi albo zapytanie o wycenę (rodzaj wynika z wypełnienia).
+"""Leady z formularza publicznego: skanowanie łodzi, zapytanie o wycenę albo zamówienie produktu.
+
+Rodzaj skanowanie/wycena wynika z wypełnienia (adres lub pinezka), zamówienie — z pola ``product``.
 
 Fabo pobiera je przez API; potwierdzone pobranie usuwa lead.
 """
@@ -12,12 +14,16 @@ from apps.catalog.materials import MATERIAL_CHOICES
 from common.models import TimeStampedModel
 from common.storage import private_storage
 
+from .products import PRODUCT_CHOICES
+
 
 class ScanLead(TimeStampedModel):
     class Kind(models.TextChoices):
         # Ustawia serwis: adres lub pinezka → skanowanie, inaczej → wycena
         SCAN = "scan", "Skanowanie"
         QUOTE = "quote", "Wycena"
+        # Zamówienie produktu pomocniczego (folia, primer…) — bez łodzi i skanowania
+        ORDER = "order", "Zamówienie produktu"
 
     class LocationSource(models.TextChoices):
         NONE = "none", "Brak"
@@ -72,6 +78,10 @@ class ScanLead(TimeStampedModel):
     material = models.CharField("Preferowany materiał", max_length=16, choices=MATERIAL_CHOICES, blank=True)
     notes = models.TextField("Uwagi", blank=True)
 
+    # Zamówienie produktu (kind=order)
+    product = models.CharField("Produkt", max_length=16, choices=PRODUCT_CHOICES, blank=True)
+    quantity = models.PositiveSmallIntegerField("Ilość", null=True, blank=True)
+
     language = models.CharField("Język", max_length=8, choices=settings.LANGUAGES, default="pl")
     consent_rodo = models.BooleanField("Zgoda na przetwarzanie danych", default=False)
     consent_at = models.DateTimeField("Data zgody", null=True, blank=True)
@@ -119,6 +129,10 @@ class ScanLead(TimeStampedModel):
             f"https://www.openstreetmap.org/?mlat={self.latitude}&mlon={self.longitude}"
             f"#map=17/{self.latitude}/{self.longitude}"
         )
+
+    @property
+    def product_label(self) -> str:
+        return self.get_product_display() if self.product else ""
 
     @property
     def boat_label(self) -> str:

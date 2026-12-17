@@ -203,3 +203,94 @@ def test_lead_confirmation_greeting_and_quote_wording(client, on_commit, lang, p
     assert body.startswith(powitanie), body[:80]
     assert fragment_wyceny in body
     assert "VENDECK" in body
+
+
+# --- Zamówienie produktu (pole ``product``): bez łodzi, adres wymagany ---
+
+
+def _order(**extra):
+    data = _payload(product="primer-3m", quantity="2", boat_brand_name="", boat_model_name="")
+    data.update(extra)
+    return data
+
+
+def test_product_order_creates_order_lead(client, settings, on_commit):
+    settings.LEAD_NOTIFY_EMAILS = ["biuro@example.com"]
+    with on_commit():
+        response = _post(client, _order())
+    assert response.status_code == 201
+    assert response.json() == {"ok": True, "kind": "order", "has_email": True}
+    lead = ScanLead.objects.get()
+    assert lead.kind == ScanLead.Kind.ORDER
+    assert (lead.product, lead.quantity, lead.boat_model_id, lead.boat_label) == ("primer-3m", 2, None, "")
+    assert lead.address_label == "Morska 5, 81-001 Gdynia, Polska"
+    client_mail, team_mail = mail.outbox
+    assert client_mail.subject == "Potwierdzenie zamówienia produktu"
+    assert "odezwiemy się w sprawie zamówienia" in client_mail.body
+    assert "Produkt: 3M Primer 94" in client_mail.body and "Ilość: 2" in client_mail.body
+    assert "Adres dostawy: Morska 5, 81-001 Gdynia, Polska" in client_mail.body
+    assert "Łódź" not in client_mail.body and "rysunki" not in client_mail.body
+    assert team_mail.subject == "Nowy lead (zamówienie produktu): Anna Nowak — 3M Primer 94 × 2"
+    assert "Adres dostawy: Morska 5" in team_mail.body and "Ilość: 2" in team_mail.body
+
+
+@pytest.mark.parametrize("missing", ["street", "postal_code", "city", "country"])
+def test_product_order_requires_full_address(client, missing):
+    response = _post(client, _order(**{missing: ""}))
+    assert response.status_code == 400
+    assert missing in response.json()
+    assert not ScanLead.objects.exists()
+
+
+def test_product_order_unknown_product_rejected(client):
+    response = _post(client, _order(product="nie-ma"))
+    assert response.status_code == 400 and "product" in response.json()
+
+
+@pytest.mark.parametrize("quantity", ["0", "1000", "", "abc"])
+def test_product_order_quantity_validated(client, quantity):
+    response = _post(client, _order(quantity=quantity))
+    assert response.status_code == 400 and "quantity" in response.json()
+
+
+def test_product_order_requires_email_or_phone(client):
+    response = _post(client, _order(email="", phone=""))
+    assert response.status_code == 400 and "wystarczy jedno" in response.content.decode()
+
+
+def test_product_order_requires_consent(client):
+    data = _order()
+    del data["consent_rodo"]
+    assert _post(client, data).status_code == 400
+
+
+def test_product_order_boat_model_only_for_template_foil(client, on_commit):
+    with on_commit():
+        _post(client, _order(product="template-foil", boat_model_name="Bayliner 742"))
+        _post(client, _order(product="solve", boat_model_name="Bayliner 742"))
+    foil, solve = ScanLead.objects.order_by("pk")
+    assert foil.boat_model_name == "Bayliner 742" and solve.boat_model_name == ""
+    assert "Łódź: Bayliner 742" in mail.outbox[0].body
+    assert "Łódź" not in mail.outbox[1].body
+
+
+def test_product_order_in_other_languages(client, on_commit):
+    with on_commit():
+        _post(client, _order(product="template-foil"), lang="en")
+        _post(client, _order(product="flat-fenders"), lang="cs")
+    assert mail.outbox[0].subject == "Product order confirmation"
+    assert "Product: Template foil" in mail.outbox[0].body and "Delivery address:" in mail.outbox[0].body
+    assert mail.outbox[1].subject == "Potvrzení objednávky produktu"
+    assert "Produkt: VENDECK FLAT FENDERS" in mail.outbox[1].body
+
+
+def test_product_order_honeypot_pretends_success(client):
+    response = _post(client, _order(website="http://spam"))
+    assert response.status_code == 201 and response.json()["kind"] == "order"
+    assert not ScanLead.objects.exists()
+
+
+def test_order_ignores_boat_requirement_but_normal_lead_still_requires_it(client):
+    assert _post(client, _order()).status_code == 201
+    response = _post(client, _payload(boat_brand_name="", boat_model_name=""))
+    assert response.status_code == 400
