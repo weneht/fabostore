@@ -5,7 +5,7 @@
 {% translate "Firma" %}: {{ lead.company_name }}
 {% translate "Kolor arkusza" %}: {% if lead.sheet_color_label %}{{ lead.sheet_color_label }}{% else %}{% translate "doradzimy" %}{% endif %}
 {% translate "Liczba arkuszy" %}: {{ lead.quantity }}
-{% translate "Dostawa" %}: {{ lead.address_label }}
+{% translate "Dostawa" %}: {{ lead.address_label|default:lead.country }}
 {% if lead.phone %}{% translate "Telefon" %}: {{ lead.phone }}
 {% endif %}
 {% translate "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość." %}

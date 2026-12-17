@@ -263,11 +263,12 @@ def test_sheets_lead(client, settings, on_commit):
 
 def test_sheets_advise_color_and_english_mail(client, on_commit):
     with on_commit():
-        response = _post(client, _sheets(sheet_color="Advise"), lang="en")
+        response = _post(client, _sheets(sheet_color="Advise", city="", postal_code="", country="Germany"), lang="en")
     assert response.status_code == 201
     lead = ScanLead.objects.get()
     assert lead.sheet_color == "advise" and lead.language == "en" and "doradźcie" in lead.notes
     assert "foam sheet" in mail.outbox[0].subject and "we will advise" in mail.outbox[0].body
+    assert "Delivery: Germany" in mail.outbox[0].body  # sam kraj też jest dostawą
 
 
 @pytest.mark.parametrize("missing", ["company_name", "sheet_color", "quantity", "country", "consent_rodo"])
