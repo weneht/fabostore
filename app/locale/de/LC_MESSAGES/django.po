@@ -42,27 +42,24 @@ msgid ""
 msgstr "Wir erhalten gerade sehr viele Anfragen. Bitte versuchen Sie es in einer Stunde erneut oder rufen Sie uns an."
 
 #: apps/catalog/materials.py:28
-msgid ""
-"Sztywny pokład kompozytowy z wyglądem klasycznego drewna."
-msgstr "Ein festes Verbunddeck in klassischer Holzoptik."
+msgid "Pokład kompozytowy Esthec, przygotowany na wymiar Twojej łodzi."
+msgstr "Esthec-Verbunddeck, maßgefertigt für Ihr Boot."
 
 #: apps/catalog/materials.py:34
-msgid ""
-"Syntetyczne pokrycie pokładu od Sika, przygotowane na wymiar Twojej łodzi."
-msgstr "Synthetischer Decksbelag von Sika, maßgefertigt für Ihr Boot."
+msgid "Syntetyczny teak Sikafloor, przygotowany na wymiar Twojej łodzi."
+msgstr "Synthetisches Teak Sikafloor, maßgefertigt für Ihr Boot."
 
 #: apps/catalog/materials.py:38
 msgid "Teak naturalny"
 msgstr "Naturteak"
 
 #: apps/catalog/materials.py:40
-msgid ""
-"Prawdziwe drewno — klasyka jachtingu. Wymaga regularnego mycia i olejowania."
-msgstr "Echtes Holz — ein Klassiker im Yachtsport. Braucht regelmäßiges Reinigen und Ölen."
+msgid "Prawdziwe drewno — klasyka jachtingu."
+msgstr "Echtes Holz — ein Klassiker im Yachtsport."
 
 #: apps/catalog/materials.py:46
-msgid "Pianka EVA frezowana na wymiar. Osobna marka — alternatywa dla VENDECK."
-msgstr "EVA-Schaum, maßgefertigt gefräst. Eine eigene Marke — eine Alternative zu VENDECK."
+msgid "Pianka EVA frezowana na wymiar. Osobna marka."
+msgstr "Auf Maß gefräster EVA-Schaum. Eine eigene Marke."
 
 #: apps/catalog/materials.py:57
 msgid "Pianka PE frezowana na wymiar — nasz główny pokład."

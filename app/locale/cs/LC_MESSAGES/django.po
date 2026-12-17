@@ -42,27 +42,24 @@ msgid ""
 msgstr "Právě dostáváme velmi mnoho požadavků. Zkuste to prosím znovu za hodinu, nebo nám zavolejte."
 
 #: apps/catalog/materials.py:28
-msgid ""
-"Sztywny pokład kompozytowy z wyglądem klasycznego drewna."
-msgstr "Pevná kompozitní paluba se vzhledem klasického dřeva."
+msgid "Pokład kompozytowy Esthec, przygotowany na wymiar Twojej łodzi."
+msgstr "Kompozitní paluba Esthec, připravená na míru vaší lodi."
 
 #: apps/catalog/materials.py:34
-msgid ""
-"Syntetyczne pokrycie pokładu od Sika, przygotowane na wymiar Twojej łodzi."
-msgstr "Syntetická podlaha paluby od Sika, připravená na míru vaší lodi."
+msgid "Syntetyczny teak Sikafloor, przygotowany na wymiar Twojej łodzi."
+msgstr "Syntetický teak Sikafloor, připravený na míru vaší lodi."
 
 #: apps/catalog/materials.py:38
 msgid "Teak naturalny"
 msgstr "Přírodní teak"
 
 #: apps/catalog/materials.py:40
-msgid ""
-"Prawdziwe drewno — klasyka jachtingu. Wymaga regularnego mycia i olejowania."
-msgstr "Skutečné dřevo — klasika jachtingu. Vyžaduje pravidelné mytí a olejování."
+msgid "Prawdziwe drewno — klasyka jachtingu."
+msgstr "Skutečné dřevo — klasika jachtingu."
 
 #: apps/catalog/materials.py:46
-msgid "Pianka EVA frezowana na wymiar. Osobna marka — alternatywa dla VENDECK."
-msgstr "Pěna EVA frézovaná na míru. Samostatná značka — alternativa k VENDECK."
+msgid "Pianka EVA frezowana na wymiar. Osobna marka."
+msgstr "Pěna EVA frézovaná na míru. Samostatná značka."
 
 #: apps/catalog/materials.py:57
 msgid "Pianka PE frezowana na wymiar — nasz główny pokład."

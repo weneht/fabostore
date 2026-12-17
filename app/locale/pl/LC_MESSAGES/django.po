@@ -44,13 +44,11 @@ msgid ""
 msgstr ""
 
 #: apps/catalog/materials.py:28
-msgid ""
-"Sztywny pokład kompozytowy z wyglądem klasycznego drewna."
+msgid "Pokład kompozytowy Esthec, przygotowany na wymiar Twojej łodzi."
 msgstr ""
 
 #: apps/catalog/materials.py:34
-msgid ""
-"Syntetyczne pokrycie pokładu od Sika, przygotowane na wymiar Twojej łodzi."
+msgid "Syntetyczny teak Sikafloor, przygotowany na wymiar Twojej łodzi."
 msgstr ""
 
 #: apps/catalog/materials.py:38
@@ -58,12 +56,11 @@ msgid "Teak naturalny"
 msgstr ""
 
 #: apps/catalog/materials.py:40
-msgid ""
-"Prawdziwe drewno — klasyka jachtingu. Wymaga regularnego mycia i olejowania."
+msgid "Prawdziwe drewno — klasyka jachtingu."
 msgstr ""
 
 #: apps/catalog/materials.py:46
-msgid "Pianka EVA frezowana na wymiar. Osobna marka — alternatywa dla VENDECK."
+msgid "Pianka EVA frezowana na wymiar. Osobna marka."
 msgstr ""
 
 #: apps/catalog/materials.py:57
