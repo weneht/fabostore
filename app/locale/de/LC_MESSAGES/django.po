@@ -43,8 +43,8 @@ msgstr "Wir erhalten gerade sehr viele Anfragen. Bitte versuchen Sie es in einer
 
 #: apps/catalog/materials.py:28
 msgid ""
-"Sztywny pokład kompozytowy z wyglądem klasycznego drewna — bez wycinki drzew."
-msgstr "Ein festes Verbunddeck in klassischer Holzoptik — ohne gefällte Bäume."
+"Sztywny pokład kompozytowy z wyglądem klasycznego drewna."
+msgstr "Ein festes Verbunddeck in klassischer Holzoptik."
 
 #: apps/catalog/materials.py:34
 msgid ""

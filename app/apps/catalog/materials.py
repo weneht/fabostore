@@ -25,7 +25,7 @@ ALTERNATIVE_MATERIALS: tuple[DeckMaterial, ...] = (
         slug="esthec",
         name="Esthec",
         maker="",
-        description=_("Sztywny pokład kompozytowy z wyglądem klasycznego drewna — bez wycinki drzew."),
+        description=_("Sztywny pokład kompozytowy z wyglądem klasycznego drewna."),
     ),
     DeckMaterial(
         slug="sikafloor",

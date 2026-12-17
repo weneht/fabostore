@@ -47,9 +47,9 @@ msgstr ""
 
 #: apps/catalog/materials.py:28
 msgid ""
-"Sztywny pokład kompozytowy z wyglądem klasycznego drewna — bez wycinki drzew."
+"Sztywny pokład kompozytowy z wyglądem klasycznego drewna."
 msgstr ""
-"A rigid composite deck with the look of classic timber — no trees felled."
+"A rigid composite deck with the look of classic timber."
 
 #: apps/catalog/materials.py:34
 msgid ""

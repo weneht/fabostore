@@ -43,8 +43,8 @@ msgstr "Právě dostáváme velmi mnoho požadavků. Zkuste to prosím znovu za 
 
 #: apps/catalog/materials.py:28
 msgid ""
-"Sztywny pokład kompozytowy z wyglądem klasycznego drewna — bez wycinki drzew."
-msgstr "Pevná kompozitní paluba se vzhledem klasického dřeva — bez kácení stromů."
+"Sztywny pokład kompozytowy z wyglądem klasycznego drewna."
+msgstr "Pevná kompozitní paluba se vzhledem klasického dřeva."
 
 #: apps/catalog/materials.py:34
 msgid ""
