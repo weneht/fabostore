@@ -275,6 +275,8 @@ klient wysyła formularz
 - Status `rejected` nadaje ręcznie admin fabostore (np. spam). Takie leady nie są zwracane przy domyślnym `status=new`.
 - Rodzaj leada (`kind`) wynika z wypełnienia formularza, klient go nie wybiera: pole `product` → `order` (zamówienie produktu), adres **lub** pinezka/GPS → `scan`, brak obu → `quote` (samo zapytanie o wycenę). Formularz działa w PL, EN, DE i CS; skanowanie poza Polską nie jest aktywnie komunikowane, ale lead `scan` może przyjść z dowolnego kraju (`country`).
 
+- **Temat zgłoszenia (`topic`) — planowane, niewdrożone (T084–T088).** `kind` mówi, na jakim etapie jest zgłoszenie (skanowanie, wycena, zamówienie), a `topic` — czego dotyczy: `general` (dotychczasowe wyceny i skanowania, także `order`), `sheets` (arkusze pianki), `shipyard` (stocznia). `sheets` i `shipyard` mają `kind: quote`. Dla nich pola adresu to adres **dostawy** (nie łodzi), nazwa klienta w fabo powinna pochodzić z `company_name`, a lokalizacja (`latitude`, `longitude`, `location_source`) jest pusta.
+
 ### 3.2 Lista leadów
 
 `GET /api/v1/leads/?status=new&limit=50&offset=0`
@@ -346,7 +348,7 @@ Pola leada:
 | `first_name`, `last_name` | string ≤80 / ≤120 | formularz ma jedno pole „Imię i nazwisko”, dzielone po pierwszej spacji; `last_name` może być pusty |
 | `email` | string | może być pusty — wymagany jest e-mail **lub** telefon |
 | `phone` | string ≤32 | może być pusty — wymagany jest e-mail **lub** telefon |
-| `street`, `postal_code`, `city`, `country` | string | adres łodzi (miejsca skanowania); wszystkie puste, gdy klient go nie podał (zawsze przy `quote` bez pinezki) |
+| `street`, `postal_code`, `city`, `country` | string | adres łodzi (miejsca skanowania), a przy `topic: sheets`/`shipyard` adres dostawy (planowane); wszystkie puste, gdy klient go nie podał (zawsze przy `quote` bez pinezki) |
 | `latitude`, `longitude` | string dziesiętny (6 miejsc) \| null | lokalizacja łodzi |
 | `location_source` | `gps` \| `pin` \| `none` | `gps` — z telefonu, `pin` — pinezka na mapie, `none` — brak |
 | `location_accuracy_m` | int \| null | dokładność GPS w metrach (tylko `gps`) |
@@ -355,7 +357,11 @@ Pola leada:
 | `deck_external_id` | string \| null | ID pokładu w fabo, gdy klient zamawiał z karty pokładu |
 | `material` | `vendeck` \| `evadek` \| `esthec` \| `sikafloor` \| `teak` \| `""` | preferowany materiał pokładu; `""` — klient prosi o doradzenie |
 | `product` | `template-foil` \| `primer-3m` \| `solve` \| `flat-fenders` \| `""` | zamawiany produkt (tylko `kind: order`) |
-| `quantity` | int \| null | ilość zamawianego produktu (tylko `kind: order`) |
+| `quantity` | int \| null | ilość zamawianego produktu (`kind: order`) albo liczba arkuszy (`topic: sheets`, planowane) |
+| `topic` | `general` \| `sheets` \| `shipyard` | **planowane.** Temat zgłoszenia; fabo, które go nie zna, ignoruje pole i czyta `notes` (podsumowanie) |
+| `company_name` | string ≤120 | **planowane.** Firma (`sheets`, `shipyard`); w `general` puste |
+| `sheet_color` | string ≤80 | **planowane.** Połączenie kolorów arkusza (np. `52/01`) albo `advise` (doradźcie); tylko `sheets` |
+| `boat_models` | string ≤2000 | **planowane.** Modele i ilości w roku; tylko `shipyard` |
 | `notes` | string | uwagi klienta |
 | `consent_rodo`, `consent_at` | bool, datetime | zgoda i jej czas — zachować jako dowód zgody |
 | `photos[]` | lista | `id`, `original_name`, `url` (do pobrania), `created_at`; może być pusta |
