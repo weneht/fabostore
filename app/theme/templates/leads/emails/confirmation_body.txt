@@ -20,7 +20,7 @@
 {% translate "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość." %}
 {% elif lead.kind == "order" %}{% translate "dziękujemy za zamówienie produktu. Sprawdzimy dane i odezwiemy się w sprawie zamówienia." %}
 
-{% translate "Produkt" %}: {{ lead.product_label }}
+{% translate "Produkt" %}: {{ lead.product_summary }}
 {% translate "Ilość" %}: {{ lead.quantity }}
 {% if lead.boat_label %}{% translate "Łódź" %}: {{ lead.boat_label }}
 {% endif %}{% translate "Adres dostawy" %}: {{ lead.address_label }}

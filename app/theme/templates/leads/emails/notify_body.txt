@@ -15,7 +15,7 @@ Kraj: {{ lead.country }}
 Modele i ilości w roku: {{ lead.boat_models }}
 Uwagi: {{ lead.notes|default:"—" }}
 {% elif lead.kind == "order" %}Adres dostawy: {{ lead.address_label }}
-Produkt: {{ lead.product_label }}
+Produkt: {{ lead.product_summary }}
 Ilość: {{ lead.quantity }}
 {% if lead.boat_label %}Łódź (opcjonalnie): {{ lead.boat_label }}
 {% endif %}Uwagi: {{ lead.notes|default:"—" }}

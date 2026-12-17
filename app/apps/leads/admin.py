@@ -37,7 +37,7 @@ class ScanLeadAdmin(admin.ModelAdmin):
         "last_name",
         "boat_label_display",
         "material",
-        "product",
+        "product_label",
         "city",
         "location_source",
         "language",

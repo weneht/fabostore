@@ -14,6 +14,7 @@ from django.utils import timezone
 from django.utils.translation import get_language
 
 from .models import DeletedLead, ScanLead, ScanLeadPhoto
+from .products import LEGACY_PRODUCT_SLUGS
 
 logger = logging.getLogger("apps.leads")
 
@@ -115,6 +116,8 @@ def topic_summary(*, lead: ScanLead) -> str:
         return (
             f"[Stocznia] firma: {lead.company_name}; kraj: {lead.country}; modele i ilości w roku: {lead.boat_models}"
         )
+    if lead.product and lead.product not in LEGACY_PRODUCT_SLUGS:
+        return f"[Produkt] {lead.product_summary}"
     return ""
 
 

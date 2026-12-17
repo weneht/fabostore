@@ -14,7 +14,7 @@ from apps.catalog.materials import MATERIAL_CHOICES
 from common.models import TimeStampedModel
 from common.storage import private_storage
 
-from .products import PRODUCT_CHOICES
+from .products import PRODUCT_SLUG_MAX_LENGTH, legacy_product_name
 
 # Wartość pola sheet_color: klient prosi o doradzenie koloru
 SHEET_COLOR_ADVISE = "advise"
@@ -95,7 +95,10 @@ class ScanLead(TimeStampedModel):
     boat_models = models.TextField("Modele łodzi i ilości w roku", max_length=2000, blank=True)
 
     # Zamówienie produktu (kind=order) albo liczba arkuszy (topic=sheets)
-    product = models.CharField("Produkt", max_length=16, choices=PRODUCT_CHOICES, blank=True)
+    # Slug z products.yaml strony (T090) albo historyczny; nazwa PL i wariant przychodzą z zamówienia
+    product = models.CharField("Produkt", max_length=PRODUCT_SLUG_MAX_LENGTH, blank=True)
+    product_name = models.CharField("Nazwa produktu", max_length=120, blank=True)
+    product_variant = models.CharField("Wariant produktu", max_length=120, blank=True)
     quantity = models.PositiveSmallIntegerField("Ilość", null=True, blank=True)
 
     language = models.CharField("Język", max_length=8, choices=settings.LANGUAGES, default="pl")
@@ -156,8 +159,24 @@ class ScanLead(TimeStampedModel):
         return "" if self.sheet_color == SHEET_COLOR_ADVISE else self.sheet_color
 
     @property
+    def product_name_pl(self) -> str:
+        """Nazwa produktu po polsku (dla zespołu i fabo): z zamówienia, dla historycznych z listy, inaczej slug."""
+        if not self.product:
+            return ""
+        return self.product_name or legacy_product_name(self.product) or self.product
+
+    @property
     def product_label(self) -> str:
-        return self.get_product_display() if self.product else ""
+        """Nazwa do maili w bieżącym języku: historyczne tłumaczone, produkty ze strony — nazwa z zamówienia."""
+        if not self.product:
+            return ""
+        return legacy_product_name(self.product, lang="") or self.product_name or self.product
+
+    @property
+    def product_summary(self) -> str:
+        """Produkt z wariantem, np. „Miarka na ryby — 50 cm”."""
+        label = self.product_label
+        return f"{label} — {self.product_variant}" if label and self.product_variant else label
 
     @property
     def boat_label(self) -> str:

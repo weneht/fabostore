@@ -3,6 +3,7 @@ from decimal import Decimal
 from django import forms
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
@@ -11,7 +12,12 @@ from apps.catalog.models import BoatModel, Deck
 from common.images import validate_image_upload
 
 from .models import SHEET_COLOR_ADVISE, ScanLead
-from .products import PRODUCT_CHOICES, PRODUCTS_WITH_BOAT
+from .products import (
+    LEGACY_PRODUCT_SLUGS,
+    PRODUCT_SLUG_MAX_LENGTH,
+    PRODUCT_SLUG_PATTERN,
+    PRODUCTS_WITH_BOAT,
+)
 
 # Skanowanie/pomiar komunikujemy tylko w Polsce (claim C008) — w PL kraj podpowiadamy
 SCAN_COUNTRY = "Polska"
@@ -205,7 +211,11 @@ class ProductOrderForm(forms.ModelForm):
     Adres dostawy jest wymagany w całości. Model łodzi jest opcjonalny i tylko przy foli na szablony.
     """
 
-    product = forms.ChoiceField(choices=PRODUCT_CHOICES, label=_("Produkt"))
+    product = forms.CharField(
+        max_length=PRODUCT_SLUG_MAX_LENGTH,
+        validators=[RegexValidator(PRODUCT_SLUG_PATTERN, message=_("Niepoprawny identyfikator produktu."))],
+        label=_("Produkt"),
+    )
     quantity = forms.IntegerField(min_value=1, max_value=999, label=_("Ilość"))
     full_name = forms.CharField(
         max_length=200,
@@ -229,6 +239,8 @@ class ProductOrderForm(forms.ModelForm):
             "city",
             "country",
             "product",
+            "product_name",
+            "product_variant",
             "quantity",
             "boat_model_name",
             "notes",
@@ -241,6 +253,8 @@ class ProductOrderForm(forms.ModelForm):
             "postal_code": _("Kod pocztowy"),
             "city": _("Miejscowość"),
             "country": _("Kraj"),
+            "product_name": _("Nazwa produktu"),
+            "product_variant": _("Wariant"),
             "boat_model_name": _("Model łodzi"),
             "notes": _("Uwagi"),
         }
@@ -269,7 +283,13 @@ class ProductOrderForm(forms.ModelForm):
         cleaned = super().clean()
         if not cleaned.get("email") and not cleaned.get("phone") and "email" not in self.errors:
             self.add_error("email", _("Podaj e-mail albo telefon — wystarczy jedno."))
-        if cleaned.get("product") not in PRODUCTS_WITH_BOAT:
+        slug = cleaned.get("product")
+        if slug in LEGACY_PRODUCT_SLUGS:
+            # Produkt historyczny: nazwę zna serwer (tłumaczona), nazwy z żądania nie zapisujemy
+            cleaned["product_name"] = ""
+        elif slug and not cleaned.get("product_name") and "product_name" not in self.errors:
+            self.add_error("product_name", _("Podaj nazwę produktu."))
+        if slug not in PRODUCTS_WITH_BOAT:
             cleaned["boat_model_name"] = ""
         return cleaned
 

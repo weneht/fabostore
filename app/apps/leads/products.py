@@ -27,3 +27,23 @@ LEAD_PRODUCTS: tuple[LeadProduct, ...] = (
 
 PRODUCT_CHOICES: list[tuple[str, str | Promise]] = [(product.slug, product.name) for product in LEAD_PRODUCTS]
 PRODUCTS_WITH_BOAT = frozenset(product.slug for product in LEAD_PRODUCTS if product.asks_boat)
+
+
+# Produkty „historyczne” (lista powyżej): serwer zna ich nazwę i flagę łodzi. Inne slugi (T090) pochodzą ze strony.
+LEGACY_PRODUCT_SLUGS = frozenset(product.slug for product in LEAD_PRODUCTS)
+PRODUCT_SLUG_PATTERN = r"^[a-z0-9]+(-[a-z0-9]+)*$"
+PRODUCT_SLUG_MAX_LENGTH = 40
+
+
+def legacy_product_name(slug: str, *, lang: str | None = None) -> str:
+    """Nazwa produktu historycznego: w języku ``lang`` (domyślnie PL, dla zespołu), w bieżącym przy ``lang=""``."""
+    from django.utils.translation import override
+
+    for product in LEAD_PRODUCTS:
+        if product.slug != slug:
+            continue
+        if lang == "":
+            return str(product.name)
+        with override(lang or "pl"):
+            return str(product.name)
+    return ""

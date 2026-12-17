@@ -242,9 +242,55 @@ def test_product_order_requires_full_address(client, missing):
     assert not ScanLead.objects.exists()
 
 
-def test_product_order_unknown_product_rejected(client):
+def test_product_order_unknown_slug_needs_name(client):
+    """Slug spoza listy historycznej wymaga nazwy produktu (T090)."""
     response = _post(client, _order(product="nie-ma"))
+    assert response.status_code == 400 and "product_name" in response.json()
+
+
+@pytest.mark.parametrize("slug", ["Nie ma", "nie_ma", "-nie-ma", "nie--ma", "x" * 41, "zażółć"])
+def test_product_order_bad_slug_rejected(client, slug):
+    response = _post(client, _order(product=slug, product_name="Produkt"))
     assert response.status_code == 400 and "product" in response.json()
+
+
+def test_product_order_custom_product_with_variant(client, settings, on_commit):
+    """Produkt ze strony: slug + nazwa PL + wariant; podsumowanie w notes, mail z nazwą i wariantem (T090)."""
+    settings.LEAD_NOTIFY_EMAILS = ["biuro@example.com"]
+    data = _order(
+        product="fish-ruler",
+        product_name="Miarka na ryby z pianki",
+        product_variant="długość 50 cm",
+        notes="Proszę o kontakt",
+    )
+    with on_commit():
+        response = _post(client, data)
+    assert response.status_code == 201 and response.json()["kind"] == "order"
+    lead = ScanLead.objects.get()
+    assert (lead.product, lead.product_name, lead.product_variant) == (
+        "fish-ruler",
+        "Miarka na ryby z pianki",
+        "długość 50 cm",
+    )
+    assert lead.product_summary == "Miarka na ryby z pianki — długość 50 cm"
+    assert lead.notes == "Proszę o kontakt\n\n[Produkt] Miarka na ryby z pianki — długość 50 cm"
+    client_mail, team_mail = mail.outbox
+    assert "Produkt: Miarka na ryby z pianki — długość 50 cm" in client_mail.body
+    assert team_mail.subject.endswith("Miarka na ryby z pianki × 2")
+    assert "Produkt: Miarka na ryby z pianki — długość 50 cm" in team_mail.body
+
+
+def test_product_order_legacy_product_keeps_own_name(client):
+    """Historyczny produkt: nazwę zna serwer, bez wpisu w notes; nazwa z żądania ignorowana."""
+    _post(client, _order(product="primer-3m", product_name="Cokolwiek", notes=""))
+    lead = ScanLead.objects.get()
+    assert lead.product_name == "" and lead.product_name_pl == "3M Primer 94" and lead.notes == ""
+
+
+def test_product_name_for_boat_only_with_foil(client):
+    """Model łodzi nadal tylko przy folii, także dla produktów ze strony."""
+    _post(client, _order(product="boat-mat", product_name="Mata", boat_model_name="Bayliner 742"))
+    assert ScanLead.objects.get().boat_model_name == ""
 
 
 @pytest.mark.parametrize("quantity", ["0", "1000", "", "abc"])

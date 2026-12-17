@@ -68,3 +68,11 @@ Konta monterów usunięte z fabostore (2026-12-09). Zlecenia montażu i zamówie
 - [x] Leady pobrane z fabostore (dane kontaktowe, adres, współrzędne, zdjęcia) przechowywać zgodnie z polityką: do żądania usunięcia, maks. 3 lata od ostatniego kontaktu (chyba że lead przeszedł w zamówienie/umowę). → **przeniesione do fabo: REQ-044** — **wykonane w fabo (REQ-044, v3.66.0)**
 - [x] Zapisywać datę ostatniego kontaktu z klientem (podstawa do liczenia terminu). → **przeniesione do fabo: REQ-044** — **wykonane w fabo (REQ-044, v3.66.0)**
 - [x] Usunięcie na żądanie: po ack dane są już tylko w fabo — usunąć je w fabo. `DELETE /api/v1/leads/{public_id}/` w fabostore potrzebny tylko dla leada jeszcze niepobranego. → **przeniesione do fabo: REQ-044** — **wykonane w fabo (REQ-044, v3.66.0)**
+
+## Zamówienia produktów „ogólne” (T090–T092, 2026-12-17)
+
+Fabostore (T091) przyjmuje dowolny slug produktu ze strony (`product`, ≤40 znaków) razem z `product_name` (nazwa PL) i `product_variant`. Zamówienia czterech produktów historycznych wyglądają jak dotąd.
+
+- [ ] **`Lead.product` bez listy wyboru** (max_length 16 → 40), pola `product_name` i `product_variant`. API fabo zwraca `product_name` zawsze (dla historycznych — nazwa z fabostore), więc fabo pokazuje nazwę wprost z payloadu zamiast `get_product_display()`; lista leadów, modal i konwersja pokazują „nazwa — wariant”. → REQ-W053 (T092)
+- Kolejność wdrożenia: najpierw fabo (migracja), potem fabostore (migracja `leads.0005`), na końcu strona. Do czasu wdrożenia fabo serwer dopisuje do `notes` linię `[Produkt] nazwa — wariant` (dla slugów spoza listy historycznej).
+

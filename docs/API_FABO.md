@@ -357,8 +357,8 @@ Pola leada:
 | `deck_external_id` | string \| null | ID pokładu w fabo, gdy klient zamawiał z karty pokładu |
 | `material` | `vendeck` \| `evadek` \| `esthec` \| `sikafloor` \| `teak` \| `""` | preferowany materiał pokładu; `""` — klient prosi o doradzenie |
 | `product` | string ≤40 | slug zamawianego produktu (tylko `kind: order`). Historyczne: `template-foil`, `primer-3m`, `solve`, `flat-fenders`; **planowane (T090):** dowolny slug (`^[a-z0-9]+(-[a-z0-9]+)*$`) ze `products.yaml` strony, np. `fish-ruler` |
-| `product_name` | string ≤120 | **planowane.** Nazwa produktu po polsku z zamówienia (dla historycznych — nazwa z fabostore); do wyświetlania zamiast listy wyboru |
-| `product_variant` | string ≤120 | **planowane.** Wybrany wariant (długość, wymiar); puste, gdy produkt nie ma wariantów |
+| `product_name` | string ≤120 | **Wdrożone w kodzie fabostore (T091), niewdrożone na produkcji; czeka na fabo (REQ-W053).** Nazwa produktu po polsku z zamówienia (dla historycznych — nazwa z fabostore); do wyświetlania zamiast listy wyboru |
+| `product_variant` | string ≤120 | **Wdrożone w kodzie fabostore (T091), niewdrożone na produkcji; czeka na fabo (REQ-W053).** Wybrany wariant (długość, wymiar); puste, gdy produkt nie ma wariantów |
 | `quantity` | int \| null | ilość zamawianego produktu (`kind: order`) albo liczba arkuszy (`topic: sheets`, planowane) |
 | `topic` | `general` \| `sheets` \| `shipyard` | **planowane.** Temat zgłoszenia; fabo, które go nie zna, ignoruje pole i czyta `notes` (podsumowanie) |
 | `company_name` | string ≤120 | **planowane.** Firma (`sheets`, `shipyard`); w `general` puste |

@@ -172,6 +172,7 @@ def test_leads_pull(api_client, lead):
     assert item["location_source"] == "none" and item["latitude"] is None
     assert item["kind"] == "scan" and item["material"] == ""
     assert item["product"] == "" and item["quantity"] is None
+    assert item["product_name"] == "" and item["product_variant"] == ""
     assert item["topic"] == "general" and item["company_name"] == "" and item["sheet_color"] == ""
 
     photo_response = api_client.get(item["photos"][0]["url"])
@@ -303,3 +304,34 @@ def test_leads_pull_sheets_topic(api_client, db):
         12,
     )
     assert item["boat_models"] == "" and item["photos"] == []
+
+
+def test_leads_pull_product_name_for_custom_and_legacy(api_client):
+    """Fabo dostaje nazwę PL: z zamówienia (produkt ze strony) i z serwera (historyczny, także stary lead bez nazwy)."""
+    custom = ScanLead.objects.create(
+        kind="order",
+        first_name="A",
+        last_name="B",
+        email="a@example.com",
+        consent_rodo=True,
+        product="fish-ruler",
+        product_name="Miarka na ryby z pianki",
+        product_variant="50 cm",
+        quantity=1,
+    )
+    legacy = ScanLead.objects.create(
+        kind="order",
+        first_name="C",
+        last_name="D",
+        email="c@example.com",
+        consent_rodo=True,
+        product="primer-3m",
+        quantity=1,
+    )
+    for lead in (custom, legacy):
+        lead.photos_ready_at = timezone.now()
+        lead.save()
+    items = {i["public_id"]: i for i in api_client.get(reverse("api:leads")).json()["results"]}
+    assert items[str(custom.public_id)]["product_name"] == "Miarka na ryby z pianki"
+    assert items[str(custom.public_id)]["product_variant"] == "50 cm"
+    assert items[str(legacy.public_id)]["product_name"] == "3M Primer 94"

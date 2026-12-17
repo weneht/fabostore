@@ -142,6 +142,8 @@ class ScanLeadOutSerializer(serializers.ModelSerializer):
     boat_model_external_id = serializers.CharField(source="boat_model.external_id", default=None)
     deck_external_id = serializers.CharField(source="deck.external_id", default=None)
     photos = ScanLeadPhotoOutSerializer(many=True)
+    # Nazwa PL z zamówienia; dla leadów sprzed T090 — nazwa produktu historycznego (albo sam slug)
+    product_name = serializers.CharField(source="product_name_pl", read_only=True)
 
     class Meta:
         model = ScanLead
@@ -170,6 +172,8 @@ class ScanLeadOutSerializer(serializers.ModelSerializer):
             "deck_external_id",
             "material",
             "product",
+            "product_name",
+            "product_variant",
             "quantity",
             "company_name",
             "sheet_color",
