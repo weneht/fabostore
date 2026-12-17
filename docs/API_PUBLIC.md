@@ -46,7 +46,7 @@ Przepływ na stronie: przy wyświetleniu formularza `GET leads/config/` (token +
 - `materials` — wybór materiału (`material`), VENDECK pierwszy; pusta wartość = „doradźcie”.
 - `products` — produkty do zamówienia (`product`): `slug`, `name` (w języku `lang`), `asks_boat` (tylko folia na szablony: formularz pokazuje opcjonalny „Model łodzi”). Aktualnie: `template-foil`, `primer-3m`, `solve`, `flat-fenders`.
 - `map.attribution` zawiera HTML (link OSM).
-- `topics` — **planowane, niewdrożone (T084–T088)**: lista tematów formularza (`general`, `sheets`, `shipyard`) z polami wymaganymi i dozwolonymi dla każdego; strona pokazuje tylko sekcje danego tematu. Brak pola = tylko `general`.
+- `topics` — tematy formularza: `[{"slug": "general"}, {"slug": "sheets", "required": [...], "optional": [...]}, {"slug": "shipyard", …}]`. Listy pól pochodzą z formularzy serwera (bez honeypota `website`; „e-mail lub telefon” to osobna reguła). Strona pokazuje tylko sekcje danego tematu; `general` ma pola z opisu niżej.
 
 ### `POST leads/?lang=…` (multipart)
 
@@ -72,7 +72,7 @@ Jeden endpoint, dwa formularze: **skanowanie/wycena** (tabela niżej) i **zamów
 
 Język leada (e-mail potwierdzający) = `lang`.
 
-> **Planowane, niewdrożone (T084–T088; plan: `06_strona-www/2026-12-17_strona_plan-formularz-kontekstowy.md` w repo marki).** Zgłoszenie dostaje opcjonalne pole `topic` (`general` domyślnie, `sheets`, `shipyard`). `kind` zostaje etapem procesu, `topic` mówi, czego dotyczy zapytanie. Bez `topic` (albo `general`) formularz działa jak dotąd; `product` nadal wygrywa i daje `kind: order`.
+> **Wdrożone w kodzie fabostore, niewdrożone na produkcji (T085; czeka na fabo i deploy; T084–T088; plan: `06_strona-www/2026-12-17_strona_plan-formularz-kontekstowy.md` w repo marki).** Nieznany `topic` → `400 {"topic": [...]}`. Zgłoszenie dostaje opcjonalne pole `topic` (`general` domyślnie, `sheets`, `shipyard`). `kind` zostaje etapem procesu, `topic` mówi, czego dotyczy zapytanie. Bez `topic` (albo `general`) formularz działa jak dotąd; `product` nadal wygrywa i daje `kind: order`.
 
 **Temat `sheets` (arkusze pianki)** — walidowany osobnym formularzem, `kind: quote`. Bez łodzi, materiału, mapy i zdjęć. Adres jest adresem **dostawy** i nie zmienia `kind` na `scan`.
 
@@ -82,7 +82,7 @@ Język leada (e-mail potwierdzający) = `lang`.
 | `topic` | tak | `sheets` |
 | `company_name` | tak | nazwa firmy, ≤120 znaków |
 | `email`, `phone` | jedno z nich | |
-| `sheet_color` | tak | połączenie kolorów wg listy strony (np. `52/01`), do 80 znaków; wartość `advise` = „doradźcie mi”. API nie waliduje wartości względem listy (listę kolorów prowadzi strona) |
+| `sheet_color` | tak | połączenie kolorów wg listy strony (np. `52/01`), do 80 znaków; wartość `advise` (bez względu na wielkość liter) = „doradźcie mi”. API nie waliduje wartości względem listy (listę kolorów prowadzi strona) |
 | `quantity` | tak | liczba arkuszy, liczba całkowita 1–999 |
 | `country` | tak | kraj dostawy |
 | `city`, `postal_code` | — | miejscowość i kod dostawy; `street` zignorowane |

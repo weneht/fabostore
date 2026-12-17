@@ -172,6 +172,7 @@ def test_leads_pull(api_client, lead):
     assert item["location_source"] == "none" and item["latitude"] is None
     assert item["kind"] == "scan" and item["material"] == ""
     assert item["product"] == "" and item["quantity"] is None
+    assert item["topic"] == "general" and item["company_name"] == "" and item["sheet_color"] == ""
 
     photo_response = api_client.get(item["photos"][0]["url"])
     assert photo_response.status_code == 200
@@ -278,3 +279,27 @@ def test_throttle_ident_uses_proxy_address(rf):
     # NUM_PROXIES=1: podrobiony wpis klienta w X-Forwarded-For nie zmienia identyfikatora
     request = rf.get("/", HTTP_X_FORWARDED_FOR="1.2.3.4, 203.0.113.7", REMOTE_ADDR="172.18.0.5")
     assert AnonRateThrottle().get_ident(request) == "203.0.113.7"
+
+
+def test_leads_pull_sheets_topic(api_client, db):
+    ScanLead.objects.create(
+        first_name="Jan",
+        email="jan@example.com",
+        consent_rodo=True,
+        kind=ScanLead.Kind.QUOTE,
+        topic=ScanLead.Topic.SHEETS,
+        company_name="Stocznia Test",
+        sheet_color="52/01",
+        quantity=12,
+        country="Polska",
+        photos_ready_at=timezone.now(),
+    )
+    item = api_client.get(reverse("api:leads")).json()["results"][0]
+    assert (item["kind"], item["topic"], item["company_name"], item["sheet_color"], item["quantity"]) == (
+        "quote",
+        "sheets",
+        "Stocznia Test",
+        "52/01",
+        12,
+    )
+    assert item["boat_models"] == "" and item["photos"] == []

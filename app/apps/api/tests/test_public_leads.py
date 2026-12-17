@@ -59,6 +59,11 @@ def test_config(client):
     assert data["max_photos"] == 10 and "heic" in data["photo_extensions"]
     assert [m["slug"] for m in data["materials"]][0] == "vendeck"
     assert data["map"]["tile_url"]
+    topics = {t["slug"]: t for t in data["topics"]}
+    assert set(topics) == {"general", "sheets", "shipyard"}
+    assert {"company_name", "sheet_color", "quantity", "country"} <= set(topics["sheets"]["required"])
+    assert {"company_name", "boat_models", "country"} <= set(topics["shipyard"]["required"])
+    assert "website" not in topics["sheets"]["required"] + topics["sheets"]["optional"]
 
 
 def test_config_english(client):
@@ -81,7 +86,7 @@ def test_create_scan_lead_with_photos(client, image_file, settings, on_commit):
     with on_commit():
         response = _post(client, {**_payload(), "photos": [image_file("a.jpg", exif_gps=True), image_file("b.png")]})
     assert response.status_code == 201, response.content
-    assert response.json() == {"ok": True, "kind": "scan", "has_email": True}
+    assert response.json() == {"ok": True, "kind": "scan", "topic": "general", "has_email": True}
     assert "no-store" in response["Cache-Control"]
     lead = ScanLead.objects.get()
     assert lead.kind == "scan" and lead.language == "pl" and lead.first_name == "Anna"
@@ -209,3 +214,115 @@ def test_too_many_photos(client, image_file, settings):
     settings.LEAD_MAX_PHOTOS = 2
     response = _post(client, {**_payload(), "photos": [image_file(f"{i}.jpg", size=(20, 20)) for i in range(3)]})
     assert response.status_code == 400 and "photos" in response.json()
+
+
+# --- tematy zapytań: arkusze i stocznia -----------------------------------------
+
+
+def _sheets(**extra):
+    data = {
+        "topic": "sheets",
+        "full_name": "Jan Kowalski",
+        "company_name": "Stocznia Test",
+        "email": "jan@example.com",
+        "sheet_color": "52/01",
+        "quantity": "12",
+        "country": "Polska",
+        "city": "Gdynia",
+        "postal_code": "81-001",
+        "consent_rodo": "on",
+        "form_token": _token(),
+    }
+    data.update(extra)
+    return data
+
+
+def test_sheets_lead(client, settings, on_commit):
+    settings.LEAD_NOTIFY_EMAILS = ["biuro@example.com"]
+    with on_commit():
+        response = _post(client, _sheets(notes="Pilne"))
+    assert response.status_code == 201, response.content
+    assert response.json() == {"ok": True, "kind": "quote", "topic": "sheets", "has_email": True}
+    lead = ScanLead.objects.get()
+    assert (lead.kind, lead.topic, lead.company_name, lead.sheet_color, lead.quantity) == (
+        "quote",
+        "sheets",
+        "Stocznia Test",
+        "52/01",
+        12,
+    )
+    # adres dostawy nie robi ze zgłoszenia skanowania; brak łodzi, mapy i materiału
+    assert lead.city == "Gdynia" and not lead.has_location and not lead.boat_label and not lead.material
+    # podsumowanie w notes dla fabo bez obsługi nowych pól
+    assert lead.notes.startswith("Pilne") and "[Arkusze]" in lead.notes and "52/01" in lead.notes
+    assert {m.to[0] for m in mail.outbox} == {"jan@example.com", "biuro@example.com"}
+    client_mail = next(m for m in mail.outbox if m.to[0] == "jan@example.com")
+    assert "arkusze" in client_mail.subject and "Stocznia Test" in client_mail.body
+    assert "arkusze" in next(m for m in mail.outbox if m.to[0] == "biuro@example.com").subject
+
+
+def test_sheets_advise_color_and_english_mail(client, on_commit):
+    with on_commit():
+        response = _post(client, _sheets(sheet_color="Advise"), lang="en")
+    assert response.status_code == 201
+    lead = ScanLead.objects.get()
+    assert lead.sheet_color == "advise" and lead.language == "en" and "doradźcie" in lead.notes
+    assert "foam sheet" in mail.outbox[0].subject and "we will advise" in mail.outbox[0].body
+
+
+@pytest.mark.parametrize("missing", ["company_name", "sheet_color", "quantity", "country", "consent_rodo"])
+def test_sheets_requires_fields(client, missing):
+    response = _post(client, _sheets(**{missing: ""}))
+    assert response.status_code == 400 and missing in response.json()
+    assert not ScanLead.objects.exists()
+
+
+def test_sheets_requires_contact_and_valid_quantity(client):
+    assert "email" in _post(client, _sheets(email="")).json()
+    assert "quantity" in _post(client, _sheets(quantity="0")).json()
+    assert "quantity" in _post(client, _sheets(quantity="1000")).json()
+
+
+def test_sheets_ignores_boat_street_and_photos(client, image_file):
+    response = _post(client, _sheets(street="Morska 5", boat_model_name="X", photos=[image_file("a.jpg")]))
+    assert response.status_code == 201, response.content
+    lead = ScanLead.objects.get()
+    assert not lead.street and not lead.boat_model_name and lead.photos.count() == 0
+
+
+def test_shipyard_lead(client, on_commit):
+    data = _sheets(topic="shipyard", boat_models="Model A — 20 szt., Model B — 8 szt.")
+    for key in ("sheet_color", "quantity", "city", "postal_code"):
+        data.pop(key)
+    with on_commit():
+        response = _post(client, data)
+    assert response.status_code == 201, response.content
+    assert response.json()["topic"] == "shipyard" and response.json()["kind"] == "quote"
+    lead = ScanLead.objects.get()
+    assert lead.boat_models.startswith("Model A") and lead.quantity is None and "[Stocznia]" in lead.notes
+    assert "rysunki" in mail.outbox[0].body
+
+
+def test_shipyard_requires_boat_models(client):
+    data = _sheets(topic="shipyard")
+    assert "boat_models" in _post(client, data).json()
+
+
+def test_unknown_topic(client):
+    response = _post(client, _sheets(topic="xyz"))
+    assert response.status_code == 400 and "topic" in response.json()
+
+
+def test_product_wins_over_topic(client, on_commit):
+    data = _payload(product="primer-3m", quantity="2", topic="sheets")
+    with on_commit():
+        response = _post(client, data)
+    assert response.status_code == 201, response.content
+    assert response.json()["kind"] == "order" and ScanLead.objects.get().topic == "general"
+
+
+def test_bot_gets_topic_without_saving(client):
+    response = _post(client, _sheets(website="http://spam"))
+    assert response.status_code == 201
+    assert response.json() == {"ok": True, "kind": "quote", "topic": "sheets", "has_email": True}
+    assert not ScanLead.objects.exists()

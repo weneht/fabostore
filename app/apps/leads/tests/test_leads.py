@@ -219,7 +219,7 @@ def test_product_order_creates_order_lead(client, settings, on_commit):
     with on_commit():
         response = _post(client, _order())
     assert response.status_code == 201
-    assert response.json() == {"ok": True, "kind": "order", "has_email": True}
+    assert response.json() == {"ok": True, "kind": "order", "topic": "general", "has_email": True}
     lead = ScanLead.objects.get()
     assert lead.kind == ScanLead.Kind.ORDER
     assert (lead.product, lead.quantity, lead.boat_model_id, lead.boat_label) == ("primer-3m", 2, None, "")

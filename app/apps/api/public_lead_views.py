@@ -17,7 +17,7 @@ from rest_framework.response import Response
 
 from apps.catalog.materials import LEAD_MATERIALS
 from apps.leads import services
-from apps.leads.forms import SCAN_COUNTRY, ProductOrderForm, ScanLeadForm
+from apps.leads.forms import SCAN_COUNTRY, TOPIC_FORMS, ProductOrderForm, ScanLeadForm
 from apps.leads.models import ScanLead
 from apps.leads.products import LEAD_PRODUCTS
 from common.images import ALLOWED_IMAGE_EXTENSIONS
@@ -45,8 +45,22 @@ def _guess_kind(data) -> str:
     """Rodzaj zgłoszenia do odpowiedzi udającej sukces (bot) — bez zapisu."""
     if data.get("product"):
         return ScanLead.Kind.ORDER
+    if data.get("topic") in TOPIC_FORMS:
+        return ScanLead.Kind.QUOTE
     has_place = data.get("street") or data.get("latitude")
     return ScanLead.Kind.SCAN if has_place else ScanLead.Kind.QUOTE
+
+
+def _topics_config() -> list[dict]:
+    """Tematy formularza z polami wymaganymi i opcjonalnymi (z formularzy, bez honeypota i zgody)."""
+    topics = [{"slug": ScanLead.Topic.GENERAL.value}]
+    for slug, form_class in TOPIC_FORMS.items():
+        fields = [name for name in form_class().fields if name != "website"]
+        required = [name for name in fields if form_class().fields[name].required]
+        topics.append(
+            {"slug": slug, "required": required, "optional": [name for name in fields if name not in required]}
+        )
+    return topics
 
 
 class PublicLeadConfigView(PublicAPIView):
@@ -72,6 +86,7 @@ class PublicLeadConfigView(PublicAPIView):
                 "photo_extensions": serializers.ListField(child=serializers.CharField()),
                 "materials": serializers.ListField(child=serializers.DictField()),
                 "products": serializers.ListField(child=serializers.DictField()),
+                "topics": serializers.ListField(child=serializers.DictField()),
                 "map": serializers.DictField(),
             },
         ),
@@ -92,6 +107,7 @@ class PublicLeadConfigView(PublicAPIView):
                     {"slug": m.slug, "name": str(m.name), "description": str(m.description)} for m in LEAD_MATERIALS
                 ],
                 "products": [{"slug": p.slug, "name": str(p.name), "asks_boat": p.asks_boat} for p in LEAD_PRODUCTS],
+                "topics": _topics_config(),
                 "map": {
                     "tile_url": settings.MAP_TILE_URL,
                     "attribution": settings.MAP_TILE_ATTRIBUTION,
@@ -117,6 +133,7 @@ class PublicLeadCreateView(PublicAPIView):
                 {
                     "ok": serializers.BooleanField(),
                     "kind": serializers.CharField(),
+                    "topic": serializers.CharField(),
                     "has_email": serializers.BooleanField(),
                 },
             ),
@@ -131,7 +148,10 @@ class PublicLeadCreateView(PublicAPIView):
 
         ip_address = get_client_ip(request)
         data, files = request.data, request.FILES
-        accepted = {"ok": True, "kind": _guess_kind(data), "has_email": bool(data.get("email"))}
+        topic = data.get("topic") or ScanLead.Topic.GENERAL.value
+        if topic not in {t.value for t in ScanLead.Topic}:
+            return Response({"topic": [_("Nieznany temat zgłoszenia.")]}, status=400)
+        accepted = {"ok": True, "kind": _guess_kind(data), "topic": topic, "has_email": bool(data.get("email"))}
 
         # Bot: honeypot albo formularz wysłany szybciej niż człowiek — udajemy sukces, nic nie zapisujemy
         if data.get("website"):
@@ -162,7 +182,11 @@ class PublicLeadCreateView(PublicAPIView):
             )
 
         # Pole ``product`` = zamówienie produktu (osobny formularz: bez łodzi, adres wymagany)
-        form = (ProductOrderForm if data.get("product") else ScanLeadForm)(data, files)
+        if data.get("product"):
+            form_class = ProductOrderForm
+        else:
+            form_class = TOPIC_FORMS.get(topic, ScanLeadForm)
+        form = form_class(data, files)
         if not form.is_valid():
             return Response(_form_errors(form), status=400)
         lead = services.create_lead(
@@ -173,4 +197,4 @@ class PublicLeadCreateView(PublicAPIView):
         )
         services.register_submission(ip_address=ip_address)
         logger.info("Lead z vendeck.com public_id=%s lang=%s", lead.public_id, get_language())
-        return Response({"ok": True, "kind": lead.kind, "has_email": bool(lead.email)}, status=201)
+        return Response({"ok": True, "kind": lead.kind, "topic": lead.topic, "has_email": bool(lead.email)}, status=201)

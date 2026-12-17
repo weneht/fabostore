@@ -41,6 +41,11 @@ Kierunek komunikacji: zawsze fabo → fabostore (fabo stoi w LAN). Dokumentacja 
 - [ ] **Kontakt z leada — puste pola** (2026-12-08): `email` albo `phone` może być pusty (wymagane jedno z nich), `last_name` może być pusty (jedno pole „Imię i nazwisko” w formularzu). Model leada w fabo musi to przyjąć; e-maile do klienta tylko, gdy jest adres e-mail.
 - [ ] **Zamówienie produktu** (nowy rodzaj leada, 2026-12-17): `kind: order` z polami `product` (`template-foil` / `primer-3m` / `solve` / `flat-fenders`) i `quantity`; adres w polach adresowych to **adres dostawy**, łódź zwykle pusta (folia: opcjonalny model w `boat_model_name`). Dodać `ORDER` do `LeadKind`, pola `product` i `quantity` do leada, widok listy i szczegółów. **Fabo musi być wdrożone przed fabostore z tą zmianą** — nieznany rodzaj fabo zapisuje jako `scan`, a ack usuwa lead z fabostore. → **przeniesione do fabo: REQ-W050**. Opis: [API_FABO.md §3](API_FABO.md).
 
+### Temat zgłoszenia leada (arkusze, stocznia) — plan 2026-12-17
+- [ ] **Odczyt nowych pól leada** z `GET /api/v1/leads/`: `topic` (`general` \| `sheets` \| `shipyard`), `company_name`, `sheet_color` (np. `52/01` albo `advise`), `boat_models`; `quantity` także przy `topic: sheets` (liczba arkuszy). Zapis w modelu leada i pokazanie w liście i widoku (rodzaj „Wycena: arkusze”, „Wycena: stocznia”, filtr po temacie). Do czasu wdrożenia fabo czyta podsumowanie z `notes` (zaczyna się od `[Arkusze]` albo `[Stocznia]`) — nic nie ginie po `ack`. (T086)
+- [ ] **Konwersja leada na klienta** (`convert_lead_to_customer`): dla `sheets` i `shipyard` nazwą klienta jest `company_name` (nie imię i nazwisko), a adres to **dostawa**, nie „Miejsce łodzi”; lokalizacja pusta. (T086)
+- [ ] **Kolejność wdrożenia:** release fabo → deploy fabostore (migracja `leads.0004`) → strona. Odwrotnie lead zostanie zinterpretowany jak zwykła wycena, a `ack` skasuje go z fabostore.
+
 ### Infrastruktura
 - [ ] Serwer fabo musi mieć wychodzący dostęp HTTPS do VPS fabostore (`api.vendeck.com`, port 443).
 - [ ] Konfiguracja integracji: `FABOSTORE_API_URL=https://api.vendeck.com/api/v1` (+ `FABOSTORE_API_KEY` z admina fabostore). Krok po kroku: [WDROZENIE_FABO.md](WDROZENIE_FABO.md).

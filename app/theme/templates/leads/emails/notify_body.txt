@@ -3,7 +3,18 @@
 Klient: {{ lead.full_name }}
 E-mail: {{ lead.email|default:"—" }}
 Telefon: {{ lead.phone|default:"—" }}
-{% if lead.kind == "order" %}Adres dostawy: {{ lead.address_label }}
+{% if lead.topic == "sheets" %}Temat: arkusze pianki
+Firma: {{ lead.company_name }}
+Kolor: {{ lead.sheet_color_label|default:"doradźcie" }}
+Liczba arkuszy: {{ lead.quantity }}
+Dostawa: {{ lead.address_label|default:lead.country }}
+Uwagi: {{ lead.notes|default:"—" }}
+{% elif lead.topic == "shipyard" %}Temat: stocznia
+Firma: {{ lead.company_name }}
+Kraj: {{ lead.country }}
+Modele i ilości w roku: {{ lead.boat_models }}
+Uwagi: {{ lead.notes|default:"—" }}
+{% elif lead.kind == "order" %}Adres dostawy: {{ lead.address_label }}
 Produkt: {{ lead.product_label }}
 Ilość: {{ lead.quantity }}
 {% if lead.boat_label %}Łódź (opcjonalnie): {{ lead.boat_label }}

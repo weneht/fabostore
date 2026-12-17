@@ -148,6 +148,7 @@ class ScanLeadOutSerializer(serializers.ModelSerializer):
         fields = (
             "public_id",
             "kind",
+            "topic",
             "status",
             "created_at",
             "language",
@@ -170,6 +171,9 @@ class ScanLeadOutSerializer(serializers.ModelSerializer):
             "material",
             "product",
             "quantity",
+            "company_name",
+            "sheet_color",
+            "boat_models",
             "notes",
             "consent_rodo",
             "consent_at",

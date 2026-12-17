@@ -93,7 +93,29 @@ def detect_kind(*, lead: ScanLead) -> str:
     """Rodzaj zgłoszenia: produkt → zamówienie; adres lub pinezka → skanowanie, inaczej → wycena."""
     if lead.product:
         return ScanLead.Kind.ORDER
+    if lead.is_topic_request:
+        # Adres w arkuszach to dostawa, nie miejsce skanowania
+        return ScanLead.Kind.QUOTE
     return ScanLead.Kind.SCAN if lead.has_address or lead.has_location else ScanLead.Kind.QUOTE
+
+
+def topic_summary(*, lead: ScanLead) -> str:
+    """Czytelne podsumowanie zapytania tematycznego do ``notes`` — dla fabo bez obsługi nowych pól.
+
+    Po polsku (czyta zespół); pusty dla tematu ogólnego.
+    """
+    if lead.topic == ScanLead.Topic.SHEETS:
+        color = lead.sheet_color_label or "doradźcie"
+        delivery = ", ".join(part for part in (lead.postal_code, lead.city, lead.country) if part)
+        return (
+            f"[Arkusze] firma: {lead.company_name}; kolor: {color}; "
+            f"liczba arkuszy: {lead.quantity}; dostawa: {delivery}"
+        )
+    if lead.topic == ScanLead.Topic.SHIPYARD:
+        return (
+            f"[Stocznia] firma: {lead.company_name}; kraj: {lead.country}; modele i ilości w roku: {lead.boat_models}"
+        )
+    return ""
 
 
 @transaction.atomic
@@ -106,6 +128,9 @@ def create_lead(*, form, photos, ip_address: str | None, user_agent: str = "") -
     if lead.boat_model_id:
         lead.boat_brand_name = lead.boat_brand_name or lead.boat_model.brand.name
         lead.boat_model_name = lead.boat_model_name or lead.boat_model.name
+    summary = topic_summary(lead=lead)
+    if summary:
+        lead.notes = f"{lead.notes}\n\n{summary}" if lead.notes else summary
     lead.language = (get_language() or settings.LANGUAGE_CODE)[:2]
     lead.consent_at = timezone.now()
     lead.source_ip = ip_address or None

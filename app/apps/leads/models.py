@@ -16,6 +16,9 @@ from common.storage import private_storage
 
 from .products import PRODUCT_CHOICES
 
+# Wartość pola sheet_color: klient prosi o doradzenie koloru
+SHEET_COLOR_ADVISE = "advise"
+
 
 class ScanLead(TimeStampedModel):
     class Kind(models.TextChoices):
@@ -24,6 +27,12 @@ class ScanLead(TimeStampedModel):
         QUOTE = "quote", "Wycena"
         # Zamówienie produktu pomocniczego (folia, primer…) — bez łodzi i skanowania
         ORDER = "order", "Zamówienie produktu"
+
+    class Topic(models.TextChoices):
+        # Temat zapytania: czego dotyczy zgłoszenie (kind mówi, na jakim jest etapie)
+        GENERAL = "general", "Ogólne (wycena, skanowanie, zamówienie)"
+        SHEETS = "sheets", "Arkusze pianki"
+        SHIPYARD = "shipyard", "Stocznia"
 
     class LocationSource(models.TextChoices):
         NONE = "none", "Brak"
@@ -36,6 +45,8 @@ class ScanLead(TimeStampedModel):
 
     public_id = models.UUIDField("Identyfikator", default=uuid.uuid4, unique=True, editable=False)
     kind = models.CharField("Rodzaj", max_length=8, choices=Kind.choices, default=Kind.SCAN, db_index=True)
+
+    topic = models.CharField("Temat", max_length=16, choices=Topic.choices, default=Topic.GENERAL, db_index=True)
 
     # Formularz ma jedno pole „Imię i nazwisko” (podział po pierwszej spacji) i wymaga e-maila LUB telefonu
     first_name = models.CharField("Imię", max_length=80)
@@ -78,7 +89,12 @@ class ScanLead(TimeStampedModel):
     material = models.CharField("Preferowany materiał", max_length=16, choices=MATERIAL_CHOICES, blank=True)
     notes = models.TextField("Uwagi", blank=True)
 
-    # Zamówienie produktu (kind=order)
+    # Temat „arkusze” i „stocznia”: firma; kolor arkusza (np. 52/01 albo „advise”); modele i ilości w roku
+    company_name = models.CharField("Firma", max_length=120, blank=True)
+    sheet_color = models.CharField("Kolor arkusza", max_length=80, blank=True)
+    boat_models = models.TextField("Modele łodzi i ilości w roku", max_length=2000, blank=True)
+
+    # Zamówienie produktu (kind=order) albo liczba arkuszy (topic=sheets)
     product = models.CharField("Produkt", max_length=16, choices=PRODUCT_CHOICES, blank=True)
     quantity = models.PositiveSmallIntegerField("Ilość", null=True, blank=True)
 
@@ -129,6 +145,15 @@ class ScanLead(TimeStampedModel):
             f"https://www.openstreetmap.org/?mlat={self.latitude}&mlon={self.longitude}"
             f"#map=17/{self.latitude}/{self.longitude}"
         )
+
+    @property
+    def is_topic_request(self) -> bool:
+        """Zapytanie tematyczne (arkusze, stocznia): adres to dostawa, bez łodzi."""
+        return self.topic != self.Topic.GENERAL
+
+    @property
+    def sheet_color_label(self) -> str:
+        return "" if self.sheet_color == SHEET_COLOR_ADVISE else self.sheet_color
 
     @property
     def product_label(self) -> str:

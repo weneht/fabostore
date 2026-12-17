@@ -1,1 +1,1 @@
-Nowy lead ({{ lead.get_kind_display|lower }}): {{ lead.full_name }} — {% if lead.kind == "order" %}{{ lead.product_label }} × {{ lead.quantity }}{% else %}{{ lead.boat_label }}{% endif %}
+Nowy lead ({{ lead.get_kind_display|lower }}): {{ lead.full_name }} — {% if lead.topic == "sheets" %}arkusze: {{ lead.company_name }} × {{ lead.quantity }}{% elif lead.topic == "shipyard" %}stocznia: {{ lead.company_name }}{% elif lead.kind == "order" %}{{ lead.product_label }} × {{ lead.quantity }}{% else %}{{ lead.boat_label }}{% endif %}

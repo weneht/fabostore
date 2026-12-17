@@ -1,6 +1,24 @@
 {% load i18n %}{% autoescape off %}{% if greeting_name %}{% blocktranslate with name=greeting_name %}Dzień dobry {{ name }},{% endblocktranslate %}{% else %}{% translate "Dzień dobry," %}{% endif %}
 
-{% if lead.kind == "order" %}{% translate "dziękujemy za zamówienie produktu. Sprawdzimy dane i odezwiemy się w sprawie zamówienia." %}
+{% if lead.topic == "sheets" %}{% translate "dziękujemy za zapytanie o arkusze pianki. Sprawdzimy dane i odezwiemy się w sprawie oferty." %}
+
+{% translate "Firma" %}: {{ lead.company_name }}
+{% translate "Kolor arkusza" %}: {% if lead.sheet_color_label %}{{ lead.sheet_color_label }}{% else %}{% translate "doradzimy" %}{% endif %}
+{% translate "Liczba arkuszy" %}: {{ lead.quantity }}
+{% translate "Dostawa" %}: {{ lead.address_label }}
+{% if lead.phone %}{% translate "Telefon" %}: {{ lead.phone }}
+{% endif %}
+{% translate "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość." %}
+{% elif lead.topic == "shipyard" %}{% translate "dziękujemy za zapytanie stoczni. Sprawdzimy dane i odezwiemy się w sprawie współpracy." %}
+
+{% translate "Firma" %}: {{ lead.company_name }}
+{% translate "Kraj" %}: {{ lead.country }}
+{% translate "Modele łodzi i ilości w roku" %}: {{ lead.boat_models }}
+{% if lead.phone %}{% translate "Telefon" %}: {{ lead.phone }}
+{% endif %}
+{% translate "Masz rysunki albo więcej zdjęć pokładu? Odpowiedz na tę wiadomość i dołącz je — projekt przygotujemy szybciej." %}
+{% translate "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość." %}
+{% elif lead.kind == "order" %}{% translate "dziękujemy za zamówienie produktu. Sprawdzimy dane i odezwiemy się w sprawie zamówienia." %}
 
 {% translate "Produkt" %}: {{ lead.product_label }}
 {% translate "Ilość" %}: {{ lead.quantity }}

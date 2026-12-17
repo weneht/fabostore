@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 16:44+0100\n"
+"POT-Creation-Date: 2026-12-17 12:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,26 +18,30 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: apps/api/base.py:39
+#: apps/api/base.py:42
 #, python-format
 msgid "Nieobsługiwany język: %(lang)s."
 msgstr "Unsupported language: %(lang)s."
 
-#: apps/api/public_lead_views.py:123
+#: apps/api/public_lead_views.py:147
 msgid "Niedozwolone źródło żądania."
 msgstr "Request origin not allowed."
 
-#: apps/api/public_lead_views.py:137
+#: apps/api/public_lead_views.py:153
+msgid "Nieznany temat zgłoszenia."
+msgstr "Unknown request topic."
+
+#: apps/api/public_lead_views.py:164
 msgid "Formularz wygasł. Odśwież stronę i wyślij go ponownie."
 msgstr "The form has expired. Please refresh the page and send it again."
 
-#: apps/api/public_lead_views.py:145
+#: apps/api/public_lead_views.py:172
 msgid ""
 "Dostaliśmy zbyt wiele zgłoszeń z tego urządzenia. Spróbuj ponownie za chwilę."
 msgstr ""
 "We've received too many requests from this device. Please try again shortly."
 
-#: apps/api/public_lead_views.py:152
+#: apps/api/public_lead_views.py:179
 msgid ""
 "Mamy teraz bardzo dużo zgłoszeń. Spróbuj ponownie za godzinę albo zadzwoń do "
 "nas."
@@ -69,93 +73,135 @@ msgstr "Custom-cut EVA foam. A separate brand."
 msgid "Pianka PE frezowana na wymiar — nasz główny pokład."
 msgstr "Custom-cut PE foam — our core deck."
 
-#: apps/leads/forms.py:47
+#: apps/leads/forms.py:54
 msgid "Model łodzi z katalogu"
 msgstr "Boat model from the catalogue"
 
-#: apps/leads/forms.py:48
+#: apps/leads/forms.py:55
 msgid "— nie ma na liście —"
 msgstr "— not on the list —"
 
-#: apps/leads/forms.py:53
+#: apps/leads/forms.py:60 apps/leads/forms.py:212 apps/leads/forms.py:293
 msgid "Imię i nazwisko"
 msgstr "Full name"
 
-#: apps/leads/forms.py:58
+#: apps/leads/forms.py:65
 msgid "Zdjęcia łodzi"
 msgstr "Boat photos"
 
-#: apps/leads/forms.py:59
+#: apps/leads/forms.py:66
 #, python-format
 msgid "Do %(count)s zdjęć: pokład, kokpit, rufa."
 msgstr "Up to %(count)s photos: deck, cockpit, stern."
 
-#: apps/leads/forms.py:63
+#: apps/leads/forms.py:70 apps/leads/forms.py:217 apps/leads/forms.py:299
 msgid "Wyrażam zgodę na przetwarzanie moich danych w celu obsługi zgłoszenia."
 msgstr ""
 "I agree to the processing of my data for the purpose of handling this "
 "request."
 
-#: apps/leads/forms.py:94
+#: apps/leads/forms.py:101 apps/leads/forms.py:238 apps/leads/forms.py:308
 msgid "E-mail"
 msgstr "E-mail"
 
-#: apps/leads/forms.py:95 theme/templates/leads/emails/confirmation_body.txt:9
+#: apps/leads/forms.py:102 apps/leads/forms.py:239 apps/leads/forms.py:309
+#: theme/templates/leads/emails/confirmation_body.txt:9
+#: theme/templates/leads/emails/confirmation_body.txt:17
+#: theme/templates/leads/emails/confirmation_body.txt:27
+#: theme/templates/leads/emails/confirmation_body.txt:36
 msgid "Telefon"
 msgstr "Phone"
 
-#: apps/leads/forms.py:96
+#: apps/leads/forms.py:103 apps/leads/forms.py:240
 msgid "Ulica i numer"
 msgstr "Street and number"
 
-#: apps/leads/forms.py:97
+#: apps/leads/forms.py:104 apps/leads/forms.py:241 apps/leads/forms.py:366
 msgid "Kod pocztowy"
 msgstr "Postal code"
 
-#: apps/leads/forms.py:98
+#: apps/leads/forms.py:105 apps/leads/forms.py:242 apps/leads/forms.py:365
 msgid "Miejscowość"
 msgstr "City"
 
-#: apps/leads/forms.py:99
+#: apps/leads/forms.py:106 apps/leads/forms.py:243 apps/leads/forms.py:310
+#: theme/templates/leads/emails/confirmation_body.txt:15
 msgid "Kraj"
 msgstr "Country"
 
-#: apps/leads/forms.py:100
+#: apps/leads/forms.py:107
 msgid "Marka łodzi"
 msgstr "Boat brand"
 
-#: apps/leads/forms.py:101
+#: apps/leads/forms.py:108 apps/leads/forms.py:244
 msgid "Model łodzi"
 msgstr "Boat model"
 
-#: apps/leads/forms.py:102 theme/templates/leads/emails/confirmation_body.txt:7
+#: apps/leads/forms.py:109
+#: theme/templates/leads/emails/confirmation_body.txt:34
 msgid "Materiał pokładu"
 msgstr "Deck material"
 
-#: apps/leads/forms.py:103
+#: apps/leads/forms.py:110 apps/leads/forms.py:245 apps/leads/forms.py:311
 msgid "Uwagi"
 msgstr "Notes"
 
-#: apps/leads/forms.py:129
+#: apps/leads/forms.py:136
 msgid "— nie wiem, doradźcie —"
 msgstr "— not sure, please advise —"
 
-#: apps/leads/forms.py:139
+#: apps/leads/forms.py:146
 #, python-format
 msgid "Możesz dodać maksymalnie %(count)s zdjęć."
 msgstr "You can add up to %(count)s photos."
 
-#: apps/leads/forms.py:150
+#: apps/leads/forms.py:157 apps/leads/forms.py:271 apps/leads/forms.py:332
 msgid "Podaj e-mail albo telefon — wystarczy jedno."
 msgstr "Enter your e-mail or phone — one is enough."
 
-#: apps/leads/forms.py:153
+#: apps/leads/forms.py:160
 msgid "Wybierz model łodzi z listy albo wpisz markę i model."
 msgstr "Choose a boat model from the list or enter the brand and model."
 
-#: apps/leads/forms.py:175
+#: apps/leads/forms.py:181
 msgid "Uzupełnij adres albo zostaw wszystkie jego pola puste."
 msgstr "Complete the address or leave all its fields empty."
+
+#: apps/leads/forms.py:208
+#: theme/templates/leads/emails/confirmation_body.txt:23
+msgid "Produkt"
+msgstr "Product"
+
+#: apps/leads/forms.py:209
+#: theme/templates/leads/emails/confirmation_body.txt:24
+msgid "Ilość"
+msgstr "Quantity"
+
+#: apps/leads/forms.py:296 theme/templates/leads/emails/confirmation_body.txt:5
+#: theme/templates/leads/emails/confirmation_body.txt:14
+msgid "Firma"
+msgstr "Company"
+
+#: apps/leads/forms.py:347 theme/templates/leads/emails/confirmation_body.txt:6
+msgid "Kolor arkusza"
+msgstr "Sheet colour"
+
+#: apps/leads/forms.py:348 theme/templates/leads/emails/confirmation_body.txt:7
+msgid "Liczba arkuszy"
+msgstr "Number of sheets"
+
+#: apps/leads/forms.py:385
+#: theme/templates/leads/emails/confirmation_body.txt:16
+msgid "Modele łodzi i ilości w roku"
+msgstr "Boat models and yearly volumes"
+
+#: apps/leads/products.py:22
+msgid "Folia na szablony"
+msgstr "Template foil"
+
+#: apps/leads/products.py:25
+msgid "Odbijacze VENDECK FLAT FENDERS"
+msgstr "VENDECK FLAT FENDERS"
 
 #: common/images.py:26 common/images.py:42
 #, python-format
@@ -171,13 +217,21 @@ msgstr "The file is too large (max. %(mb)s MB)."
 msgid "Plik nie jest poprawnym obrazem."
 msgstr "The file is not a valid image."
 
-#: config/settings.py:277
+#: config/settings.py:278
 msgid "Polski"
 msgstr "Polski"
 
-#: config/settings.py:278
+#: config/settings.py:279
 msgid "English"
 msgstr "English"
+
+#: config/settings.py:280
+msgid "Deutsch"
+msgstr ""
+
+#: config/settings.py:281
+msgid "Čeština"
+msgstr ""
 
 #: theme/templates/admin/base_site.html:3
 msgid "Django site admin"
@@ -198,32 +252,34 @@ msgstr "Hello,"
 
 #: theme/templates/leads/emails/confirmation_body.txt:3
 msgid ""
-"dziękujemy za zapytanie o wycenę pokładu. Sprawdzimy dane i odezwiemy się w "
-"sprawie wyceny."
-msgstr ""
-"Thank you for your deck quote request. We will review the details and get in "
-"touch about your quote."
-
-#: theme/templates/leads/emails/confirmation_body.txt:3
-msgid ""
-"dziękujemy za zgłoszenie skanowania łodzi. Odezwiemy się, żeby ustalić "
-"termin."
-msgstr ""
-"Thank you for requesting a boat scan. We will get in touch to arrange a date."
-
-#: theme/templates/leads/emails/confirmation_body.txt:5
-msgid "Łódź"
-msgstr "Boat"
+"dziękujemy za zapytanie o arkusze pianki. Sprawdzimy dane i odezwiemy się w "
+"sprawie oferty."
+msgstr "thank you for your foam sheet enquiry. We will check the details and get back to you about an offer."
 
 #: theme/templates/leads/emails/confirmation_body.txt:6
-msgid "Wybrany pokład"
-msgstr "Selected deck"
+msgid "doradzimy"
+msgstr "we will advise"
 
 #: theme/templates/leads/emails/confirmation_body.txt:8
-msgid "Adres"
-msgstr "Address"
+msgid "Dostawa"
+msgstr "Delivery"
 
 #: theme/templates/leads/emails/confirmation_body.txt:11
+#: theme/templates/leads/emails/confirmation_body.txt:20
+#: theme/templates/leads/emails/confirmation_body.txt:29
+#: theme/templates/leads/emails/confirmation_body.txt:39
+msgid "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość."
+msgstr ""
+"Want to change your details or delete your request? Reply to this message."
+
+#: theme/templates/leads/emails/confirmation_body.txt:12
+msgid ""
+"dziękujemy za zapytanie stoczni. Sprawdzimy dane i odezwiemy się w sprawie "
+"współpracy."
+msgstr "thank you for your shipyard enquiry. We will check the details and get back to you about working together."
+
+#: theme/templates/leads/emails/confirmation_body.txt:19
+#: theme/templates/leads/emails/confirmation_body.txt:38
 msgid ""
 "Masz rysunki albo więcej zdjęć pokładu? Odpowiedz na tę wiadomość i dołącz "
 "je — projekt przygotujemy szybciej."
@@ -231,14 +287,61 @@ msgstr ""
 "Have drawings or more photos of the deck? Reply to this message and attach "
 "them — we can prepare the design faster."
 
-#: theme/templates/leads/emails/confirmation_body.txt:12
-msgid "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość."
+#: theme/templates/leads/emails/confirmation_body.txt:21
+msgid ""
+"dziękujemy za zamówienie produktu. Sprawdzimy dane i odezwiemy się w sprawie "
+"zamówienia."
 msgstr ""
-"Want to change your details or delete your request? Reply to this message."
+"Thank you for your product order. We will review the details and get in  "
+"touch about your order."
 
-#: theme/templates/leads/emails/confirmation_body.txt:14
+#: theme/templates/leads/emails/confirmation_body.txt:25
+#: theme/templates/leads/emails/confirmation_body.txt:32
+msgid "Łódź"
+msgstr "Boat"
+
+#: theme/templates/leads/emails/confirmation_body.txt:26
+msgid "Adres dostawy"
+msgstr "Delivery address"
+
+#: theme/templates/leads/emails/confirmation_body.txt:30
+msgid ""
+"dziękujemy za zapytanie o wycenę pokładu. Sprawdzimy dane i odezwiemy się w "
+"sprawie wyceny."
+msgstr ""
+"Thank you for your deck quote request. We will review the details and get in "
+"touch about your quote."
+
+#: theme/templates/leads/emails/confirmation_body.txt:30
+msgid ""
+"dziękujemy za zgłoszenie skanowania łodzi. Odezwiemy się, żeby ustalić "
+"termin."
+msgstr ""
+"Thank you for requesting a boat scan. We will get in touch to arrange a date."
+
+#: theme/templates/leads/emails/confirmation_body.txt:33
+msgid "Wybrany pokład"
+msgstr "Selected deck"
+
+#: theme/templates/leads/emails/confirmation_body.txt:35
+msgid "Adres"
+msgstr "Address"
+
+#: theme/templates/leads/emails/confirmation_body.txt:42
 msgid "Zespół VENDECK"
 msgstr "The VENDECK team"
+
+#: theme/templates/leads/emails/confirmation_subject.txt:1
+msgid "Potwierdzenie zapytania o arkusze pianki"
+msgstr "Confirmation of your foam sheet enquiry"
+
+#: theme/templates/leads/emails/confirmation_subject.txt:1
+msgid "Potwierdzenie zapytania stoczni"
+msgstr "Confirmation of your shipyard enquiry"
+
+#: theme/templates/leads/emails/confirmation_subject.txt:1
+msgid "Potwierdzenie zamówienia produktu"
+msgstr "Product order confirmation"
 
 #: theme/templates/leads/emails/confirmation_subject.txt:1
 msgid "Potwierdzenie zapytania o wycenę pokładu"
@@ -247,35 +350,3 @@ msgstr "Deck quote request confirmation"
 #: theme/templates/leads/emails/confirmation_subject.txt:1
 msgid "Potwierdzenie zgłoszenia skanowania łodzi"
 msgstr "Boat scan request confirmation"
-
-#: apps/leads/forms.py
-msgid "Produkt"
-msgstr "Product"
-
-#: apps/leads/forms.py
-msgid "Ilość"
-msgstr "Quantity"
-
-#: theme/templates/leads/emails/confirmation_body.txt
-msgid "Adres dostawy"
-msgstr "Delivery address"
-
-#: apps/leads/products.py
-msgid "Folia na szablony"
-msgstr "Template foil"
-
-#: apps/leads/products.py
-msgid "Odbijacze VENDECK FLAT FENDERS"
-msgstr "VENDECK FLAT FENDERS"
-
-#: theme/templates/leads/emails/confirmation_subject.txt
-msgid "Potwierdzenie zamówienia produktu"
-msgstr "Product order confirmation"
-
-#: theme/templates/leads/emails/confirmation_body.txt
-msgid ""
-"dziękujemy za zamówienie produktu. Sprawdzimy dane i odezwiemy się w  "
-"sprawie zamówienia."
-msgstr ""
-"Thank you for your product order. We will review the details and get in  "
-"touch about your order."

@@ -31,6 +31,8 @@ class ScanLeadAdmin(admin.ModelAdmin):
     list_display = (
         "created_at",
         "kind",
+        "topic",
+        "company_name",
         "first_name",
         "last_name",
         "boat_label_display",
@@ -43,6 +45,7 @@ class ScanLeadAdmin(admin.ModelAdmin):
     )
     list_filter = (
         "kind",
+        "topic",
         "status",
         "material",
         "product",
@@ -51,10 +54,20 @@ class ScanLeadAdmin(admin.ModelAdmin):
         "language",
         "created_at",
     )
-    search_fields = ("first_name", "last_name", "email", "phone", "city", "boat_brand_name", "boat_model_name")
+    search_fields = (
+        "company_name",
+        "first_name",
+        "last_name",
+        "email",
+        "phone",
+        "city",
+        "boat_brand_name",
+        "boat_model_name",
+    )
     readonly_fields = (
         "public_id",
         "kind",
+        "topic",
         "created_at",
         "modified_at",
         "consent_rodo",

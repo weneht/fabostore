@@ -10,7 +10,7 @@ from apps.catalog.materials import MATERIAL_CHOICES
 from apps.catalog.models import BoatModel, Deck
 from common.images import validate_image_upload
 
-from .models import ScanLead
+from .models import SHEET_COLOR_ADVISE, ScanLead
 from .products import PRODUCT_CHOICES, PRODUCTS_WITH_BOAT
 
 # Skanowanie/pomiar komunikujemy tylko w Polsce (claim C008) — w PL kraj podpowiadamy
@@ -279,3 +279,121 @@ class ProductOrderForm(forms.ModelForm):
         if commit:
             lead.save()
         return lead
+
+
+class TopicRequestForm(forms.ModelForm):
+    """Baza zapytań tematycznych (arkusze, stocznia): bez łodzi, mapy, zdjęć i materiału.
+
+    Adres, jeśli jest, to adres dostawy; nie zmienia rodzaju zgłoszenia (zawsze wycena).
+    """
+
+    topic = ScanLead.Topic.GENERAL
+    full_name = forms.CharField(
+        max_length=200,
+        label=_("Imię i nazwisko"),
+        widget=forms.TextInput(attrs={"autocomplete": "name"}),
+    )
+    company_name = forms.CharField(
+        max_length=120, label=_("Firma"), widget=forms.TextInput(attrs={"autocomplete": "organization"})
+    )
+    consent_rodo = forms.BooleanField(
+        required=True,
+        label=_("Wyrażam zgodę na przetwarzanie moich danych w celu obsługi zgłoszenia."),
+    )
+    # Honeypot — pole niewidoczne dla ludzi; boty je wypełniają
+    website = forms.CharField(required=False, widget=forms.TextInput(attrs={"tabindex": "-1", "autocomplete": "off"}))
+
+    class Meta:
+        model = ScanLead
+        fields = ("email", "phone", "company_name", "country", "notes", "consent_rodo")
+        labels = {
+            "email": _("E-mail"),
+            "phone": _("Telefon"),
+            "country": _("Kraj"),
+            "notes": _("Uwagi"),
+        }
+        widgets = {
+            "notes": forms.Textarea(attrs={"rows": 4}),
+            "email": forms.EmailInput(attrs={"autocomplete": "email", "inputmode": "email"}),
+            "phone": forms.TextInput(attrs={"autocomplete": "tel", "inputmode": "tel"}),
+            "country": forms.TextInput(attrs={"autocomplete": "country-name"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["country"].required = True
+        self.instance.topic = self.topic
+
+    @property
+    def is_spam(self) -> bool:
+        return bool(self.data.get("website"))
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("email") and not cleaned.get("phone") and "email" not in self.errors:
+            self.add_error("email", _("Podaj e-mail albo telefon — wystarczy jedno."))
+        return cleaned
+
+    def save(self, commit=True):
+        lead = super().save(commit=False)
+        lead.first_name, lead.last_name = split_full_name(self.cleaned_data["full_name"])
+        if commit:
+            lead.save()
+        return lead
+
+
+class SheetsQuoteForm(TopicRequestForm):
+    """Zapytanie o arkusze pianki: firma, kolor, liczba arkuszy, kraj (adres dostawy)."""
+
+    topic = ScanLead.Topic.SHEETS
+    sheet_color = forms.CharField(max_length=80, label=_("Kolor arkusza"))
+    quantity = forms.IntegerField(min_value=1, max_value=999, label=_("Liczba arkuszy"))
+
+    class Meta(TopicRequestForm.Meta):
+        fields = (
+            "email",
+            "phone",
+            "company_name",
+            "sheet_color",
+            "quantity",
+            "country",
+            "city",
+            "postal_code",
+            "notes",
+            "consent_rodo",
+        )
+        labels = {
+            **TopicRequestForm.Meta.labels,
+            "city": _("Miejscowość"),
+            "postal_code": _("Kod pocztowy"),
+        }
+        widgets = {
+            **TopicRequestForm.Meta.widgets,
+            "postal_code": forms.TextInput(attrs={"autocomplete": "postal-code"}),
+            "city": forms.TextInput(attrs={"autocomplete": "address-level2"}),
+        }
+
+    def clean_sheet_color(self):
+        value = " ".join(self.cleaned_data["sheet_color"].split())
+        return SHEET_COLOR_ADVISE if value.lower() == SHEET_COLOR_ADVISE else value
+
+
+class ShipyardRequestForm(TopicRequestForm):
+    """Zapytanie stoczni: firma, kraj, modele łodzi i ilości w roku (bez plików w etapie 1)."""
+
+    topic = ScanLead.Topic.SHIPYARD
+    boat_models = forms.CharField(
+        max_length=2000,
+        label=_("Modele łodzi i ilości w roku"),
+        widget=forms.Textarea(attrs={"rows": 4}),
+    )
+
+    class Meta(TopicRequestForm.Meta):
+        fields = ("email", "phone", "company_name", "country", "boat_models", "notes", "consent_rodo")
+
+
+# Formularze zapytań tematycznych wg wartości pola ``topic``
+TOPIC_FORMS = {
+    ScanLead.Topic.SHEETS.value: SheetsQuoteForm,
+    ScanLead.Topic.SHIPYARD.value: ShipyardRequestForm,
+}

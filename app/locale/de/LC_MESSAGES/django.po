@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 16:44+0100\n"
+"POT-Creation-Date: 2026-12-17 12:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,29 +17,39 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: apps/api/base.py:39
+#: apps/api/base.py:42
 #, python-format
 msgid "Nieobsługiwany język: %(lang)s."
 msgstr "Nicht unterstützte Sprache: %(lang)s."
 
-#: apps/api/public_lead_views.py:123
+#: apps/api/public_lead_views.py:147
 msgid "Niedozwolone źródło żądania."
 msgstr "Anfrageherkunft nicht zulässig."
 
-#: apps/api/public_lead_views.py:137
-msgid "Formularz wygasł. Odśwież stronę i wyślij go ponownie."
-msgstr "Das Formular ist abgelaufen. Bitte laden Sie die Seite neu und senden Sie es erneut."
+#: apps/api/public_lead_views.py:153
+msgid "Nieznany temat zgłoszenia."
+msgstr "Unbekanntes Anfragethema."
 
-#: apps/api/public_lead_views.py:145
+#: apps/api/public_lead_views.py:164
+msgid "Formularz wygasł. Odśwież stronę i wyślij go ponownie."
+msgstr ""
+"Das Formular ist abgelaufen. Bitte laden Sie die Seite neu und senden Sie es "
+"erneut."
+
+#: apps/api/public_lead_views.py:172
 msgid ""
 "Dostaliśmy zbyt wiele zgłoszeń z tego urządzenia. Spróbuj ponownie za chwilę."
-msgstr "Wir haben zu viele Anfragen von diesem Gerät erhalten. Bitte versuchen Sie es gleich noch einmal."
+msgstr ""
+"Wir haben zu viele Anfragen von diesem Gerät erhalten. Bitte versuchen Sie "
+"es gleich noch einmal."
 
-#: apps/api/public_lead_views.py:152
+#: apps/api/public_lead_views.py:179
 msgid ""
 "Mamy teraz bardzo dużo zgłoszeń. Spróbuj ponownie za godzinę albo zadzwoń do "
 "nas."
-msgstr "Wir erhalten gerade sehr viele Anfragen. Bitte versuchen Sie es in einer Stunde erneut oder rufen Sie uns an."
+msgstr ""
+"Wir erhalten gerade sehr viele Anfragen. Bitte versuchen Sie es in einer "
+"Stunde erneut oder rufen Sie uns an."
 
 #: apps/catalog/materials.py:28
 msgid "Pokład kompozytowy Esthec, przygotowany na wymiar Twojej łodzi."
@@ -65,91 +75,136 @@ msgstr "Auf Maß gefräster EVA-Schaum. Eine eigene Marke."
 msgid "Pianka PE frezowana na wymiar — nasz główny pokład."
 msgstr "PE-Schaum, maßgefertigt gefräst — unser Hauptdeck."
 
-#: apps/leads/forms.py:47
+#: apps/leads/forms.py:54
 msgid "Model łodzi z katalogu"
 msgstr "Bootsmodell aus dem Katalog"
 
-#: apps/leads/forms.py:48
+#: apps/leads/forms.py:55
 msgid "— nie ma na liście —"
 msgstr "— nicht in der Liste —"
 
-#: apps/leads/forms.py:53
+#: apps/leads/forms.py:60 apps/leads/forms.py:212 apps/leads/forms.py:293
 msgid "Imię i nazwisko"
 msgstr "Vor- und Nachname"
 
-#: apps/leads/forms.py:58
+#: apps/leads/forms.py:65
 msgid "Zdjęcia łodzi"
 msgstr "Fotos des Bootes"
 
-#: apps/leads/forms.py:59
+#: apps/leads/forms.py:66
 #, python-format
 msgid "Do %(count)s zdjęć: pokład, kokpit, rufa."
 msgstr "Bis zu %(count)s Fotos: Deck, Cockpit, Heck."
 
-#: apps/leads/forms.py:63
+#: apps/leads/forms.py:70 apps/leads/forms.py:217 apps/leads/forms.py:299
 msgid "Wyrażam zgodę na przetwarzanie moich danych w celu obsługi zgłoszenia."
-msgstr "Ich stimme der Verarbeitung meiner Daten zur Bearbeitung dieser Anfrage zu."
+msgstr ""
+"Ich stimme der Verarbeitung meiner Daten zur Bearbeitung dieser Anfrage zu."
 
-#: apps/leads/forms.py:94
+#: apps/leads/forms.py:101 apps/leads/forms.py:238 apps/leads/forms.py:308
 msgid "E-mail"
 msgstr "E-Mail"
 
-#: apps/leads/forms.py:95 theme/templates/leads/emails/confirmation_body.txt:9
+#: apps/leads/forms.py:102 apps/leads/forms.py:239 apps/leads/forms.py:309
+#: theme/templates/leads/emails/confirmation_body.txt:9
+#: theme/templates/leads/emails/confirmation_body.txt:17
+#: theme/templates/leads/emails/confirmation_body.txt:27
+#: theme/templates/leads/emails/confirmation_body.txt:36
 msgid "Telefon"
 msgstr "Telefon"
 
-#: apps/leads/forms.py:96
+#: apps/leads/forms.py:103 apps/leads/forms.py:240
 msgid "Ulica i numer"
 msgstr "Straße und Hausnummer"
 
-#: apps/leads/forms.py:97
+#: apps/leads/forms.py:104 apps/leads/forms.py:241 apps/leads/forms.py:366
 msgid "Kod pocztowy"
 msgstr "Postleitzahl"
 
-#: apps/leads/forms.py:98
+#: apps/leads/forms.py:105 apps/leads/forms.py:242 apps/leads/forms.py:365
 msgid "Miejscowość"
 msgstr "Ort"
 
-#: apps/leads/forms.py:99
+#: apps/leads/forms.py:106 apps/leads/forms.py:243 apps/leads/forms.py:310
+#: theme/templates/leads/emails/confirmation_body.txt:15
 msgid "Kraj"
 msgstr "Land"
 
-#: apps/leads/forms.py:100
+#: apps/leads/forms.py:107
 msgid "Marka łodzi"
 msgstr "Bootsmarke"
 
-#: apps/leads/forms.py:101
+#: apps/leads/forms.py:108 apps/leads/forms.py:244
 msgid "Model łodzi"
 msgstr "Bootsmodell"
 
-#: apps/leads/forms.py:102 theme/templates/leads/emails/confirmation_body.txt:7
+#: apps/leads/forms.py:109
+#: theme/templates/leads/emails/confirmation_body.txt:34
 msgid "Materiał pokładu"
 msgstr "Decksmaterial"
 
-#: apps/leads/forms.py:103
+#: apps/leads/forms.py:110 apps/leads/forms.py:245 apps/leads/forms.py:311
 msgid "Uwagi"
 msgstr "Anmerkungen"
 
-#: apps/leads/forms.py:129
+#: apps/leads/forms.py:136
 msgid "— nie wiem, doradźcie —"
 msgstr "— weiß ich nicht, bitte beraten —"
 
-#: apps/leads/forms.py:139
+#: apps/leads/forms.py:146
 #, python-format
 msgid "Możesz dodać maksymalnie %(count)s zdjęć."
 msgstr "Sie können maximal %(count)s Fotos hinzufügen."
 
-#: apps/leads/forms.py:150
+#: apps/leads/forms.py:157 apps/leads/forms.py:271 apps/leads/forms.py:332
 msgid "Podaj e-mail albo telefon — wystarczy jedno."
 msgstr "Geben Sie Ihre E-Mail-Adresse oder Telefonnummer an — eins genügt."
 
-#: apps/leads/forms.py:153
+#: apps/leads/forms.py:160
 msgid "Wybierz model łodzi z listy albo wpisz markę i model."
-msgstr "Wählen Sie ein Bootsmodell aus der Liste oder geben Sie Marke und Modell ein."
+msgstr ""
+"Wählen Sie ein Bootsmodell aus der Liste oder geben Sie Marke und Modell ein."
 
-#: apps/leads/forms.py:175
+#: apps/leads/forms.py:181
 msgid "Uzupełnij adres albo zostaw wszystkie jego pola puste."
-msgstr "Vervollständigen Sie die Adresse oder lassen Sie alle Adressfelder leer."
+msgstr ""
+"Vervollständigen Sie die Adresse oder lassen Sie alle Adressfelder leer."
+
+#: apps/leads/forms.py:208
+#: theme/templates/leads/emails/confirmation_body.txt:23
+msgid "Produkt"
+msgstr "Produkt"
+
+#: apps/leads/forms.py:209
+#: theme/templates/leads/emails/confirmation_body.txt:24
+msgid "Ilość"
+msgstr "Menge"
+
+#: apps/leads/forms.py:296 theme/templates/leads/emails/confirmation_body.txt:5
+#: theme/templates/leads/emails/confirmation_body.txt:14
+msgid "Firma"
+msgstr "Firma"
+
+#: apps/leads/forms.py:347 theme/templates/leads/emails/confirmation_body.txt:6
+msgid "Kolor arkusza"
+msgstr "Farbe der Platten"
+
+#: apps/leads/forms.py:348 theme/templates/leads/emails/confirmation_body.txt:7
+msgid "Liczba arkuszy"
+msgstr "Anzahl der Platten"
+
+#: apps/leads/forms.py:385
+#: theme/templates/leads/emails/confirmation_body.txt:16
+msgid "Modele łodzi i ilości w roku"
+msgstr "Bootsmodelle und Jahresmengen"
+
+#: apps/leads/products.py:22
+msgid "Folia na szablony"
+msgstr "Schablonenfolie"
+
+#: apps/leads/products.py:25
+msgid "Odbijacze VENDECK FLAT FENDERS"
+msgstr "VENDECK FLAT FENDERS"
 
 #: common/images.py:26 common/images.py:42
 #, python-format
@@ -165,13 +220,21 @@ msgstr "Die Datei ist zu groß (max. %(mb)s MB)."
 msgid "Plik nie jest poprawnym obrazem."
 msgstr "Die Datei ist kein gültiges Bild."
 
-#: config/settings.py:277
+#: config/settings.py:278
 msgid "Polski"
 msgstr "Polski"
 
-#: config/settings.py:278
+#: config/settings.py:279
 msgid "English"
 msgstr "English"
+
+#: config/settings.py:280
+msgid "Deutsch"
+msgstr "Deutsch"
+
+#: config/settings.py:281
+msgid "Čeština"
+msgstr "Čeština"
 
 #: theme/templates/admin/base_site.html:3
 msgid "Django site admin"
@@ -192,33 +255,35 @@ msgstr "Guten Tag,"
 
 #: theme/templates/leads/emails/confirmation_body.txt:3
 msgid ""
-"dziękujemy za zapytanie o wycenę pokładu. Sprawdzimy dane i odezwiemy się w "
-"sprawie wyceny."
-msgstr ""
-"vielen Dank für Ihre Angebotsanfrage für ein Deck. Wir prüfen Ihre Angaben "
-"und melden uns zu Ihrem Angebot."
-
-#: theme/templates/leads/emails/confirmation_body.txt:3
-msgid ""
-"dziękujemy za zgłoszenie skanowania łodzi. Odezwiemy się, żeby ustalić "
-"termin."
-msgstr ""
-"vielen Dank für Ihre Anfrage zum Scannen Ihres Bootes. Wir melden uns, um "
-"einen Termin zu vereinbaren."
-
-#: theme/templates/leads/emails/confirmation_body.txt:5
-msgid "Łódź"
-msgstr "Boot"
+"dziękujemy za zapytanie o arkusze pianki. Sprawdzimy dane i odezwiemy się w "
+"sprawie oferty."
+msgstr "vielen Dank für Ihre Anfrage zu Schaumstoffplatten. Wir prüfen Ihre Angaben und melden uns zu einem Angebot."
 
 #: theme/templates/leads/emails/confirmation_body.txt:6
-msgid "Wybrany pokład"
-msgstr "Gewähltes Deck"
+msgid "doradzimy"
+msgstr "wir beraten Sie"
 
 #: theme/templates/leads/emails/confirmation_body.txt:8
-msgid "Adres"
-msgstr "Adresse"
+msgid "Dostawa"
+msgstr "Lieferung"
 
 #: theme/templates/leads/emails/confirmation_body.txt:11
+#: theme/templates/leads/emails/confirmation_body.txt:20
+#: theme/templates/leads/emails/confirmation_body.txt:29
+#: theme/templates/leads/emails/confirmation_body.txt:39
+msgid "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość."
+msgstr ""
+"Möchten Sie Ihre Daten ändern oder Ihre Anfrage löschen? Antworten Sie auf "
+"diese Nachricht."
+
+#: theme/templates/leads/emails/confirmation_body.txt:12
+msgid ""
+"dziękujemy za zapytanie stoczni. Sprawdzimy dane i odezwiemy się w sprawie "
+"współpracy."
+msgstr "vielen Dank für die Anfrage Ihrer Werft. Wir prüfen Ihre Angaben und melden uns zur Zusammenarbeit."
+
+#: theme/templates/leads/emails/confirmation_body.txt:19
+#: theme/templates/leads/emails/confirmation_body.txt:38
 msgid ""
 "Masz rysunki albo więcej zdjęć pokładu? Odpowiedz na tę wiadomość i dołącz "
 "je — projekt przygotujemy szybciej."
@@ -227,15 +292,62 @@ msgstr ""
 "Nachricht und hängen Sie sie an — so können wir den Entwurf schneller "
 "erstellen."
 
-#: theme/templates/leads/emails/confirmation_body.txt:12
-msgid "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość."
+#: theme/templates/leads/emails/confirmation_body.txt:21
+msgid ""
+"dziękujemy za zamówienie produktu. Sprawdzimy dane i odezwiemy się w sprawie "
+"zamówienia."
 msgstr ""
-"Möchten Sie Ihre Daten ändern oder Ihre Anfrage löschen? Antworten Sie auf "
-"diese Nachricht."
+"vielen Dank für Ihre Produktbestellung. Wir prüfen Ihre Angaben und  melden "
+"uns zu Ihrer Bestellung."
 
-#: theme/templates/leads/emails/confirmation_body.txt:14
+#: theme/templates/leads/emails/confirmation_body.txt:25
+#: theme/templates/leads/emails/confirmation_body.txt:32
+msgid "Łódź"
+msgstr "Boot"
+
+#: theme/templates/leads/emails/confirmation_body.txt:26
+msgid "Adres dostawy"
+msgstr "Lieferadresse"
+
+#: theme/templates/leads/emails/confirmation_body.txt:30
+msgid ""
+"dziękujemy za zapytanie o wycenę pokładu. Sprawdzimy dane i odezwiemy się w "
+"sprawie wyceny."
+msgstr ""
+"vielen Dank für Ihre Angebotsanfrage für ein Deck. Wir prüfen Ihre Angaben "
+"und melden uns zu Ihrem Angebot."
+
+#: theme/templates/leads/emails/confirmation_body.txt:30
+msgid ""
+"dziękujemy za zgłoszenie skanowania łodzi. Odezwiemy się, żeby ustalić "
+"termin."
+msgstr ""
+"vielen Dank für Ihre Anfrage zum Scannen Ihres Bootes. Wir melden uns, um "
+"einen Termin zu vereinbaren."
+
+#: theme/templates/leads/emails/confirmation_body.txt:33
+msgid "Wybrany pokład"
+msgstr "Gewähltes Deck"
+
+#: theme/templates/leads/emails/confirmation_body.txt:35
+msgid "Adres"
+msgstr "Adresse"
+
+#: theme/templates/leads/emails/confirmation_body.txt:42
 msgid "Zespół VENDECK"
 msgstr "Ihr VENDECK-Team"
+
+#: theme/templates/leads/emails/confirmation_subject.txt:1
+msgid "Potwierdzenie zapytania o arkusze pianki"
+msgstr "Bestätigung Ihrer Anfrage zu Schaumstoffplatten"
+
+#: theme/templates/leads/emails/confirmation_subject.txt:1
+msgid "Potwierdzenie zapytania stoczni"
+msgstr "Bestätigung der Anfrage Ihrer Werft"
+
+#: theme/templates/leads/emails/confirmation_subject.txt:1
+msgid "Potwierdzenie zamówienia produktu"
+msgstr "Bestätigung Ihrer Produktbestellung"
 
 #: theme/templates/leads/emails/confirmation_subject.txt:1
 msgid "Potwierdzenie zapytania o wycenę pokładu"
@@ -244,41 +356,3 @@ msgstr "Bestätigung Ihrer Angebotsanfrage für ein Deck"
 #: theme/templates/leads/emails/confirmation_subject.txt:1
 msgid "Potwierdzenie zgłoszenia skanowania łodzi"
 msgstr "Bestätigung Ihrer Anfrage zum Scannen des Bootes"
-
-msgid "Deutsch"
-msgstr "Deutsch"
-
-msgid "Čeština"
-msgstr "Čeština"
-
-#: apps/leads/forms.py
-msgid "Produkt"
-msgstr "Produkt"
-
-#: apps/leads/forms.py
-msgid "Ilość"
-msgstr "Menge"
-
-#: theme/templates/leads/emails/confirmation_body.txt
-msgid "Adres dostawy"
-msgstr "Lieferadresse"
-
-#: apps/leads/products.py
-msgid "Folia na szablony"
-msgstr "Schablonenfolie"
-
-#: apps/leads/products.py
-msgid "Odbijacze VENDECK FLAT FENDERS"
-msgstr "VENDECK FLAT FENDERS"
-
-#: theme/templates/leads/emails/confirmation_subject.txt
-msgid "Potwierdzenie zamówienia produktu"
-msgstr "Bestätigung Ihrer Produktbestellung"
-
-#: theme/templates/leads/emails/confirmation_body.txt
-msgid ""
-"dziękujemy za zamówienie produktu. Sprawdzimy dane i odezwiemy się w  "
-"sprawie zamówienia."
-msgstr ""
-"vielen Dank für Ihre Produktbestellung. Wir prüfen Ihre Angaben und  "
-"melden uns zu Ihrer Bestellung."
