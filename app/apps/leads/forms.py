@@ -22,6 +22,7 @@ from .products import (
 # Skanowanie/pomiar komunikujemy tylko w Polsce (claim C008) — w PL kraj podpowiadamy
 SCAN_COUNTRY = "Polska"
 ADDRESS_FIELDS = ("street", "postal_code", "city")
+NOTES_MAX_LENGTH = 2000  # treść wiadomości w temacie contact
 
 
 class MultipleFileInput(forms.ClearableFileInput):
@@ -341,7 +342,8 @@ class TopicRequestForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["country"].required = True
+        if "country" in self.fields:
+            self.fields["country"].required = True
         self.instance.topic = self.topic
 
     @property
@@ -412,8 +414,27 @@ class ShipyardRequestForm(TopicRequestForm):
         fields = ("email", "phone", "company_name", "country", "boat_models", "notes", "consent_rodo")
 
 
+class ContactRequestForm(TopicRequestForm):
+    """Zwykła wiadomość ze strony Kontakt: imię i nazwisko, e-mail lub telefon, treść, zgoda.
+
+    Bez firmy, kraju, adresu, łodzi i zdjęć. Treść wiadomości to ``notes`` (osobnego pola nie ma).
+    """
+
+    topic = ScanLead.Topic.CONTACT
+    company_name = None  # usuwa pole odziedziczone z TopicRequestForm
+    notes = forms.CharField(
+        max_length=NOTES_MAX_LENGTH,
+        label=_("Wiadomość"),
+        widget=forms.Textarea(attrs={"rows": 6}),
+    )
+
+    class Meta(TopicRequestForm.Meta):
+        fields = ("email", "phone", "notes", "consent_rodo")
+
+
 # Formularze zapytań tematycznych wg wartości pola ``topic``
 TOPIC_FORMS = {
     ScanLead.Topic.SHEETS.value: SheetsQuoteForm,
     ScanLead.Topic.SHIPYARD.value: ShipyardRequestForm,
+    ScanLead.Topic.CONTACT.value: ContactRequestForm,
 }

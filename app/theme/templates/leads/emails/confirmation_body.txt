@@ -9,6 +9,14 @@
 {% if lead.phone %}{% translate "Telefon" %}: {{ lead.phone }}
 {% endif %}
 {% translate "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość." %}
+{% elif lead.topic == "contact" %}{% translate "dziękujemy za wiadomość. Przeczytamy ją i odezwiemy się najszybciej, jak to możliwe." %}
+
+{% translate "Twoja wiadomość" %}:
+{{ lead.notes }}
+{% if lead.phone %}
+{% translate "Telefon" %}: {{ lead.phone }}
+{% endif %}
+{% translate "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość." %}
 {% elif lead.topic == "shipyard" %}{% translate "dziękujemy za zapytanie stoczni. Sprawdzimy dane i odezwiemy się w sprawie współpracy." %}
 
 {% translate "Firma" %}: {{ lead.company_name }}

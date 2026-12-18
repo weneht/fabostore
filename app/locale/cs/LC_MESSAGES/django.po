@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 13:58+0100\n"
+"POT-Creation-Date: 2026-12-18 06:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -73,141 +73,146 @@ msgstr "Pěna EVA frézovaná na míru. Samostatná značka."
 msgid "Pianka PE frezowana na wymiar — nasz główny pokład."
 msgstr "Pěna PE frézovaná na míru — naše hlavní paluba."
 
-#: apps/leads/forms.py:60
+#: apps/leads/forms.py:61
 msgid "Model łodzi z katalogu"
 msgstr "Model lodi z katalogu"
 
-#: apps/leads/forms.py:61
+#: apps/leads/forms.py:62
 msgid "— nie ma na liście —"
 msgstr "— není v seznamu —"
 
-#: apps/leads/forms.py:66 apps/leads/forms.py:222 apps/leads/forms.py:313
+#: apps/leads/forms.py:67 apps/leads/forms.py:223 apps/leads/forms.py:314
 msgid "Imię i nazwisko"
 msgstr "Jméno a příjmení"
 
-#: apps/leads/forms.py:71
+#: apps/leads/forms.py:72
 msgid "Zdjęcia łodzi"
 msgstr "Fotografie lodi"
 
-#: apps/leads/forms.py:72
+#: apps/leads/forms.py:73
 #, python-format
 msgid "Do %(count)s zdjęć: pokład, kokpit, rufa."
 msgstr "Až %(count)s fotografií: paluba, kokpit, záď."
 
-#: apps/leads/forms.py:76 apps/leads/forms.py:227 apps/leads/forms.py:321
+#: apps/leads/forms.py:77 apps/leads/forms.py:228 apps/leads/forms.py:322
 msgid "Wyrażam zgodę na przetwarzanie moich danych w celu obsługi zgłoszenia."
 msgstr "Souhlasím se zpracováním svých údajů za účelem vyřízení této poptávky."
 
-#: apps/leads/forms.py:107 apps/leads/forms.py:250 apps/leads/forms.py:330
+#: apps/leads/forms.py:108 apps/leads/forms.py:251 apps/leads/forms.py:331
 msgid "E-mail"
 msgstr "E-mail"
 
-#: apps/leads/forms.py:108 apps/leads/forms.py:251 apps/leads/forms.py:331
+#: apps/leads/forms.py:109 apps/leads/forms.py:252 apps/leads/forms.py:332
 #: theme/templates/leads/emails/confirmation_body.txt:9
 #: theme/templates/leads/emails/confirmation_body.txt:17
-#: theme/templates/leads/emails/confirmation_body.txt:27
-#: theme/templates/leads/emails/confirmation_body.txt:36
+#: theme/templates/leads/emails/confirmation_body.txt:25
+#: theme/templates/leads/emails/confirmation_body.txt:35
+#: theme/templates/leads/emails/confirmation_body.txt:44
 msgid "Telefon"
 msgstr "Telefon"
 
-#: apps/leads/forms.py:109 apps/leads/forms.py:252
+#: apps/leads/forms.py:110 apps/leads/forms.py:253
 msgid "Ulica i numer"
 msgstr "Ulice a číslo"
 
-#: apps/leads/forms.py:110 apps/leads/forms.py:253 apps/leads/forms.py:388
+#: apps/leads/forms.py:111 apps/leads/forms.py:254 apps/leads/forms.py:389
 msgid "Kod pocztowy"
 msgstr "PSČ"
 
-#: apps/leads/forms.py:111 apps/leads/forms.py:254 apps/leads/forms.py:387
+#: apps/leads/forms.py:112 apps/leads/forms.py:255 apps/leads/forms.py:388
 msgid "Miejscowość"
 msgstr "Obec"
 
-#: apps/leads/forms.py:112 apps/leads/forms.py:255 apps/leads/forms.py:332
-#: theme/templates/leads/emails/confirmation_body.txt:15
+#: apps/leads/forms.py:113 apps/leads/forms.py:256 apps/leads/forms.py:333
+#: theme/templates/leads/emails/confirmation_body.txt:23
 msgid "Kraj"
 msgstr "Země"
 
-#: apps/leads/forms.py:113
+#: apps/leads/forms.py:114
 msgid "Marka łodzi"
 msgstr "Značka lodi"
 
-#: apps/leads/forms.py:114 apps/leads/forms.py:258
+#: apps/leads/forms.py:115 apps/leads/forms.py:259
 msgid "Model łodzi"
 msgstr "Model lodi"
 
-#: apps/leads/forms.py:115
-#: theme/templates/leads/emails/confirmation_body.txt:34
+#: apps/leads/forms.py:116
+#: theme/templates/leads/emails/confirmation_body.txt:42
 msgid "Materiał pokładu"
 msgstr "Materiál paluby"
 
-#: apps/leads/forms.py:116 apps/leads/forms.py:259 apps/leads/forms.py:333
+#: apps/leads/forms.py:117 apps/leads/forms.py:260 apps/leads/forms.py:334
 msgid "Uwagi"
 msgstr "Poznámky"
 
-#: apps/leads/forms.py:142
+#: apps/leads/forms.py:143
 msgid "— nie wiem, doradźcie —"
 msgstr "— nevím, poraďte —"
 
-#: apps/leads/forms.py:152
+#: apps/leads/forms.py:153
 #, python-format
 msgid "Możesz dodać maksymalnie %(count)s zdjęć."
 msgstr "Můžete přidat nejvýše %(count)s fotografií."
 
-#: apps/leads/forms.py:163 apps/leads/forms.py:285 apps/leads/forms.py:354
+#: apps/leads/forms.py:164 apps/leads/forms.py:286 apps/leads/forms.py:355
 msgid "Podaj e-mail albo telefon — wystarczy jedno."
 msgstr "Zadejte e-mail nebo telefon — stačí jedno."
 
-#: apps/leads/forms.py:166
+#: apps/leads/forms.py:167
 msgid "Wybierz model łodzi z listy albo wpisz markę i model."
 msgstr "Vyberte model lodi ze seznamu, nebo zadejte značku a model."
 
-#: apps/leads/forms.py:187
+#: apps/leads/forms.py:188
 msgid "Uzupełnij adres albo zostaw wszystkie jego pola puste."
 msgstr "Doplňte adresu, nebo nechte všechna její pole prázdná."
 
-#: apps/leads/forms.py:216
+#: apps/leads/forms.py:217
 msgid "Niepoprawny identyfikator produktu."
 msgstr "Neplatný identifikátor produktu."
 
-#: apps/leads/forms.py:217
-#: theme/templates/leads/emails/confirmation_body.txt:23
+#: apps/leads/forms.py:218
+#: theme/templates/leads/emails/confirmation_body.txt:31
 msgid "Produkt"
 msgstr "Produkt"
 
-#: apps/leads/forms.py:219
-#: theme/templates/leads/emails/confirmation_body.txt:24
+#: apps/leads/forms.py:220
+#: theme/templates/leads/emails/confirmation_body.txt:32
 msgid "Ilość"
 msgstr "Množství"
 
-#: apps/leads/forms.py:256
+#: apps/leads/forms.py:257
 msgid "Nazwa produktu"
 msgstr "Název produktu"
 
-#: apps/leads/forms.py:257
+#: apps/leads/forms.py:258
 msgid "Wariant"
 msgstr "Varianta"
 
-#: apps/leads/forms.py:291
+#: apps/leads/forms.py:292
 msgid "Podaj nazwę produktu."
 msgstr "Zadejte název produktu."
 
-#: apps/leads/forms.py:317 theme/templates/leads/emails/confirmation_body.txt:5
-#: theme/templates/leads/emails/confirmation_body.txt:14
+#: apps/leads/forms.py:318 theme/templates/leads/emails/confirmation_body.txt:5
+#: theme/templates/leads/emails/confirmation_body.txt:22
 msgid "Firma"
 msgstr "Firma"
 
-#: apps/leads/forms.py:369 theme/templates/leads/emails/confirmation_body.txt:6
+#: apps/leads/forms.py:370 theme/templates/leads/emails/confirmation_body.txt:6
 msgid "Kolor arkusza"
 msgstr "Barva archu"
 
-#: apps/leads/forms.py:370 theme/templates/leads/emails/confirmation_body.txt:7
+#: apps/leads/forms.py:371 theme/templates/leads/emails/confirmation_body.txt:7
 msgid "Liczba arkuszy"
 msgstr "Počet archů"
 
-#: apps/leads/forms.py:407
-#: theme/templates/leads/emails/confirmation_body.txt:16
+#: apps/leads/forms.py:408
+#: theme/templates/leads/emails/confirmation_body.txt:24
 msgid "Modele łodzi i ilości w roku"
 msgstr "Modely lodí a roční množství"
+
+#: apps/leads/forms.py:426
+msgid "Wiadomość"
+msgstr "Zpráva"
 
 #: apps/leads/products.py:22
 msgid "Folia na szablony"
@@ -281,13 +286,24 @@ msgid "Dostawa"
 msgstr "Dodání"
 
 #: theme/templates/leads/emails/confirmation_body.txt:11
-#: theme/templates/leads/emails/confirmation_body.txt:20
-#: theme/templates/leads/emails/confirmation_body.txt:29
-#: theme/templates/leads/emails/confirmation_body.txt:39
+#: theme/templates/leads/emails/confirmation_body.txt:19
+#: theme/templates/leads/emails/confirmation_body.txt:28
+#: theme/templates/leads/emails/confirmation_body.txt:37
+#: theme/templates/leads/emails/confirmation_body.txt:47
 msgid "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość."
 msgstr "Chcete své údaje změnit nebo smazat? Odpovězte na tuto zprávu."
 
 #: theme/templates/leads/emails/confirmation_body.txt:12
+msgid ""
+"dziękujemy za wiadomość. Przeczytamy ją i odezwiemy się najszybciej, jak to "
+"możliwe."
+msgstr "děkujeme za zprávu. Přečteme si ji a ozveme se co nejdříve."
+
+#: theme/templates/leads/emails/confirmation_body.txt:14
+msgid "Twoja wiadomość"
+msgstr "Vaše zpráva"
+
+#: theme/templates/leads/emails/confirmation_body.txt:20
 msgid ""
 "dziękujemy za zapytanie stoczni. Sprawdzimy dane i odezwiemy się w sprawie "
 "współpracy."
@@ -295,8 +311,8 @@ msgstr ""
 "děkujeme za poptávku lodenice. Zkontrolujeme údaje a ozveme se ohledně "
 "spolupráce."
 
-#: theme/templates/leads/emails/confirmation_body.txt:19
-#: theme/templates/leads/emails/confirmation_body.txt:38
+#: theme/templates/leads/emails/confirmation_body.txt:27
+#: theme/templates/leads/emails/confirmation_body.txt:46
 msgid ""
 "Masz rysunki albo więcej zdjęć pokładu? Odpowiedz na tę wiadomość i dołącz "
 "je — projekt przygotujemy szybciej."
@@ -304,7 +320,7 @@ msgstr ""
 "Máte výkresy nebo další fotografie paluby? Odpovězte na tuto zprávu a "
 "přiložte je — návrh připravíme rychleji."
 
-#: theme/templates/leads/emails/confirmation_body.txt:21
+#: theme/templates/leads/emails/confirmation_body.txt:29
 msgid ""
 "dziękujemy za zamówienie produktu. Sprawdzimy dane i odezwiemy się w sprawie "
 "zamówienia."
@@ -312,16 +328,16 @@ msgstr ""
 "děkujeme za objednávku produktu. Údaje zkontrolujeme a ozveme se vám  "
 "ohledně objednávky."
 
-#: theme/templates/leads/emails/confirmation_body.txt:25
-#: theme/templates/leads/emails/confirmation_body.txt:32
+#: theme/templates/leads/emails/confirmation_body.txt:33
+#: theme/templates/leads/emails/confirmation_body.txt:40
 msgid "Łódź"
 msgstr "Loď"
 
-#: theme/templates/leads/emails/confirmation_body.txt:26
+#: theme/templates/leads/emails/confirmation_body.txt:34
 msgid "Adres dostawy"
 msgstr "Doručovací adresa"
 
-#: theme/templates/leads/emails/confirmation_body.txt:30
+#: theme/templates/leads/emails/confirmation_body.txt:38
 msgid ""
 "dziękujemy za zapytanie o wycenę pokładu. Sprawdzimy dane i odezwiemy się w "
 "sprawie wyceny."
@@ -329,27 +345,31 @@ msgstr ""
 "děkujeme za poptávku cenové nabídky na palubu. Údaje zkontrolujeme a ozveme "
 "se vám ohledně nabídky."
 
-#: theme/templates/leads/emails/confirmation_body.txt:30
+#: theme/templates/leads/emails/confirmation_body.txt:38
 msgid ""
 "dziękujemy za zgłoszenie skanowania łodzi. Odezwiemy się, żeby ustalić "
 "termin."
 msgstr "děkujeme za žádost o skenování lodi. Ozveme se vám a domluvíme termín."
 
-#: theme/templates/leads/emails/confirmation_body.txt:33
+#: theme/templates/leads/emails/confirmation_body.txt:41
 msgid "Wybrany pokład"
 msgstr "Vybraná paluba"
 
-#: theme/templates/leads/emails/confirmation_body.txt:35
+#: theme/templates/leads/emails/confirmation_body.txt:43
 msgid "Adres"
 msgstr "Adresa"
 
-#: theme/templates/leads/emails/confirmation_body.txt:42
+#: theme/templates/leads/emails/confirmation_body.txt:50
 msgid "Zespół VENDECK"
 msgstr "Tým VENDECK"
 
 #: theme/templates/leads/emails/confirmation_subject.txt:1
 msgid "Potwierdzenie zapytania o arkusze pianki"
 msgstr "Potvrzení poptávky pěnových archů"
+
+#: theme/templates/leads/emails/confirmation_subject.txt:1
+msgid "Potwierdzenie otrzymania wiadomości"
+msgstr "Potvrzení přijetí zprávy"
 
 #: theme/templates/leads/emails/confirmation_subject.txt:1
 msgid "Potwierdzenie zapytania stoczni"

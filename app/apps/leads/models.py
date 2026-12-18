@@ -33,6 +33,7 @@ class ScanLead(TimeStampedModel):
         GENERAL = "general", "Ogólne (wycena, skanowanie, zamówienie)"
         SHEETS = "sheets", "Arkusze pianki"
         SHIPYARD = "shipyard", "Stocznia"
+        CONTACT = "contact", "Kontakt (wiadomość)"
 
     class LocationSource(models.TextChoices):
         NONE = "none", "Brak"

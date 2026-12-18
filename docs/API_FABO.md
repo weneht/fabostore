@@ -275,7 +275,7 @@ klient wysyła formularz
 - Status `rejected` nadaje ręcznie admin fabostore (np. spam). Takie leady nie są zwracane przy domyślnym `status=new`.
 - Rodzaj leada (`kind`) wynika z wypełnienia formularza, klient go nie wybiera: pole `product` → `order` (zamówienie produktu), adres **lub** pinezka/GPS → `scan`, brak obu → `quote` (samo zapytanie o wycenę). Formularz działa w PL, EN, DE i CS; skanowanie poza Polską nie jest aktywnie komunikowane, ale lead `scan` może przyjść z dowolnego kraju (`country`).
 
-- **Temat zgłoszenia (`topic`) — planowane, niewdrożone (T084–T088).** `kind` mówi, na jakim etapie jest zgłoszenie (skanowanie, wycena, zamówienie), a `topic` — czego dotyczy: `general` (dotychczasowe wyceny i skanowania, także `order`), `sheets` (arkusze pianki), `shipyard` (stocznia). `sheets` i `shipyard` mają `kind: quote`. Dla nich pola adresu to adres **dostawy** (nie łodzi), nazwa klienta w fabo powinna pochodzić z `company_name`, a lokalizacja (`latitude`, `longitude`, `location_source`) jest pusta.
+- **Temat zgłoszenia (`topic`) — planowane, niewdrożone (T084–T088).** `kind` mówi, na jakim etapie jest zgłoszenie (skanowanie, wycena, zamówienie), a `topic` — czego dotyczy: `general` (dotychczasowe wyceny i skanowania, także `order`), `sheets` (arkusze pianki), `shipyard` (stocznia), `contact` (zwykła wiadomość z formularza kontaktowego; wdrożone w kodzie fabostore, T095). `sheets`, `shipyard` i `contact` mają `kind: quote`. Dla nich pola adresu to adres **dostawy** (nie łodzi), nazwa klienta w fabo powinna pochodzić z `company_name`, a lokalizacja (`latitude`, `longitude`, `location_source`) jest pusta. Dla `contact` nie ma łodzi, adresu, firmy ani zdjęć; treść wiadomości jest w `notes`, a wymagane jest imię i nazwisko oraz e-mail lub telefon.
 
 ### 3.2 Lista leadów
 
@@ -360,7 +360,7 @@ Pola leada:
 | `product_name` | string ≤120 | **Wdrożone w kodzie fabostore (T091), niewdrożone na produkcji; czeka na fabo (REQ-W053).** Nazwa produktu po polsku z zamówienia (dla historycznych — nazwa z fabostore); do wyświetlania zamiast listy wyboru |
 | `product_variant` | string ≤120 | **Wdrożone w kodzie fabostore (T091), niewdrożone na produkcji; czeka na fabo (REQ-W053).** Wybrany wariant (długość, wymiar); puste, gdy produkt nie ma wariantów |
 | `quantity` | int \| null | ilość zamawianego produktu (`kind: order`) albo liczba arkuszy (`topic: sheets`, planowane) |
-| `topic` | `general` \| `sheets` \| `shipyard` | **planowane.** Temat zgłoszenia; fabo, które go nie zna, ignoruje pole i czyta `notes` (podsumowanie) |
+| `topic` | `general` \| `sheets` \| `shipyard` \| `contact` | **planowane.** Temat zgłoszenia; fabo, które go nie zna, ignoruje pole i czyta `notes` (podsumowanie) |
 | `company_name` | string ≤120 | **planowane.** Firma (`sheets`, `shipyard`); w `general` puste |
 | `sheet_color` | string ≤80 | **planowane.** Połączenie kolorów arkusza (np. `52/01`) albo `advise` (doradźcie); tylko `sheets` |
 | `boat_models` | string ≤2000 | **planowane.** Modele i ilości w roku; tylko `shipyard` |

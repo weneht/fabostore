@@ -9,6 +9,9 @@ Kolor: {{ lead.sheet_color_label|default:"doradźcie" }}
 Liczba arkuszy: {{ lead.quantity }}
 Dostawa: {{ lead.address_label|default:lead.country }}
 Uwagi: {{ lead.notes|default:"—" }}
+{% elif lead.topic == "contact" %}Temat: kontakt (wiadomość)
+Wiadomość:
+{{ lead.notes }}
 {% elif lead.topic == "shipyard" %}Temat: stocznia
 Firma: {{ lead.company_name }}
 Kraj: {{ lead.country }}

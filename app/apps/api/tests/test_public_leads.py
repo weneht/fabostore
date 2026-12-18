@@ -60,9 +60,11 @@ def test_config(client):
     assert [m["slug"] for m in data["materials"]][0] == "vendeck"
     assert data["map"]["tile_url"]
     topics = {t["slug"]: t for t in data["topics"]}
-    assert set(topics) == {"general", "sheets", "shipyard"}
+    assert set(topics) == {"general", "sheets", "shipyard", "contact"}
     assert {"company_name", "sheet_color", "quantity", "country"} <= set(topics["sheets"]["required"])
     assert {"company_name", "boat_models", "country"} <= set(topics["shipyard"]["required"])
+    assert {"notes", "full_name"} <= set(topics["contact"]["required"])
+    assert "company_name" not in topics["contact"]["required"] + topics["contact"]["optional"]
     assert "website" not in topics["sheets"]["required"] + topics["sheets"]["optional"]
 
 
@@ -307,6 +309,50 @@ def test_shipyard_lead(client, on_commit):
 def test_shipyard_requires_boat_models(client):
     data = _sheets(topic="shipyard")
     assert "boat_models" in _post(client, data).json()
+
+
+def _contact(**extra):
+    data = _sheets(topic="contact", notes="Dzień dobry, proszę o kontakt w sprawie pokładu.")
+    for key in ("company_name", "sheet_color", "quantity", "country", "city", "postal_code"):
+        data.pop(key, None)
+    return {**data, **extra}
+
+
+def test_contact_lead(client, settings, on_commit):
+    settings.LEAD_NOTIFY_EMAILS = ["biuro@example.com"]
+    with on_commit():
+        response = _post(client, _contact(street="Morska 5", boat_model_name="X", company_name="Firma"))
+    assert response.status_code == 201, response.content
+    assert response.json() == {"ok": True, "kind": "quote", "topic": "contact", "has_email": True}
+    lead = ScanLead.objects.get()
+    assert lead.topic == "contact" and lead.kind == "quote"
+    # treść wiadomości w notes, bez doklejonego podsumowania; pola spoza kontraktu ignorowane
+    assert lead.notes == "Dzień dobry, proszę o kontakt w sprawie pokładu."
+    assert not lead.street and not lead.boat_model_name and not lead.company_name and not lead.country
+    client_mail = next(m for m in mail.outbox if m.to[0] == "jan@example.com")
+    assert "wiadomości" in client_mail.subject and "proszę o kontakt" in client_mail.body
+    notify = next(m for m in mail.outbox if m.to[0] == "biuro@example.com")
+    assert "kontaktowego" in notify.subject and "proszę o kontakt" in notify.body
+
+
+def test_contact_english_mail(client, on_commit):
+    with on_commit():
+        response = _post(client, _contact(notes="Hello, please call me."), lang="en")
+    assert response.status_code == 201
+    assert "your message" in mail.outbox[0].subject.lower() and "Your message" in mail.outbox[0].body
+
+
+@pytest.mark.parametrize("missing", ["notes", "full_name", "consent_rodo"])
+def test_contact_requires_fields(client, missing):
+    response = _post(client, _contact(**{missing: ""}))
+    assert response.status_code == 400 and missing in response.json()
+    assert not ScanLead.objects.exists()
+
+
+def test_contact_requires_email_or_phone_and_limits_notes(client):
+    assert "email" in _post(client, _contact(email="")).json()
+    assert _post(client, _contact(email="", phone="600100200")).status_code == 201
+    assert "notes" in _post(client, _contact(notes="x" * 2001)).json()
 
 
 def test_unknown_topic(client):

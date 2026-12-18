@@ -46,7 +46,7 @@ Przepływ na stronie: przy wyświetleniu formularza `GET leads/config/` (token +
 - `materials` — wybór materiału (`material`), VENDECK pierwszy; pusta wartość = „doradźcie”.
 - `products` — produkty do zamówienia (`product`): `slug`, `name` (w języku `lang`), `asks_boat` (tylko folia na szablony: formularz pokazuje opcjonalny „Model łodzi”). Aktualnie: `template-foil`, `primer-3m`, `solve`, `flat-fenders` (produkty historyczne). **Wdrożone w kodzie (T091), niewdrożone na produkcji:** lista nie jest już zamknięta — strona może zamawiać dowolny produkt ze swojego `products.yaml` (patrz „Zamówienie produktu”); `products` w `config` zawiera tylko produkty historyczne.
 - `map.attribution` zawiera HTML (link OSM).
-- `topics` — tematy formularza: `[{"slug": "general"}, {"slug": "sheets", "required": [...], "optional": [...]}, {"slug": "shipyard", …}]`. Listy pól pochodzą z formularzy serwera (bez honeypota `website`; „e-mail lub telefon” to osobna reguła). Strona pokazuje tylko sekcje danego tematu; `general` ma pola z opisu niżej.
+- `topics` — tematy formularza: `[{"slug": "general"}, {"slug": "sheets", "required": [...], "optional": [...]}, {"slug": "shipyard", …}, {"slug": "contact", …}]`. Listy pól pochodzą z formularzy serwera (bez honeypota `website`; „e-mail lub telefon” to osobna reguła). Strona pokazuje tylko sekcje danego tematu; `general` ma pola z opisu niżej.
 
 ### `POST leads/?lang=…` (multipart)
 
@@ -72,7 +72,7 @@ Jeden endpoint, dwa formularze: **skanowanie/wycena** (tabela niżej) i **zamów
 
 Język leada (e-mail potwierdzający) = `lang`.
 
-> **Wdrożone w kodzie fabostore, niewdrożone na produkcji (T085; czeka na fabo i deploy; T084–T088; plan: `06_strona-www/2026-12-17_strona_plan-formularz-kontekstowy.md` w repo marki).** Nieznany `topic` → `400 {"topic": [...]}`. Zgłoszenie dostaje opcjonalne pole `topic` (`general` domyślnie, `sheets`, `shipyard`). `kind` zostaje etapem procesu, `topic` mówi, czego dotyczy zapytanie. Bez `topic` (albo `general`) formularz działa jak dotąd; `product` nadal wygrywa i daje `kind: order`.
+> **Wdrożone w kodzie fabostore, niewdrożone na produkcji (T085; czeka na fabo i deploy; T084–T088; plan: `06_strona-www/2026-12-17_strona_plan-formularz-kontekstowy.md` w repo marki).** Nieznany `topic` → `400 {"topic": [...]}`. Zgłoszenie dostaje opcjonalne pole `topic` (`general` domyślnie, `sheets`, `shipyard`, `contact`). `kind` zostaje etapem procesu, `topic` mówi, czego dotyczy zapytanie. Bez `topic` (albo `general`) formularz działa jak dotąd; `product` nadal wygrywa i daje `kind: order`.
 
 **Temat `sheets` (arkusze pianki)** — walidowany osobnym formularzem, `kind: quote`. Bez łodzi, materiału, mapy i zdjęć. Adres jest adresem **dostawy** i nie zmienia `kind` na `scan`.
 
@@ -101,6 +101,17 @@ Język leada (e-mail potwierdzający) = `lang`.
 | `drawings` | — | pliki DXF/DWG/PDF **nie są przyjmowane w etapie 1** (decyzja 2026-12-17); stocznia opisuje modele tekstem, rysunki wysyła mailem po pierwszym kontakcie |
 | `notes` | — | uwagi |
 
+**Temat `contact` (formularz kontaktowy ze strony Kontakt)** — **wdrożone w kodzie fabostore (T095), niewdrożone na produkcji; czeka na fabo (T096) i deploy (T098).** `kind: quote`. Zwykła wiadomość: bez łodzi, materiału, firmy, adresu, mapy i zdjęć. Treść wiadomości trafia do `notes` (osobnego pola nie ma). Maile jak przy pozostałych tematach (potwierdzenie dla klienta, powiadomienie dla zespołu).
+
+| Pole | Wymagane | Opis |
+|---|---|---|
+| `form_token`, `website`, `full_name`, `consent_rodo` | jak wyżej | |
+| `topic` | tak | `contact` |
+| `email`, `phone` | jedno z nich | |
+| `notes` | tak | treść wiadomości (wymagana, w odróżnieniu od innych tematów); do 2000 znaków |
+
+Pola spoza tabeli (łódź, adres, `company_name`, `quantity`, `photos` itd.) są ignorowane.
+
 Zgodność wstecz: dla `sheets` i `shipyard` serwer dopisuje do `notes` czytelne podsumowanie (firma, kolor, ilość, dostawa albo modele), żeby fabo bez obsługi nowych pól nie straciło danych po `ack`.
 
 **Zamówienie produktu** (od 2026-12-17): gdy wysyłasz pole `product`, lead jest walidowany osobnym formularzem i ma `kind: order`. Bez łodzi, mapy, zdjęć i materiału.
@@ -123,7 +134,7 @@ Serwer nie sprawdza, czy produkt spoza `products` istnieje: źródłem prawdy o 
 
 | Kod | Treść | Znaczenie |
 |---|---|---|
-| `201` | `{"ok": true, "kind": "scan" \| "quote" \| "order", "topic": "general" \| "sheets" \| "shipyard", "has_email": true}` (`topic` — planowane) | przyjęte (także cicho odrzucony bot — patrz niżej) |
+| `201` | `{"ok": true, "kind": "scan" \| "quote" \| "order", "topic": "general" \| "sheets" \| "shipyard" \| "contact", "has_email": true}` (`topic` — planowane) | przyjęte (także cicho odrzucony bot — patrz niżej) |
 | `400` | `{"pole": ["komunikat"], "non_field_errors": [...]}` | błędy pól w języku `lang`; `form_token` → odśwież token |
 | `403` | `{"detail": "…"}` | brak lub niedozwolony nagłówek `Origin` |
 | `429` | `{"detail": "…"}` + `Retry-After` | limit z IP (`LEAD_RATE_LIMIT_COUNT` na `LEAD_RATE_LIMIT_WINDOW_SECONDS`) albo limit globalny (`LEAD_GLOBAL_LIMIT_PER_HOUR`); albo ogólny limit API (`PUBLIC_API_THROTTLE_RATE`) |
