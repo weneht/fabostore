@@ -2,7 +2,7 @@
 
 Instrukcja pierwszego wdrożenia produkcyjnego na **VPS OVH, na którym już działają inne aplikacje** (portal Portowej, wędzarnia) za wspólnym Caddy. fabostore jest kolejną aplikacją: tylko dopisujemy, nie ruszamy istniejącej konfiguracji (SSH tylko przez Tailscale, ufw, Docker, aktualizacje systemu — już są). Konfiguracja po stronie fabo: [WDROZENIE_FABO.md](WDROZENIE_FABO.md).
 
-Zbiorczy plan wdrożenia (fabostore + fabo + strona), podział ról i statusy: repo marki, `09_wdrozenie/instrukcja.md`.
+Zbiorczy plan wdrożenia (fabostore + fabo + strona), podział ról i statusy: repo marki, `99_archiwum/09_wdrozenie-2026-12/instrukcja.md` (zarchiwizowane 2026-12-18 po udanym wdrożeniu).
 
 Stan: 2026-12-15 (Caddy zamiast nginx i certbota; wcześniejsza wersja zakładała czysty serwer).
 
