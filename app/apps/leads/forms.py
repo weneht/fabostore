@@ -207,7 +207,9 @@ class ScanLeadForm(forms.ModelForm):
 
 
 class ProductOrderForm(forms.ModelForm):
-    """Formularz publiczny „Zamów produkt” (folia, primer, odbijacze…): bez łodzi, mapy i zdjęć.
+    """Formularz publiczny „Zamów produkt” (folia, primer, odbijacze…): bez łodzi, mapy i materiału.
+
+    Rysunek, szkic lub zdjęcie (`photos`) są opcjonalne.
 
     Adres dostawy jest wymagany w całości. Model łodzi jest opcjonalny i tylko przy foli na szablony.
     """
@@ -226,6 +228,12 @@ class ProductOrderForm(forms.ModelForm):
     consent_rodo = forms.BooleanField(
         required=True,
         label=_("Wyrażam zgodę na przetwarzanie moich danych w celu obsługi zgłoszenia."),
+    )
+    # Rysunek, szkic albo zdjęcie (opcjonalnie) — ta sama obsługa i limity co zdjęcia łodzi
+    photos = MultipleImageField(
+        required=False,
+        label=_("Rysunek lub zdjęcie"),
+        help_text=_("Do %(count)s plików: rysunek, szkic lub zdjęcie.") % {"count": settings.LEAD_MAX_PHOTOS},
     )
     # Honeypot — pole niewidoczne dla ludzi; boty je wypełniają
     website = forms.CharField(required=False, widget=forms.TextInput(attrs={"tabindex": "-1", "autocomplete": "off"}))
@@ -279,6 +287,8 @@ class ProductOrderForm(forms.ModelForm):
     @property
     def is_spam(self) -> bool:
         return bool(self.data.get("website"))
+
+    clean_photos = ScanLeadForm.clean_photos
 
     def clean(self):
         cleaned = super().clean()

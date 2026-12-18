@@ -114,7 +114,7 @@ Pola spoza tabeli (łódź, adres, `company_name`, `quantity`, `photos` itd.) s�
 
 Zgodność wstecz: dla `sheets` i `shipyard` serwer dopisuje do `notes` czytelne podsumowanie (firma, kolor, ilość, dostawa albo modele), żeby fabo bez obsługi nowych pól nie straciło danych po `ack`.
 
-**Zamówienie produktu** (od 2026-12-17): gdy wysyłasz pole `product`, lead jest walidowany osobnym formularzem i ma `kind: order`. Bez łodzi, mapy, zdjęć i materiału.
+**Zamówienie produktu** (od 2026-12-17): gdy wysyłasz pole `product`, lead jest walidowany osobnym formularzem i ma `kind: order`. Bez łodzi, mapy i materiału. Rysunek, szkic lub zdjęcie (`photos`) są opcjonalne, z tymi samymi limitami co przy zdjęciach łodzi (`max_photos`, `max_photo_mb`, format sprawdzany po zawartości).
 
 | Pole | Wymagane | Opis |
 |---|---|---|

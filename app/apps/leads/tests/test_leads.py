@@ -280,6 +280,26 @@ def test_product_order_custom_product_with_variant(client, settings, on_commit):
     assert "Produkt: Miarka na ryby z pianki — długość 50 cm" in team_mail.body
 
 
+def test_product_order_accepts_drawing_photos(client, image_file, on_commit):
+    """Zamówienie produktu przyjmuje rysunek lub zdjęcie (opcjonalnie) z tymi samymi limitami co zdjęcia łodzi."""
+    data = _order(
+        product="boat-mat", product_name="Mata do łodzi", photos=[image_file("rysunek.jpg"), image_file("b.png")]
+    )
+    with on_commit():
+        response = _post(client, data)
+    assert response.status_code == 201, response.content
+    lead = ScanLead.objects.get()
+    assert lead.kind == ScanLead.Kind.ORDER
+    assert lead.photos.count() == 2 and lead.photos_ready_at
+
+
+def test_product_order_too_many_photos(client, image_file, settings):
+    settings.LEAD_MAX_PHOTOS = 1
+    response = _post(client, _order(photos=[image_file("a.jpg"), image_file("b.png")]))
+    assert response.status_code == 400 and "photos" in response.json()
+    assert not ScanLead.objects.exists()
+
+
 def test_product_order_legacy_product_keeps_own_name(client):
     """Historyczny produkt: nazwę zna serwer, bez wpisu w notes; nazwa z żądania ignorowana."""
     _post(client, _order(product="primer-3m", product_name="Cokolwiek", notes=""))
