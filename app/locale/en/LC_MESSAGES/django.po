@@ -272,12 +272,12 @@ msgstr "Invalid product identifier."
 
 #: apps/leads/forms.py:235
 msgid "Rysunek lub zdjęcie"
-msgstr ""
+msgstr "Drawing or photo"
 
 #: apps/leads/forms.py:236
 #, python-format
 msgid "Do %(count)s plików: rysunek, szkic lub zdjęcie."
-msgstr ""
+msgstr "Up to %(count)s files: drawing, sketch or photo."
 
 #: apps/leads/forms.py:265
 msgid "Nazwa produktu"

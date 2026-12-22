@@ -275,12 +275,12 @@ msgstr "Ungültige Produktkennung."
 
 #: apps/leads/forms.py:235
 msgid "Rysunek lub zdjęcie"
-msgstr ""
+msgstr "Zeichnung oder Foto"
 
 #: apps/leads/forms.py:236
 #, python-format
 msgid "Do %(count)s plików: rysunek, szkic lub zdjęcie."
-msgstr ""
+msgstr "Bis zu %(count)s Dateien: Zeichnung, Skizze oder Foto."
 
 #: apps/leads/forms.py:265
 msgid "Nazwa produktu"

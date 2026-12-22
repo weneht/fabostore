@@ -268,12 +268,12 @@ msgstr "Neplatný identifikátor produktu."
 
 #: apps/leads/forms.py:235
 msgid "Rysunek lub zdjęcie"
-msgstr ""
+msgstr "Výkres nebo fotografie"
 
 #: apps/leads/forms.py:236
 #, python-format
 msgid "Do %(count)s plików: rysunek, szkic lub zdjęcie."
-msgstr ""
+msgstr "Až %(count)s souborů: výkres, náčrt nebo fotografie."
 
 #: apps/leads/forms.py:265
 msgid "Nazwa produktu"
