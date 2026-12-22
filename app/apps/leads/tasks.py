@@ -2,13 +2,12 @@ import logging
 
 from celery import shared_task
 from django.conf import settings
-from django.core.mail import EmailMessage, send_mail
 from django.db import transaction
-from django.template.loader import render_to_string
 from django.utils import timezone, translation
 
 from common.images import normalize_image
 
+from .emails import send_confirmation, send_limit_alert, send_notification
 from .models import ScanLead
 
 logger = logging.getLogger("apps.leads")
@@ -45,21 +44,12 @@ def send_lead_emails(lead_id: int) -> None:
     lead = ScanLead.objects.filter(pk=lead_id).select_related("boat_model__brand", "deck").first()
     if lead is None:
         return
-    context = {"lead": lead, "site_url": settings.SITE_URL}
     if lead.email:
-        # Imię w powitaniu tylko tam, gdzie nie wymaga wołacza (EN, DE); po polsku i czesku samo „Dzień dobry,”
-        context["greeting_name"] = lead.first_name if lead.language in ("en", "de") else ""
         with translation.override(lead.language):
-            subject = render_to_string("leads/emails/confirmation_subject.txt", context).strip()
-            body = render_to_string("leads/emails/confirmation_body.txt", context)
-        # Mail prosi o odpowiedź przy zmianie danych — odpowiedzi trafiają do obsługi, nie na no-reply
-        EmailMessage(subject, body, settings.DEFAULT_FROM_EMAIL, [lead.email], reply_to=settings.LEAD_REPLY_TO).send()
-
+            send_confirmation(lead)
     if settings.LEAD_NOTIFY_EMAILS:
         with translation.override("pl"):
-            subject = render_to_string("leads/emails/notify_subject.txt", context).strip()
-            body = render_to_string("leads/emails/notify_body.txt", context)
-        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, settings.LEAD_NOTIFY_EMAILS)
+            send_notification(lead)
 
 
 @shared_task
@@ -73,12 +63,6 @@ def purge_expired_leads_task() -> int:
 @shared_task(autoretry_for=(OSError,), retry_backoff=True, max_retries=5)
 def send_global_limit_alert(limit: int) -> None:
     """Powiadomienie zespołu: przekroczony globalny limit zgłoszeń (możliwy atak spamowy)."""
-    if not settings.LEAD_NOTIFY_EMAILS:
-        return
-    send_mail(
-        "Formularz leadów: przekroczony limit zgłoszeń",
-        f"W bieżącej godzinie przyszło ponad {limit} zgłoszeń. Kolejne są odrzucane (429) do końca godziny.\n"
-        "Sprawdź leady w adminie fabostore — możliwy spam. Limit: LEAD_GLOBAL_LIMIT_PER_HOUR.",
-        settings.DEFAULT_FROM_EMAIL,
-        settings.LEAD_NOTIFY_EMAILS,
-    )
+    if settings.LEAD_NOTIFY_EMAILS:
+        with translation.override("pl"):
+            send_limit_alert(limit)

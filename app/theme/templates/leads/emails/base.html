@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light only">
+  <title>{{ subject }}</title>
+  <style>
+    a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
+    @media (max-width: 520px) {
+      .wrap { padding: 28px 22px 36px !important; }
+      .headline { font-size: 36px !important; line-height: 38px !important; }
+      .main-value { font-size: 28px !important; line-height: 32px !important; }
+      .label { width: 92px !important; }
+    }
+  </style>
+</head>
+{# Style inline i układ na tabelach: wymóg programów pocztowych. Kolory z design-tokens.json repo marki. #}
+<body style="margin:0;padding:0;background:#FFFFFF;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;">{% block preheader %}{% endblock %}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;"><tr>
+<td class="wrap" align="left" style="padding:44px 32px 48px;font-family:'Inter Tight',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#0F3452;overflow-wrap:anywhere;">
+  <a href="{{ brand.site_url }}"><img src="cid:{{ logo_cid }}" width="188" height="44" alt="VENDECK" style="display:block;border:0;"></a>
+  {% block content %}{% endblock %}
+</td></tr></table>
+</td></tr></table>
+</body>
+</html>

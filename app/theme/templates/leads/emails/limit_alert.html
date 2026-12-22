@@ -1,0 +1,8 @@
+{% extends "leads/emails/base.html" %}
+{% block preheader %}Kolejne zgłoszenia są odrzucane do końca godziny.{% endblock %}
+{% block content %}
+<h1 class="headline" style="margin:48px 0 0;font-size:42px;line-height:44px;font-weight:500;letter-spacing:-0.04em;color:#0F3452;">Przekroczony limit zgłoszeń</h1>
+<p style="margin:22px 0 0;font-size:21px;line-height:30px;color:#0F3452;">W bieżącej godzinie przyszło <strong style="font-weight:600;">ponad {{ limit }} zgłoszeń</strong>. Kolejne są odrzucane (429) do końca godziny.</p>
+<p style="margin:24px 0 0;font-size:17px;line-height:27px;color:#0F3452;">Sprawdź leady w adminie fabostore — możliwy spam.</p>
+<p style="margin:28px 0 0;font-size:14px;line-height:22px;color:#577186;">Limit: LEAD_GLOBAL_LIMIT_PER_HOUR</p>
+{% endblock %}

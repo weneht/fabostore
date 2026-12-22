@@ -1,0 +1,20 @@
+{% extends "leads/emails/base.html" %}{% load i18n %}
+{% block preheader %}{{ next_step }}{% endblock %}
+{% block content %}
+<p style="margin:52px 0 14px;font-size:17px;line-height:24px;color:#577186;">{% if greeting_name %}{% blocktranslate with name=greeting_name %}Dzień dobry {{ name }},{% endblocktranslate %}{% else %}{% translate "Dzień dobry," %}{% endif %}</p>
+<h1 class="headline" style="margin:0;font-size:46px;line-height:47px;font-weight:500;letter-spacing:-0.04em;color:#0F3452;">{{ headline|capfirst }}</h1>
+<p style="margin:22px 0 0;font-size:21px;line-height:30px;color:#0F3452;">{{ next_step_html }}</p>
+{% if message %}{% translate "Twoja wiadomość" as message_label %}{% include "leads/emails/_message.html" with label=message_label %}{% endif %}
+{% include "leads/emails/_rows.html" %}
+{% if ask_for_files %}
+<h2 style="margin:48px 0 10px;font-size:24px;line-height:29px;font-weight:600;letter-spacing:-0.02em;color:#0F3452;">{% translate "Masz rysunki albo więcej zdjęć pokładu?" %}</h2>
+<p style="margin:0;font-size:17px;line-height:27px;color:#0F3452;">{{ files_hint_html }}</p>
+{% endif %}
+<p style="margin:28px 0 0;font-size:14px;line-height:22px;color:#577186;">{% translate "Chcesz zmienić dane albo usunąć zgłoszenie? Odpowiedz na tę wiadomość." %}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:48px;"><tr>
+<td style="border-top:2px solid #0F3452;padding-top:22px;font-family:'Inter Tight',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#0F3452;">
+<p style="margin:0 0 10px;font-size:17px;line-height:24px;font-weight:600;">{% translate "Zespół VENDECK" %}</p>
+<p style="margin:0;font-size:21px;line-height:32px;letter-spacing:-0.01em;"><a href="{{ brand_phone_url }}" style="color:#0F3452;text-decoration:none;">{{ brand.phone }}</a><br><a href="{{ contact_email_url }}" style="color:#0F3452;text-decoration:none;">{{ contact_email }}</a></p>
+<p style="margin:22px 0 0;font-size:13px;line-height:20px;color:#577186;">{{ brand.company }}<br><a href="{{ brand.site_url }}" style="color:#577186;">vendeck.com</a></p>
+</td></tr></table>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "leads/emails/base.html" %}
+{% block preheader %}{{ rows.0.label }}: {{ rows.0.value }}{% endblock %}
+{% block content %}
+<p style="margin:44px 0 12px;font-size:15px;line-height:22px;color:#577186;">Nowy lead: <strong style="font-weight:600;color:#0F3452;">{{ lead.get_kind_display|lower }}</strong><br>{{ lead.created_at|date:"Y-m-d H:i" }}, język: {{ lead.language }}</p>
+<h1 class="headline" style="margin:0;font-size:42px;line-height:44px;font-weight:500;letter-spacing:-0.04em;color:#0F3452;">{{ lead.full_name }}</h1>
+<p style="margin:16px 0 0;font-size:21px;line-height:34px;color:#0F3452;">{% if lead.phone %}<a href="{{ phone_url }}" style="color:#0F3452;font-weight:600;text-decoration:none;">{{ lead.phone }}</a>{% else %}<span style="font-size:15px;color:#577186;">Telefon: nie podano</span>{% endif %}<br>{% if lead.email %}<a href="{{ email_url }}" style="color:#0F3452;text-decoration:underline;text-decoration-color:#5CC3F0;text-underline-offset:4px;">{{ lead.email }}</a>{% else %}<span style="font-size:15px;color:#577186;">E-mail: nie podano</span>{% endif %}</p>
+{% include "leads/emails/_rows.html" %}
+{% if message %}{% include "leads/emails/_message.html" with label=message_label %}{% endif %}
+<p style="margin:48px 0 0;padding-top:18px;border-top:2px solid #0F3452;font-size:13px;line-height:20px;color:#577186;">Lead trafi do fabo (API) — po potwierdzonym pobraniu zostanie usunięty z fabostore.</p>
+{% endblock %}

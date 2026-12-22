@@ -9,6 +9,7 @@ Backend vendeck.com: API dla fabo (klucz), API buildu strony (klucz, tylko katal
 - Katalog (marki, modele, pokłady, grafiki) jest tylko do odczytu w fabostore — źródłem prawdy jest fabo (API `PUT`/`DELETE`). W adminie edytowalna jest tylko publikacja.
 - Pola tłumaczone (django-modeltranslation): `BoatModel.description`, `Deck.name`, `Deck.description`. Brak EN → PL.
 - Teksty dla klienta (błędy walidacji API, maile) przez `gettext`/`{% translate %}`; po zmianach `makemessages` + uzupełnienie `locale/en` (i form mnogich w `locale/pl`). Język w publicznym API z `?lang=`.
+- Maile o leadach (`apps/leads/emails.py`): zawsze HTML + plain text z tych samych danych (`Row`), szablony `theme/templates/leads/emails/`. Style tylko inline, układ na tabelach, kolory z tokenów repo marki, logo osadzone przez cid (`theme/email/logo.png`). `*tekst*` w msgid = wyróżnienie, tłumaczenie musi zachować gwiazdki.
 - Zdjęcia leadów są prywatne (`STORAGES["private"]`), serwowane przez `common.media.serve_private_file` (API dla fabo i podgląd w adminie).
 - Taski Celery uruchamiane przez `transaction.on_commit`; w testach fixture `on_commit`.
 - Komentarze i commity po polsku; nazwy w kodzie po angielsku.

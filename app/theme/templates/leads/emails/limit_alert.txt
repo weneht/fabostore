@@ -1,0 +1,2 @@
+W bieżącej godzinie przyszło ponad {{ limit }} zgłoszeń. Kolejne są odrzucane (429) do końca godziny.
+Sprawdź leady w adminie fabostore — możliwy spam. Limit: LEAD_GLOBAL_LIMIT_PER_HOUR.
