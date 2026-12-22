@@ -106,6 +106,12 @@ class Deck(TimeStampedModel):
         return [img for img in self._images() if img.kind == DeckImage.Kind.REALIZATION]
 
     @property
+    def color_maps(self) -> list:
+        """Mapy kolorów wzorów, które ma któryś z opublikowanych wariantów."""
+        patterns = {variant.pattern for variant in self._variants()}
+        return [img for img in self._images() if img.kind == DeckImage.Kind.COLOR_MAP and img.pattern in patterns]
+
+    @property
     def deck_brand_labels(self) -> list[str]:
         """Marki pokładu z opublikowanych wariantów (filtr „Marka pokładu”)."""
         return sorted({variant.get_deck_brand_display() for variant in self._variants()})
@@ -175,6 +181,7 @@ class DeckImage(TimeStampedModel):
     class Kind(models.TextChoices):
         PATTERN_RENDER = "pattern_render", "Grafika wzoru"
         REALIZATION = "realization", "Zdjęcie realizacji"
+        COLOR_MAP = "color_map", "Mapa kolorów"
 
     deck = models.ForeignKey(Deck, on_delete=models.CASCADE, related_name="images", verbose_name="Pokład")
     variant = models.ForeignKey(
@@ -189,6 +196,12 @@ class DeckImage(TimeStampedModel):
     external_id = models.CharField("ID w fabo", max_length=64)
     image = models.ImageField("Plik", upload_to=deck_image_upload_to)
     kind = models.CharField("Rodzaj", max_length=20, choices=Kind.choices, default=Kind.PATTERN_RENDER)
+    pattern = models.CharField(
+        "Wzór",
+        max_length=120,
+        blank=True,
+        help_text="Wzór, którego dotyczy mapa kolorów, np. P3 (tylko mapa kolorów).",
+    )
     position = models.PositiveIntegerField("Kolejność", default=0)
 
     class Meta:
@@ -197,6 +210,11 @@ class DeckImage(TimeStampedModel):
         verbose_name_plural = "Grafiki pokładów"
         constraints = [
             models.UniqueConstraint(fields=["deck", "external_id"], name="catalog_deckimage_deck_external_uniq"),
+            models.UniqueConstraint(
+                fields=["deck", "pattern"],
+                condition=models.Q(kind="color_map"),
+                name="catalog_deckimage_deck_pattern_map_uniq",
+            ),
         ]
 
     def __str__(self):

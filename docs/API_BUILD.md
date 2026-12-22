@@ -65,6 +65,7 @@ Widoczność jak na stronach katalogu ([API_FABO.md §2.3](API_FABO.md)): tylko 
           "image": "https://api.vendeck.com/media/…png"
         }
       ],
+      "color_maps": [{"pattern": "P3", "image": "https://api.vendeck.com/media/…webp"}],
       "realization_images": ["https://api.vendeck.com/media/…jpg"]
     }
   ]
@@ -72,6 +73,8 @@ Widoczność jak na stronach katalogu ([API_FABO.md §2.3](API_FABO.md)): tylko 
 ```
 
 `id` pokładu — pole `deck` formularza leada. `top_color` / `bottom_color` — `null`, gdy fabo nie wysłało koloru; `image` — `null`, gdy wariant nie ma grafiki wzoru.
+
+`color_maps` — mapy kolorów do podmiany koloru w przeglądarce, najwyżej jedna na wzór i tylko dla wzorów opublikowanych wariantów; `[]`, gdy brak. To plik techniczny (czerwono-zielony), nie do pokazania wprost. Plik jest bezstratny i taki ma zostać: build nie może go kompresować stratnie ani przeliczać kolorów. Wzór na piksel: [API_FABO.md §2.7](API_FABO.md).
 
 **Materiał alternatywny** (`Material`, lista statyczna w fabostore — informacja o usłudze, nie katalog z fabo):
 

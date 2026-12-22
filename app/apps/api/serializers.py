@@ -3,6 +3,7 @@ from rest_framework import serializers
 
 from apps.catalog.models import DeckImage, DeckVariant
 from apps.leads.models import ScanLead, ScanLeadPhoto
+from common.images import is_lossless_image
 
 HEX_COLOR_REGEX = r"^(#[0-9a-fA-F]{6})?$"
 
@@ -72,15 +73,29 @@ class DeckImageInSerializer(serializers.Serializer):
         required=False,
         allow_blank=True,
         default="",
-        help_text="Wymagane dla grafiki wzoru (pattern_render); puste dla zdjęcia realizacji.",
+        help_text="Wymagane dla grafiki wzoru (pattern_render); puste dla pozostałych.",
+    )
+    pattern = serializers.CharField(
+        max_length=120,
+        required=False,
+        allow_blank=True,
+        default="",
+        help_text="Wymagane dla mapy kolorów (color_map), jak wzór wariantu, np. P3; puste dla pozostałych.",
     )
 
     def validate(self, attrs):
+        is_map = attrs["kind"] == DeckImage.Kind.COLOR_MAP
+        if is_map and not attrs["pattern"]:
+            raise serializers.ValidationError({"pattern": "Mapa kolorów wymaga wzoru."})
+        if not is_map and attrs["pattern"]:
+            raise serializers.ValidationError({"pattern": "Wzór podaje się tylko dla mapy kolorów."})
+        if is_map and not is_lossless_image(attrs["file"]):
+            raise serializers.ValidationError({"file": "Mapa kolorów musi być bezstratna (PNG albo WebP lossless)."})
         is_render = attrs["kind"] == DeckImage.Kind.PATTERN_RENDER
         if is_render and not attrs["variant_external_id"]:
             raise serializers.ValidationError({"variant_external_id": "Grafika wzoru wymaga wariantu."})
         if not is_render and attrs["variant_external_id"]:
-            raise serializers.ValidationError({"variant_external_id": "Zdjęcie realizacji nie należy do wariantu."})
+            raise serializers.ValidationError({"variant_external_id": "Tylko grafika wzoru należy do wariantu."})
         return attrs
 
 

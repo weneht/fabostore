@@ -200,8 +200,9 @@ Odpowiedzi:
 | Pole | Typ | Wymagane | Opis |
 |---|---|---|---|
 | `file` | plik obrazu | tak | JPEG / PNG / WebP (walidowany przez Pillow) |
-| `kind` | `pattern_render` \| `realization` | nie (`pattern_render`) | przekoszona grafika wzoru albo zdjęcie realizacji |
-| `variant_external_id` | string ≤64 | dla `pattern_render` | wariant, którego wzór przedstawia grafika; dla `realization` musi być puste |
+| `kind` | `pattern_render` \| `realization` \| `color_map` | nie (`pattern_render`) | przekoszona grafika wzoru, zdjęcie realizacji albo mapa kolorów |
+| `variant_external_id` | string ≤64 | dla `pattern_render` | wariant, którego wzór przedstawia grafika; dla pozostałych musi być puste |
+| `pattern` | string ≤120 | dla `color_map` | wzór mapy, dokładnie jak `pattern` wariantu, np. `P3`; dla pozostałych musi być puste |
 | `position` | int ≥0 | nie (`0`) | kolejność (rosnąco) |
 
 - Ponowny PUT tego samego `image_external_id` **podmienia plik**, a stary jest usuwany.
@@ -211,7 +212,13 @@ Odpowiedzi:
 
 - Grafika wzoru jest usuwana automatycznie razem z wariantem (gdy wariant zniknie z listy `variants`).
 
-Odpowiedzi: `201`/`200` (`external_id` = ID grafiki); `409` przy nieznanym pokładzie lub wariancie (najpierw wyślij PUT pokładu); `400` gdy plik nie jest obrazem albo `variant_external_id` nie pasuje do `kind`.
+**Mapa kolorów (`color_map`)** — jeden render na pokład × wzór, z którego vendeck.com składa wizualizację w dowolnym kolorze:
+- Ten sam render co grafika wzoru (deformacja, perspektywa, raster), ale z wierzchem `#FF0000` i dnem fugi `#00FF00`. Strona liczy piksel: `(R−B)/255 · wierzch + (G−B)/255 · fuga + B`.
+- Plik **bezstratny**: PNG albo WebP lossless. JPEG i stratny WebP dostają `400`, bo kompresja przekłamuje kolory.
+- Pokład ma najwyżej jedną mapę danego wzoru: nowa z innym `image_external_id` zastępuje starą.
+- Mapa nie jest usuwana razem z wariantem. Gdy znika ostatni wariant z tym wzorem, fabo wysyła DELETE; do tego czasu API buildu jej nie zwraca.
+
+Odpowiedzi: `201`/`200` (`external_id` = ID grafiki); `409` przy nieznanym pokładzie lub wariancie (najpierw wyślij PUT pokładu); `400` gdy plik nie jest obrazem albo `variant_external_id` / `pattern` nie pasuje do `kind`, albo mapa kolorów nie jest bezstratna.
 
 `DELETE /api/v1/decks/{deck_external_id}/images/{image_external_id}/` → `204` (usunięcie; także gdy nie istnieje).
 

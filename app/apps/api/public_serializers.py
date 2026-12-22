@@ -69,12 +69,20 @@ class DeckVariantSerializer(serializers.Serializer):
         return _color(code=v.bottom_color_code, name=v.bottom_color_name, hex_value=v.bottom_color_hex)
 
 
+class ColorMapSerializer(serializers.Serializer):
+    """Mapa kolorów wzoru: wierzch w kanale R, dno fugi w G, światło w B (opis: docs/API_FABO.md §2.7)."""
+
+    pattern = serializers.CharField()
+    image = MediaUrlField()
+
+
 class DeckSerializer(serializers.Serializer):
     id = serializers.IntegerField(help_text="ID pokładu w fabostore — pole `deck` w formularzu leada")
     name = serializers.CharField()
     description = serializers.CharField()
     deck_brands = serializers.ListField(child=serializers.CharField(), source="deck_brand_labels")
     variants = serializers.SerializerMethodField()
+    color_maps = ColorMapSerializer(many=True)
     realization_images = serializers.SerializerMethodField()
 
     @extend_schema_field(DeckVariantSerializer(many=True))

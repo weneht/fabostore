@@ -42,6 +42,25 @@ def validate_image_upload(uploaded_file) -> None:
         raise ValidationError(_("Nieobsługiwany format pliku: %(ext)s."), params={"ext": (image_format or "?").lower()})
 
 
+def is_lossless_image(uploaded_file) -> bool:
+    """Czy plik jest zapisany bezstratnie: PNG albo WebP z obrazem VP8L (stratny WebP ma blok „VP8 ”)."""
+    uploaded_file.seek(0)
+    try:
+        header = uploaded_file.read(12)
+        if header.startswith(b"\x89PNG\r\n\x1a\n"):
+            return True
+        if header[:4] != b"RIFF" or header[8:12] != b"WEBP":
+            return False
+        while len(chunk := uploaded_file.read(8)) == 8:
+            if chunk[:4] in (b"VP8L", b"VP8 "):
+                return chunk[:4] == b"VP8L"
+            size = int.from_bytes(chunk[4:], "little")
+            uploaded_file.seek(size + size % 2, io.SEEK_CUR)
+        return False
+    finally:
+        uploaded_file.seek(0)
+
+
 def normalize_image(source, *, max_side: int | None = None, quality: int = 85) -> ContentFile:
     """Zwraca JPEG bez metadanych, obrócony wg EXIF i zmniejszony do ``max_side``."""
     max_side = max_side or settings.IMAGE_MAX_SIDE

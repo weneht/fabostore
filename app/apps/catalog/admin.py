@@ -22,7 +22,7 @@ class ReadOnlyFromFaboMixin:
 class DeckImageInline(admin.TabularInline):
     model = DeckImage
     extra = 0
-    fields = ("preview", "kind", "variant", "external_id", "position")
+    fields = ("preview", "kind", "variant", "pattern", "external_id", "position")
     readonly_fields = fields
     can_delete = False
 

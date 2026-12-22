@@ -177,10 +177,12 @@ def upsert_deck_image(
     kind: str = DeckImage.Kind.PATTERN_RENDER,
     position: int = 0,
     variant_external_id: str = "",
+    pattern: str = "",
 ) -> tuple[DeckImage, bool]:
     """Zapisuje grafikę pokładu (nadpisuje plik przy ponownym wysłaniu).
 
     Grafika wzoru należy do wariantu (``variant_external_id``), zdjęcie realizacji — do całego pokładu.
+    Mapa kolorów należy do pokładu i wzoru (``pattern``); nowa zastępuje poprzednią mapę tego wzoru.
     """
     deck = Deck.objects.filter(external_id=deck_external_id).first()
     if deck is None:
@@ -194,9 +196,14 @@ def upsert_deck_image(
     created = image is None
     if created:
         image = DeckImage(deck=deck, external_id=external_id)
+    if kind == DeckImage.Kind.COLOR_MAP:
+        # Pojedyncze delete(), żeby django-cleanup usunął pliki
+        for old in DeckImage.objects.filter(deck=deck, kind=kind, pattern=pattern).exclude(external_id=external_id):
+            old.delete()
     # Przy aktualizacji stary plik usuwa django-cleanup po zapisie nowego
     image.kind = kind
     image.variant = variant
+    image.pattern = pattern
     image.position = position or 0
     image.image.save(file.name, file, save=False)
     image.save()

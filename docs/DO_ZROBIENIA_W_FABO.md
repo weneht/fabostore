@@ -77,3 +77,11 @@ Fabostore (T091) przyjmuje dowolny slug produktu ze strony (`product`, ≤40 zna
 - [ ] **`Lead.product` bez listy wyboru** (max_length 16 → 40), pola `product_name` i `product_variant`. API fabo zwraca `product_name` zawsze (dla historycznych — nazwa z fabostore), więc fabo pokazuje nazwę wprost z payloadu zamiast `get_product_display()`; lista leadów, modal i konwersja pokazują „nazwa — wariant”. → REQ-W053 (T092)
 - Kolejność wdrożenia: najpierw fabo (migracja), potem fabostore (migracja `leads.0005`), na końcu strona. Do czasu wdrożenia fabo serwer dopisuje do `notes` linię `[Produkt] nazwa — wariant` (dla slugów spoza listy historycznej).
 
+## Podmiana koloru pokładu na vendeck.com (plan 2026-12-22)
+
+Plan całości: `vendeck/06_strona-www/2026-12-22_strona_plan-podmiana-kolorow.md`. API: [API_FABO.md §2.7](API_FABO.md).
+
+- [ ] **Mapa kolorów** (`kind=color_map`) na każdą parę pokład × wzór z wariantów: render z wierzchem `#FF0000` i fugą `#00FF00`, WebP **lossless**, pole `pattern` = kod wzoru jak w wariancie. DELETE, gdy znika ostatni wariant z tym wzorem.
+- [ ] **ID mapy** unikalne w pokładzie razem z grafikami wzoru i zdjęciami (wspólna przestrzeń `image_external_id`).
+- [ ] **Kolory pianki z repo marki** (`vendeck/03_produkty/linie-produktowe/kolory-vendeck.json`): nadpisać hex materiałów na produkcji (Winter grey, Light grey, Lime green), wycofać Light blue (11).
+- [ ] **Kolejność wdrożenia:** najpierw fabostore z obsługą `color_map`, potem fabo (stare fabostore odpowie `400`).

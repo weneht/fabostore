@@ -113,6 +113,7 @@ class DeckImageView(FaboAPIView):
                 kind=data["kind"],
                 position=data["position"],
                 variant_external_id=data["variant_external_id"],
+                pattern=data["pattern"],
             )
         except CatalogSyncError as exc:
             return _sync_error(exc)
